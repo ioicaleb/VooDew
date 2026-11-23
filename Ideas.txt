@@ -1,0 +1,41 @@
+Create and modify events using an in-game utility
+
+-add patched content packs to utility
+-how do i handle adding characters and moving them with limited tools?
+    -require typing in codes?
+        -Would require extensive readme and clear descriptions of how to use
+        -Simplest in terms of implementation
+        -maybe start there and work out how to do codeless version later
+    -something that harmony can do?
+    -would require custom ui
+-Events have to be sequential
+    -How to handle the order
+    -how to edit events
+        -Next event / Previous event button?
+        -Read and split event
+-Break up commands into categories
+    -Actor commands
+        -Affects PC and NPC
+    -Item commands
+        -Give or take items
+        -Add or remove props
+    World commands
+        -Change world elements
+    Speech commands
+        -Forks, questions, etc.
+    Event commands
+        -Unlock, setting, adding mail, etc.
+
+Menus
+-Set Up Menu
+    1.Event ID
+    2.Location
+    3.Triggers
+        -Add/Remove
+    4.BG Music
+    5.Actors
+        -Add/Remove
+
+Future Consideration
+-allow playing of events in the utility?
+-easy animator integration

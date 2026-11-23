@@ -1,0 +1,12 @@
+{
+  "Name": "VooDew",
+  "Author": "ioicaleb",
+  "Version": "0.1",
+  "Description": "In-game utility to create and adjust events",
+  "UniqueID": "mooseybrutale.voodew",
+  "UpdateKeys": [
+    "Nexus:CHANGE ME"
+  ],
+  "EntryDll": "VooDew.dll",
+  "MinimumApiVersion": "4.0.0"
+}
