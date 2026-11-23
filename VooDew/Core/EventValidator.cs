@@ -1,0 +1,194 @@
+using System.Globalization;
+
+namespace VooDew.Core;
+
+public enum IssueSeverity { Warning, Error }
+
+public sealed record ValidationIssue(IssueSeverity Severity, string Where, string Message);
+
+/// <summary>What the validator needs to ask the running game.</summary>
+public interface IGameInfo
+{
+    bool IsCommand(string name);
+    bool IsNpc(string name);
+}
+
+/// <summary>Finds problems in an event script without running it.</summary>
+public sealed class EventValidator
+{
+    private static readonly string[] ActorAddingCommands = { "addTemporaryActor", "loadActors" };
+    private readonly Catalog Catalog;
+    private readonly IGameInfo Game;
+
+    public EventValidator(Catalog catalog, IGameInfo game)
+    {
+        Catalog = catalog;
+        Game = game;
+    }
+
+    public List<ValidationIssue> Validate(EventScript script)
+    {
+        var issues = new List<ValidationIssue>();
+        foreach (string error in script.FormatErrors)
+            issues.Add(new(IssueSeverity.Error, "draft", error));
+
+        CheckConditions(script, issues);
+        foreach (ScriptCommand command in script.Commands.Where(c => c.HasUnbalancedQuote))
+            issues.Add(new(IssueSeverity.Error, Where(command), "This command has an unclosed quote."));
+
+        if (script.IsFragment)
+        {
+            foreach (ScriptCommand command in script.Commands)
+                CheckCommand(command, new HashSet<string>(), addsActors: true, issues);
+            return issues;
+        }
+
+        if (script.Commands.Count < EventScript.HeaderLength)
+        {
+            issues.Add(new(IssueSeverity.Error, "header", "An event must start with music, viewport, and actor commands."));
+            return issues;
+        }
+
+        HashSet<string> actors = CheckHeader(script, issues);
+        bool addsActors = script.Commands.Any(c => ActorAddingCommands.Any(a => a.Equals(c.Name, StringComparison.OrdinalIgnoreCase)));
+        foreach (ScriptCommand command in script.Commands.Skip(EventScript.HeaderLength))
+            CheckCommand(command, actors, addsActors, issues);
+
+        string last = script.Commands[^1].Name;
+        if (script.Commands.Count == EventScript.HeaderLength
+            || !(last.Equals("end", StringComparison.OrdinalIgnoreCase) || last.Equals("switchEvent", StringComparison.OrdinalIgnoreCase)))
+        {
+            issues.Add(new(IssueSeverity.Warning, Where(script.Commands[^1]), "The event doesn't finish with 'end' or 'switchEvent', so it may never exit."));
+        }
+        return issues;
+    }
+
+    private void CheckConditions(EventScript script, List<ValidationIssue> issues)
+    {
+        if (string.IsNullOrWhiteSpace(script.Conditions))
+            return;
+        foreach (string condition in script.Conditions.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            string name = condition.Split(' ', 2)[0].TrimStart('!');
+            if (!Catalog.IsPrecondition(name))
+                issues.Add(new(IssueSeverity.Error, "conditions", $"Unknown precondition '{name}'."));
+        }
+    }
+
+    private HashSet<string> CheckHeader(EventScript script, List<ValidationIssue> issues)
+    {
+        ScriptCommand viewport = script.Commands[1];
+        List<string> position = viewport.Tokens.ToList();
+        if (position.Count < 2 || !int.TryParse(position[0], out _) || !int.TryParse(position[1], out _))
+        {
+            if (!position.FirstOrDefault("").Equals("follow", StringComparison.OrdinalIgnoreCase))
+                issues.Add(new(IssueSeverity.Warning, Where(viewport), "The second command should be a viewport position, such as '64 15'."));
+        }
+
+        var actors = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        ScriptCommand setup = script.Commands[2];
+        if (setup.Tokens.Count == 0 || setup.Tokens.Count % 4 != 0)
+        {
+            issues.Add(new(IssueSeverity.Error, Where(setup), "The third command must list actors as 'name x y direction' groups."));
+            return actors;
+        }
+        for (int i = 0; i < setup.Tokens.Count; i += 4)
+        {
+            string name = setup.Tokens[i];
+            actors.Add(name);
+            if (!int.TryParse(setup.Tokens[i + 1], out _) || !int.TryParse(setup.Tokens[i + 2], out _) || !IsDirection(setup.Tokens[i + 3]))
+                issues.Add(new(IssueSeverity.Error, Where(setup), $"Actor '{name}' needs a numeric x, y, and a direction from 0 to 3."));
+            if (!IsFarmer(name) && !Game.IsNpc(name))
+                issues.Add(new(IssueSeverity.Warning, Where(setup), $"'{name}' isn't a known NPC."));
+        }
+        return actors;
+    }
+
+    private void CheckCommand(ScriptCommand command, HashSet<string> actors, bool addsActors, List<ValidationIssue> issues)
+    {
+        if (command.Name.Length == 0)
+        {
+            issues.Add(new(IssueSeverity.Error, Where(command), "Empty command."));
+            return;
+        }
+        if (!Game.IsCommand(command.Name))
+        {
+            string? suggestion = Catalog.Suggest(command.Name);
+            string hint = suggestion == null ? "" : $" Did you mean '{suggestion}'?";
+            issues.Add(new(IssueSeverity.Error, Where(command), $"Unknown command '{command.Name}'.{hint}"));
+            return;
+        }
+
+        CommandInfo? info = Catalog.FindCommand(command.Name);
+        if (info?.Args == null)
+            return;
+        List<string> args = command.Args.ToList();
+        List<string>? types = ExpectedTypes(info, args.Count);
+        if (types == null)
+        {
+            issues.Add(new(IssueSeverity.Warning, Where(command), $"'{info.Name}' expects {Usage(info)}, but has {args.Count} argument(s)."));
+            return;
+        }
+        for (int i = 0; i < types.Count; i++)
+            CheckArgument(command, types[i], args[i], actors, addsActors, issues);
+    }
+
+    private void CheckArgument(ScriptCommand command, string type, string value, HashSet<string> actors, bool addsActors, List<ValidationIssue> issues)
+    {
+        bool valid = type switch
+        {
+            "int" => int.TryParse(value, out _),
+            "float" => float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _),
+            "direction" => IsDirection(value),
+            "bool" => bool.TryParse(value, out _),
+            _ => true
+        };
+        if (!valid)
+            issues.Add(new(IssueSeverity.Warning, Where(command), $"'{value}' should be a {type}."));
+        if (type == "actor" && !addsActors && !IsFarmer(value) && !actors.Contains(value))
+            issues.Add(new(IssueSeverity.Warning, Where(command), $"'{value}' isn't in this event's actor list."));
+    }
+
+    private static List<string>? ExpectedTypes(CommandInfo info, int count)
+    {
+        List<string> required = info.Args!;
+        if (info.Repeat)
+        {
+            int optional = count % required.Count;
+            if (count == 0 || optional > info.Optional.Count)
+                return null;
+            var types = new List<string>();
+            for (int i = 0; i < count / required.Count; i++)
+                types.AddRange(required);
+            types.AddRange(info.Optional.Take(optional));
+            return types;
+        }
+        // The game ignores extra arguments, so only missing ones are a problem.
+        if (count < required.Count)
+            return null;
+        return required.Concat(info.Optional).Take(count).ToList();
+    }
+
+    private static string Usage(CommandInfo info)
+    {
+        string usage = string.Join(" ", info.Args!.Select(a => $"<{a}>"));
+        if (info.Repeat)
+            usage += " (repeatable)";
+        if (info.Optional.Count > 0)
+            usage += " " + string.Join(" ", info.Optional.Select(a => $"[{a}]"));
+        if (info.Rest)
+            usage += " ...";
+        return usage;
+    }
+
+    /// <summary>Matches the game's direction parsing: 0-3 or up, right, down, left.</summary>
+    private static bool IsDirection(string value) =>
+        (int.TryParse(value, out int direction) && direction is >= 0 and <= 3)
+        || new[] { "up", "right", "down", "left" }.Contains(value, StringComparer.OrdinalIgnoreCase);
+
+    private static bool IsFarmer(string name) =>
+        name.StartsWith("farmer", StringComparison.OrdinalIgnoreCase) || name.Equals("otherFarmers", StringComparison.OrdinalIgnoreCase);
+
+    private static string Where(ScriptCommand command) =>
+        command.Line == null ? $"command {command.Index}" : $"command {command.Index} (line {command.Line})";
+}

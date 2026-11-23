@@ -1,0 +1,1301 @@
+{
+ "GameVersion": "1.6.15",
+ "Commands": [
+  {
+   "Name": "action",
+   "Category": "World",
+   "Args": [],
+   "Rest": true
+  },
+  {
+   "Name": "addBigProp",
+   "Category": "Item",
+   "Args": [
+    "float",
+    "float",
+    "text"
+   ]
+  },
+  {
+   "Name": "addConversationTopic",
+   "Category": "Speech",
+   "Args": [
+    "text"
+   ],
+   "Optional": [
+    "int"
+   ]
+  },
+  {
+   "Name": "addCookingRecipe",
+   "Category": "World",
+   "Args": [],
+   "Rest": true
+  },
+  {
+   "Name": "addCraftingRecipe",
+   "Category": "World",
+   "Args": [],
+   "Rest": true
+  },
+  {
+   "Name": "addFloorProp",
+   "Category": "Item"
+  },
+  {
+   "Name": "addItem",
+   "Category": "Item",
+   "Args": [
+    "text"
+   ],
+   "Optional": [
+    "int",
+    "int"
+   ]
+  },
+  {
+   "Name": "addLantern",
+   "Category": "Item",
+   "Args": [
+    "int",
+    "float",
+    "float",
+    "int"
+   ]
+  },
+  {
+   "Name": "addMailReceived",
+   "Category": "World",
+   "Aliases": [
+    "mailReceived"
+   ],
+   "Args": [
+    "text"
+   ],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "addObject",
+   "Category": "Item",
+   "Args": [
+    "int",
+    "int",
+    "text"
+   ],
+   "Optional": [
+    "float"
+   ]
+  },
+  {
+   "Name": "addProp",
+   "Category": "Item"
+  },
+  {
+   "Name": "addQuest",
+   "Category": "Event",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "addSpecialOrder",
+   "Category": "Event",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "addTemporaryActor",
+   "Category": "Actor",
+   "Args": [
+    "text",
+    "int",
+    "int",
+    "float",
+    "float",
+    "direction"
+   ],
+   "Optional": [
+    "bool",
+    "text",
+    "text"
+   ]
+  },
+  {
+   "Name": "addWorldState",
+   "Category": "World",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "advancedMove",
+   "Category": "Actor"
+  },
+  {
+   "Name": "ambientLight",
+   "Category": "World",
+   "Args": [
+    "int",
+    "int",
+    "int"
+   ]
+  },
+  {
+   "Name": "animalNaming",
+   "Category": "Speech"
+  },
+  {
+   "Name": "animate",
+   "Category": "Actor"
+  },
+  {
+   "Name": "animateHeight",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "text",
+    "text",
+    "text"
+   ]
+  },
+  {
+   "Name": "attachCharacterToTempSprite",
+   "Category": "Actor",
+   "Args": [
+    "actor"
+   ]
+  },
+  {
+   "Name": "awardFestivalPrize",
+   "Category": "Event"
+  },
+  {
+   "Name": "beginSimultaneousCommand",
+   "Category": "Event"
+  },
+  {
+   "Name": "bgColor",
+   "Category": "World",
+   "Args": [
+    "int",
+    "int",
+    "int"
+   ]
+  },
+  {
+   "Name": "broadcastEvent",
+   "Category": "Event",
+   "Args": [],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "catQuestion",
+   "Category": "Speech"
+  },
+  {
+   "Name": "cave",
+   "Category": "Speech"
+  },
+  {
+   "Name": "changeLocation",
+   "Category": "World",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "changeMapTile",
+   "Category": "World",
+   "Args": [
+    "text",
+    "int",
+    "int",
+    "int"
+   ]
+  },
+  {
+   "Name": "changeName",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "text"
+   ]
+  },
+  {
+   "Name": "changePortrait",
+   "Category": "Actor",
+   "Args": [
+    "actor"
+   ],
+   "Optional": [
+    "text"
+   ]
+  },
+  {
+   "Name": "changeSprite",
+   "Category": "Actor",
+   "Args": [
+    "actor"
+   ],
+   "Optional": [
+    "text"
+   ]
+  },
+  {
+   "Name": "changeToTemporaryMap",
+   "Category": "World",
+   "Args": [
+    "text"
+   ],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "changeYSourceRectOffset",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "int"
+   ]
+  },
+  {
+   "Name": "cutscene",
+   "Category": "Event",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "doAction",
+   "Category": "Actor",
+   "Args": [
+    "int",
+    "int"
+   ]
+  },
+  {
+   "Name": "drawOffset",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "float",
+    "float"
+   ]
+  },
+  {
+   "Name": "dump",
+   "Category": "Actor",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "elliottBookTalk",
+   "Category": "Event"
+  },
+  {
+   "Name": "emote",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "int"
+   ],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "end",
+   "Category": "Event"
+  },
+  {
+   "Name": "endSimultaneousCommand",
+   "Category": "Event"
+  },
+  {
+   "Name": "eventSeen",
+   "Category": "Event",
+   "Args": [
+    "text"
+   ],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "extendSourceRect",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "text"
+   ]
+  },
+  {
+   "Name": "eyes",
+   "Category": "Actor",
+   "Args": [
+    "int",
+    "int"
+   ]
+  },
+  {
+   "Name": "faceDirection",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "direction"
+   ],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "fade",
+   "Category": "Event"
+  },
+  {
+   "Name": "farmerAnimation",
+   "Category": "Actor",
+   "Args": [
+    "int"
+   ]
+  },
+  {
+   "Name": "farmerEat",
+   "Category": "Actor",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "fork",
+   "Category": "Speech",
+   "Args": [
+    "text"
+   ],
+   "Optional": [
+    "text",
+    "bool"
+   ]
+  },
+  {
+   "Name": "friendship",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "int"
+   ]
+  },
+  {
+   "Name": "gainSkill",
+   "Category": "Actor"
+  },
+  {
+   "Name": "globalFade",
+   "Category": "Event",
+   "Args": [],
+   "Optional": [
+    "float",
+    "bool"
+   ]
+  },
+  {
+   "Name": "globalFadeToClear",
+   "Category": "Event",
+   "Args": [],
+   "Optional": [
+    "float",
+    "bool"
+   ]
+  },
+  {
+   "Name": "glow",
+   "Category": "Event",
+   "Args": [
+    "int",
+    "int",
+    "int"
+   ],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "grandpaCandles",
+   "Category": "World"
+  },
+  {
+   "Name": "grandpaEvaluation",
+   "Category": "World"
+  },
+  {
+   "Name": "grandpaEvaluation2",
+   "Category": "World"
+  },
+  {
+   "Name": "halt",
+   "Category": "Event"
+  },
+  {
+   "Name": "hideShadow",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "bool"
+   ]
+  },
+  {
+   "Name": "hospitalDeath",
+   "Category": "Event"
+  },
+  {
+   "Name": "hostMail",
+   "Category": "World",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "ignoreCollisions",
+   "Category": "Actor",
+   "Args": [
+    "actor"
+   ]
+  },
+  {
+   "Name": "ignoreEventTileOffset",
+   "Category": "Event"
+  },
+  {
+   "Name": "ignoreMovementAnimation",
+   "Category": "Event",
+   "Args": [
+    "actor"
+   ],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "itemAboveHead",
+   "Category": "Actor"
+  },
+  {
+   "Name": "jump",
+   "Category": "Actor",
+   "Args": [
+    "actor"
+   ],
+   "Optional": [
+    "float",
+    "bool"
+   ]
+  },
+  {
+   "Name": "loadActors",
+   "Category": "Actor",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "locationSpecificCommand",
+   "Category": "World",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "mail",
+   "Category": "World",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "mailToday",
+   "Category": "World",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "makeInvisible",
+   "Category": "Actor",
+   "Args": [
+    "int",
+    "int"
+   ],
+   "Optional": [
+    "int",
+    "int"
+   ]
+  },
+  {
+   "Name": "message",
+   "Category": "Speech",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "mineDeath",
+   "Category": "Event"
+  },
+  {
+   "Name": "money",
+   "Category": "Actor",
+   "Args": [
+    "int"
+   ]
+  },
+  {
+   "Name": "move",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "int",
+    "int",
+    "direction"
+   ],
+   "Optional": [
+    "bool"
+   ],
+   "Repeat": true
+  },
+  {
+   "Name": "moveToSoup",
+   "Category": "World"
+  },
+  {
+   "Name": "null",
+   "Category": "Event"
+  },
+  {
+   "Name": "pause",
+   "Category": "World",
+   "Args": [
+    "int"
+   ]
+  },
+  {
+   "Name": "playerControl",
+   "Category": "Actor",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "playFramesAhead",
+   "Category": "Event",
+   "Args": [
+    "int"
+   ]
+  },
+  {
+   "Name": "playMusic",
+   "Category": "Event",
+   "Args": [],
+   "Rest": true
+  },
+  {
+   "Name": "playPetSound",
+   "Category": "Event",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "playSound",
+   "Category": "Event",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "positionOffset",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "int",
+    "int"
+   ],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "precisePause",
+   "Category": "Event",
+   "Args": [
+    "int"
+   ]
+  },
+  {
+   "Name": "proceedPosition",
+   "Category": "Actor",
+   "Args": [
+    "actor"
+   ]
+  },
+  {
+   "Name": "question",
+   "Category": "Speech",
+   "Args": [
+    "text",
+    "text"
+   ]
+  },
+  {
+   "Name": "questionAnswered",
+   "Category": "Speech",
+   "Args": [
+    "text"
+   ],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "quickQuestion",
+   "Category": "Speech"
+  },
+  {
+   "Name": "removeItem",
+   "Category": "Actor",
+   "Args": [
+    "text"
+   ],
+   "Optional": [
+    "int"
+   ]
+  },
+  {
+   "Name": "removeObject",
+   "Category": "World",
+   "Args": [
+    "int",
+    "int"
+   ]
+  },
+  {
+   "Name": "removeQuest",
+   "Category": "Event",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "removeSpecialOrder",
+   "Category": "Event",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "removeSprite",
+   "Category": "Actor",
+   "Args": [
+    "float",
+    "float"
+   ]
+  },
+  {
+   "Name": "removeTemporarySprites",
+   "Category": "Actor"
+  },
+  {
+   "Name": "removeTile",
+   "Category": "World",
+   "Args": [
+    "int",
+    "int",
+    "text"
+   ]
+  },
+  {
+   "Name": "replaceWithClone",
+   "Category": "Actor",
+   "Args": [
+    "actor"
+   ]
+  },
+  {
+   "Name": "requestMovieEnd",
+   "Category": "Event"
+  },
+  {
+   "Name": "resetVariable",
+   "Category": "World"
+  },
+  {
+   "Name": "restoreStashedItem",
+   "Category": "Item"
+  },
+  {
+   "Name": "rustyKey",
+   "Category": "Event"
+  },
+  {
+   "Name": "screenFlash",
+   "Category": "Event",
+   "Args": [
+    "float"
+   ]
+  },
+  {
+   "Name": "setRunning",
+   "Category": "Actor"
+  },
+  {
+   "Name": "setSkipActions",
+   "Category": "Actor",
+   "Args": [],
+   "Rest": true
+  },
+  {
+   "Name": "shake",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "int"
+   ]
+  },
+  {
+   "Name": "showFrame",
+   "Category": "Actor"
+  },
+  {
+   "Name": "showItemsLost",
+   "Category": "Item"
+  },
+  {
+   "Name": "showKissFrame",
+   "Category": "Actor",
+   "Args": [
+    "actor"
+   ],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "skippable",
+   "Category": "Event"
+  },
+  {
+   "Name": "speak",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "text"
+   ]
+  },
+  {
+   "Name": "specificTemporarySprite",
+   "Category": "Actor",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "speed",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "int"
+   ]
+  },
+  {
+   "Name": "splitSpeak",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "text"
+   ]
+  },
+  {
+   "Name": "spriteText",
+   "Category": "Speech",
+   "Args": [
+    "int",
+    "text"
+   ]
+  },
+  {
+   "Name": "startJittering",
+   "Category": "Actor"
+  },
+  {
+   "Name": "stopAdvancedMoves",
+   "Category": "Actor"
+  },
+  {
+   "Name": "stopAnimation",
+   "Category": "Actor",
+   "Args": [
+    "actor"
+   ],
+   "Optional": [
+    "int"
+   ]
+  },
+  {
+   "Name": "stopGlowing",
+   "Category": "Event"
+  },
+  {
+   "Name": "stopJittering",
+   "Category": "Actor"
+  },
+  {
+   "Name": "stopMusic",
+   "Category": "Event"
+  },
+  {
+   "Name": "stopRunning",
+   "Category": "Actor"
+  },
+  {
+   "Name": "stopSound",
+   "Category": "Event",
+   "Args": [
+    "text"
+   ],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "stopSwimming",
+   "Category": "Actor",
+   "Args": [
+    "actor"
+   ]
+  },
+  {
+   "Name": "swimming",
+   "Category": "Actor",
+   "Args": [
+    "actor"
+   ]
+  },
+  {
+   "Name": "switchEvent",
+   "Category": "Event",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "temporaryAnimatedSprite",
+   "Category": "Actor"
+  },
+  {
+   "Name": "temporarySprite",
+   "Category": "Actor",
+   "Args": [
+    "float",
+    "float",
+    "int",
+    "int"
+   ],
+   "Optional": [
+    "float",
+    "bool",
+    "float"
+   ]
+  },
+  {
+   "Name": "textAboveHead",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "text"
+   ]
+  },
+  {
+   "Name": "tossConcession",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "text"
+   ]
+  },
+  {
+   "Name": "translateName",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "text"
+   ]
+  },
+  {
+   "Name": "tutorialMenu",
+   "Category": "Event"
+  },
+  {
+   "Name": "unskippable",
+   "Category": "Event"
+  },
+  {
+   "Name": "updateMinigame",
+   "Category": "Event",
+   "Args": [
+    "int"
+   ]
+  },
+  {
+   "Name": "viewport",
+   "Category": "Event"
+  },
+  {
+   "Name": "waitForAllStationary",
+   "Category": "Event"
+  },
+  {
+   "Name": "waitForOtherPlayers",
+   "Category": "Event",
+   "Args": [
+    "text"
+   ]
+  },
+  {
+   "Name": "waitForTempSprite",
+   "Category": "Event",
+   "Args": [
+    "int"
+   ]
+  },
+  {
+   "Name": "warp",
+   "Category": "Actor",
+   "Args": [
+    "actor",
+    "float",
+    "float"
+   ],
+   "Optional": [
+    "bool"
+   ]
+  },
+  {
+   "Name": "warpFarmers",
+   "Category": "Actor"
+  }
+ ],
+ "Preconditions": [
+  {
+   "Name": "ActiveDialogueEvent"
+  },
+  {
+   "Name": "ChoseDialogueAnswers",
+   "Aliases": [
+    "q"
+   ]
+  },
+  {
+   "Name": "CommunityCenterOrWarehouseDone",
+   "Aliases": [
+    "C"
+   ]
+  },
+  {
+   "Name": "Dating",
+   "Aliases": [
+    "D"
+   ]
+  },
+  {
+   "Name": "DayOfMonth",
+   "Aliases": [
+    "u"
+   ]
+  },
+  {
+   "Name": "DayOfWeek"
+  },
+  {
+   "Name": "DaysPlayed",
+   "Aliases": [
+    "j"
+   ]
+  },
+  {
+   "Name": "EarnedMoney",
+   "Aliases": [
+    "m"
+   ]
+  },
+  {
+   "Name": "FestivalDay"
+  },
+  {
+   "Name": "FreeInventorySlots",
+   "Aliases": [
+    "c"
+   ]
+  },
+  {
+   "Name": "Friendship",
+   "Aliases": [
+    "f"
+   ]
+  },
+  {
+   "Name": "GameStateQuery",
+   "Aliases": [
+    "G"
+   ]
+  },
+  {
+   "Name": "Gender",
+   "Aliases": [
+    "g"
+   ]
+  },
+  {
+   "Name": "GoldenWalnuts",
+   "Aliases": [
+    "N"
+   ]
+  },
+  {
+   "Name": "HasItem",
+   "Aliases": [
+    "i"
+   ]
+  },
+  {
+   "Name": "HasMoney",
+   "Aliases": [
+    "M"
+   ]
+  },
+  {
+   "Name": "HostMail",
+   "Aliases": [
+    "Hn"
+   ]
+  },
+  {
+   "Name": "HostOrLocalMail",
+   "Aliases": [
+    "*n"
+   ]
+  },
+  {
+   "Name": "InUpgradedHouse",
+   "Aliases": [
+    "L"
+   ]
+  },
+  {
+   "Name": "IsHost",
+   "Aliases": [
+    "H"
+   ]
+  },
+  {
+   "Name": "JojaBundlesDone",
+   "Aliases": [
+    "J"
+   ]
+  },
+  {
+   "Name": "LocalMail",
+   "Aliases": [
+    "n"
+   ]
+  },
+  {
+   "Name": "MissingPet",
+   "Aliases": [
+    "h"
+   ]
+  },
+  {
+   "Name": "NotActiveDialogueEvent",
+   "Aliases": [
+    "A"
+   ]
+  },
+  {
+   "Name": "NotCommunityCenterOrWarehouseDone",
+   "Aliases": [
+    "X"
+   ]
+  },
+  {
+   "Name": "NotDayOfWeek",
+   "Aliases": [
+    "d"
+   ]
+  },
+  {
+   "Name": "NotFestivalDay",
+   "Aliases": [
+    "F"
+   ]
+  },
+  {
+   "Name": "NotHostMail",
+   "Aliases": [
+    "Hl"
+   ]
+  },
+  {
+   "Name": "NotHostOrLocalMail",
+   "Aliases": [
+    "*l"
+   ]
+  },
+  {
+   "Name": "NotLocalMail",
+   "Aliases": [
+    "l"
+   ]
+  },
+  {
+   "Name": "NotRoommate",
+   "Aliases": [
+    "Rf"
+   ]
+  },
+  {
+   "Name": "NotSawEvent",
+   "Aliases": [
+    "k"
+   ]
+  },
+  {
+   "Name": "NotSeason",
+   "Aliases": [
+    "z"
+   ]
+  },
+  {
+   "Name": "NotSpouse",
+   "Aliases": [
+    "o"
+   ]
+  },
+  {
+   "Name": "NotUpcomingFestival",
+   "Aliases": [
+    "U"
+   ]
+  },
+  {
+   "Name": "NpcVisible",
+   "Aliases": [
+    "v"
+   ]
+  },
+  {
+   "Name": "NpcVisibleHere",
+   "Aliases": [
+    "p"
+   ]
+  },
+  {
+   "Name": "Random",
+   "Aliases": [
+    "r"
+   ]
+  },
+  {
+   "Name": "ReachedMineBottom",
+   "Aliases": [
+    "b"
+   ]
+  },
+  {
+   "Name": "Roommate",
+   "Aliases": [
+    "R"
+   ]
+  },
+  {
+   "Name": "SawEvent",
+   "Aliases": [
+    "e"
+   ]
+  },
+  {
+   "Name": "SawSecretNote",
+   "Aliases": [
+    "S"
+   ]
+  },
+  {
+   "Name": "Season"
+  },
+  {
+   "Name": "SendMail",
+   "Aliases": [
+    "x"
+   ]
+  },
+  {
+   "Name": "Shipped",
+   "Aliases": [
+    "s"
+   ]
+  },
+  {
+   "Name": "Skill"
+  },
+  {
+   "Name": "Spouse",
+   "Aliases": [
+    "O"
+   ]
+  },
+  {
+   "Name": "SpouseBed",
+   "Aliases": [
+    "B"
+   ]
+  },
+  {
+   "Name": "Tile",
+   "Aliases": [
+    "a"
+   ]
+  },
+  {
+   "Name": "Time",
+   "Aliases": [
+    "t"
+   ]
+  },
+  {
+   "Name": "UpcomingFestival"
+  },
+  {
+   "Name": "Weather",
+   "Aliases": [
+    "w"
+   ]
+  },
+  {
+   "Name": "WorldState",
+   "Aliases": [
+    "*"
+   ]
+  },
+  {
+   "Name": "Year",
+   "Aliases": [
+    "y"
+   ]
+  }
+ ]
+}

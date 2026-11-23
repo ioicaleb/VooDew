@@ -37,5 +37,4 @@ public abstract class CustomEventContext
     /// Selectable options for when context requires multiple different parameters
     /// </summary>
     public virtual List<List<string>> MultiOptions {get {return new();}}
-    private static readonly Regex NameRegex = new Regex(@"/([a-z])([A-Z])/g");
 }
