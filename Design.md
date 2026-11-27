@@ -1,24 +1,60 @@
-# VooDew [on hold]
+# VooDew
 
-Create and modify events with an in-game utility. Open questions (VD1-VD4) are in "Design Questions.txt" and wait
-until we talk through how it should work.
+Create and modify events with an in-game utility.
 
-## Ideas
-- Read events from installed content packs (including ones patched by other mods) into the utility.
-- **Adding and moving characters with limited tools:**
-  - Typing in codes is the simplest to build. It needs a thorough README and clear descriptions. Maybe start there
-    and work out a codeless version later.
-  - Harmony might help, but a codeless version needs custom UI.
-- **Events are sequential:** handle the order of commands, and edit existing events by reading and splitting them
-  (next and previous command buttons).
+## Where it stands (v0.1)
+The console tools are built: `voodew new/list/show/check/play/replay/stop/export`. Drafts are plain text files (a header
+with location, id, and conditions, then `---`, then the commands) kept in a VooDew folder next to Saves. `check`
+validates arguments against the 1.6.15 command code, `replay` re-runs a draft without restarting, and `export` writes a
+Content Patcher content.json. The "typed codes first" phase from the ideas below is done.
+
+## Decisions (2026-11-27)
+- **VD1: an in-game SMAPI mod, not a separate program.** A separate program would have to rebuild maps, sprites,
+  other mods' content, and event playback. The main strength is edit, replay, see it, and only an in-game mod can do that.
+- **VD2: a sandbox opened from the title screen, never a real save.** A VooDew button on the title screen starts a
+  throwaway game that goes straight into editing. Relying on players to use a test save invites mistakes, and a test
+  event that hands out items, mail, or friendship could ruin a real save. The sandbox is never written to disk; only
+  drafts and exports are saved.
+- **VD3: time is frozen in the sandbox.** Nothing moves while you place things, and the day never ends. When an event
+  needs a time of day (lighting, a night scene), you set the clock in the setup screen and it stays frozen there.
+- **VD4: the console came first, so the menu comes next,** built in three steps that are each useful on their own.
+
+## Plan
+### Step 1: the sandbox and placement tools
+- **Sandbox:** the title screen button (VD2). It starts a new game with a stand-in farmer, skips the intro, freezes time,
+  and blocks saving. Setup options for world state that events check: season, weather, time of day, friendship, and
+  mail flags (for example, the Community Center restored). Every installed mod loads as usual, so their maps and
+  characters are available; anything those mods store goes into the sandbox and is thrown away with it.
+
+The placement tools answer "how do I add and move characters with limited tools?" without a full menu.
+- **Pick mode:** a tile grid over the map. Click a tile to copy its coordinates, or click to place an actor and get the
+  line for it.
+- **Path check:** warns when an actor starts on or walks through a blocked tile. The same check caught nine staging
+  mistakes in the Singles Valley heart events.
+- **Step mode:** advance one command at a time, with the current command shown on screen.
+- **Auto-replay:** the event replays whenever the draft file is saved.
+
+### Step 2: the editor menu
+- **Setup screen:** event ID and location; triggers, built from the existing precondition catalog; music, with a
+  preview; actors, added by clicking on the map.
+- **Command list:** grouped into the five categories (below). Insert, edit, and reorder commands, with next and
+  previous buttons, and preview from any step.
+- **Files:** reads and writes the same draft text files, so you can switch between the menu and a text editor freely.
+- **Existing events:** open any installed event (including ones other mods patched) and split it into commands to edit.
+
+### Step 3: Animator integration
+Animator stays its own mod. When both are installed, VooDew adds an animation picker, and Animator's in-game frame tool
+opens as a panel inside the editor. This waits until Animator's tool exists.
+
+**Why this order:** step 1 is small and helps right away with staging the Singles Valley heart events, the Town Legacies
+events, and the All Ages replacement events. Step 2 is the big piece of work, and step 3 depends on Animator.
+
+## Ideas (kept from the original notes)
 - **Command categories:**
   - Actor commands (affect the farmer and NPCs)
   - Item commands (give or take items, add or remove props)
   - World commands (change world elements)
   - Speech commands (forks, questions)
   - Event commands (unlocks, settings, mail)
-- **Setup menu:** event ID, location, triggers (add and remove), background music, actors (add and remove).
-
-## Later
-- Play events inside the utility.
-- Animator integration.
+- **Events are sequential:** handle the order of commands, and edit existing events by reading and splitting them.
+- The codeless version needs custom UI; Harmony may help.
