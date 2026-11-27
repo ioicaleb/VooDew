@@ -7,7 +7,7 @@ namespace VooDew.Core;
 /// <summary>Warps to an event's location, plays it, and returns the player afterward.</summary>
 public sealed class EventPlayer
 {
-    private const string TestEventId = "ioicaleb.voodew_TestEvent";
+    public const string TestEventId = "ioicaleb.voodew_TestEvent";
 
     /// <summary>The game finishes its header setup by moving to this command.</summary>
     private const int FirstCommandAfterSetup = 3;

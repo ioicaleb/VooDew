@@ -11,6 +11,9 @@ public interface IGameInfo
 {
     bool IsCommand(string name);
     bool IsNpc(string name);
+
+    /// <summary>Reads a location's tiles, or null when the location isn't loaded.</summary>
+    Func<int, int, TileState>? TilesFor(string location);
 }
 
 /// <summary>Finds problems in an event script without running it.</summary>
@@ -53,6 +56,8 @@ public sealed class EventValidator
         bool addsActors = script.Commands.Any(c => ActorAddingCommands.Any(a => a.Equals(c.Name, StringComparison.OrdinalIgnoreCase)));
         foreach (ScriptCommand command in script.Commands.Skip(EventScript.HeaderLength))
             CheckCommand(command, actors, addsActors, issues);
+        if (Game.TilesFor(script.Location) is { } tileAt)
+            PathChecker.Check(script, tileAt, issues);
 
         string last = script.Commands[^1].Name;
         if (script.Commands.Count == EventScript.HeaderLength

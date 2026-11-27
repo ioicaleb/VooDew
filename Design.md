@@ -7,6 +7,7 @@ The console tools are built: `voodew new/list/show/check/play/replay/stop/export
 with location, id, and conditions, then `---`, then the commands) kept in a VooDew folder next to Saves. `check`
 validates arguments against the 1.6.15 command code, `replay` re-runs a draft without restarting, and `export` writes a
 Content Patcher content.json. The "typed codes first" phase from the ideas below is done.
+Step 1 adds `voodew sandbox/set/pick/step/next` (see the README). Test events now only play in the sandbox.
 
 ## Decisions (2026-11-27)
 - **VD1: an in-game SMAPI mod, not a separate program.** A separate program would have to rebuild maps, sprites,
@@ -20,7 +21,7 @@ Content Patcher content.json. The "typed codes first" phase from the ideas below
 - **VD4: the console came first, so the menu comes next,** built in three steps that are each useful on their own.
 
 ## Plan
-### Step 1: the sandbox and placement tools
+### Step 1: the sandbox and placement tools (built 2026-11-27, not yet tested in game)
 - **Sandbox:** the title screen button (VD2). It starts a new game with a stand-in farmer, skips the intro, freezes time,
   and blocks saving. Setup options for world state that events check: season, weather, time of day, friendship, and
   mail flags (for example, the Community Center restored). Every installed mod loads as usual, so their maps and

@@ -1,23 +1,19 @@
 # VooDew
 
-VooDew helps Stardew Valley mod creators write, check, and replay events without restarting the game. Version 0.1 runs from the SMAPI console.
+VooDew helps Stardew Valley mod creators write, check, and replay events without restarting the game. It runs from the SMAPI console, inside a sandbox game that never touches your saves.
 
 **Requirements:** Stardew Valley 1.6.15 or later and SMAPI 4.0 or later.
 
 ## Quick start
 
-Load a single-player save on a test farm, then type these in the SMAPI console:
+On the title screen, click **VooDew Sandbox** (or type `voodew sandbox` in the SMAPI console). Then type:
 
 ```text
 voodew new MyEvent Town
 voodew play MyEvent
 ```
 
-Edit the draft file in any text editor, save it, then run:
-
-```text
-voodew replay
-```
+Edit the draft file in any text editor and save it. The event replays on its own. (You can also type `voodew replay`.)
 
 When the event works, create a Content Patcher file:
 
@@ -39,6 +35,11 @@ Drafts and exports are stored in the `VooDew` folder inside your Stardew Valley 
 | `voodew replay` | Reloads the last target and plays it again |
 | `voodew stop` | Stops the test event |
 | `voodew export <draft>` | Writes a Content Patcher `content.json` |
+| `voodew sandbox` | Starts the sandbox (from the title screen) |
+| `voodew set <setting> <value>` | Changes the sandbox world; `voodew set` lists the settings |
+| `voodew pick [actor\|off]` | Shows the tile grid (see below) |
+| `voodew step [on\|off]` | Pauses the test event before each command |
+| `voodew next` | In step mode, runs the next command |
 
 A `<target>` is a draft name or a game event written as `Location/EventId`, such as `Town/191393`.
 
@@ -61,9 +62,33 @@ end
 
 The first three commands are the music, viewport, and starting actors. Each actor is written as `name x y direction`.
 
+## The sandbox
+
+The sandbox is a throwaway game for testing events. Time is frozen and nothing is ever saved, so test events can't give items, mail, or friendship to a real save. Events only play in the sandbox. Every installed mod loads as usual, so their maps and characters are there.
+
+Set up the world an event needs with `voodew set`:
+
+```text
+voodew set time 1830          clock time
+voodew set season fall        spring, summer, fall, or winter
+voodew set day 12             day of the month
+voodew set weather rain       sun, rain, storm, snow, or wind
+voodew set hearts Lewis 8     friendship with a villager
+voodew set mail ccDoorUnlock  add a mail flag (add 'off' to remove it)
+voodew set event 1234         mark an event seen (add 'off' to unmark it)
+```
+
+## Staging tools
+
+- **Pick mode** (F8, or `voodew pick`): shows a tile grid. Left-click a tile to copy its coordinates. With `voodew pick Lewis`, a left-click moves Lewis there and copies his header line (`Lewis 64 18 2`), and a right-click turns him.
+- **Path check:** `check` and `play` warn when an actor starts on a blocked tile or walks through one, since events don't stop actors at walls.
+- **Step mode** (`voodew step`): the event pauses before each command and shows what's next. Press F9 (or type `voodew next`) to run it.
+- **Auto-replay:** saving the draft you're testing replays it. Turn this off in `config.json` with `"AutoReplay": false`.
+
+The keys can be changed in `config.json`.
+
 ## Good to know
 
-- **Test events run for real.** Commands that give items, money, mail, or friendship change the loaded save, so use a test save.
 - **Starting from a command skips everything before it.** Actors begin at their header positions, and earlier moves or changes don't happen.
 - **Forks look in the location's game data.** A draft can't fork to another draft yet.
 - **Fork branches can't play alone.** They have no header, so play the event that leads to them.

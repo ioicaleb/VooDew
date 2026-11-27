@@ -1,7 +1,10 @@
-﻿using StardewModdingAPI;
+﻿using HarmonyLib;
+using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.Extensions;
 using VooDew.Core;
+using VooDew.Tools;
 
 namespace VooDew;
 
@@ -16,7 +19,12 @@ internal class ModEntry : Mod, IGameInfo
         + "voodew play <target> [command]  Play, optionally starting at a command number\n"
         + "voodew replay                   Reload the last target from disk and play it again\n"
         + "voodew stop                     Stop the test event\n"
-        + "voodew export <draft>           Write a Content Patcher content.json";
+        + "voodew export <draft>           Write a Content Patcher content.json\n\n"
+        + "voodew sandbox                  Start the sandbox (from the title screen)\n"
+        + "voodew set <setting> <value>    Change the sandbox world; 'voodew set' lists settings\n"
+        + "voodew pick [actor|off]         Tile grid: click to copy coordinates, or to place an actor\n"
+        + "voodew step [on|off]            Pause the test event before each command\n"
+        + "voodew next                     In step mode, run the next command";
 
     private Catalog Catalog = new();
     private EventValidator Validator = null!;
@@ -25,6 +33,13 @@ internal class ModEntry : Mod, IGameInfo
     private string ExportFolder = "";
     private string? LastTarget;
     private int LastFrom;
+    private ModConfig Config = new();
+    private Sandbox Sandbox = null!;
+    private PickMode Pick = null!;
+    private FileSystemWatcher? Watcher;
+    private volatile bool DraftChanged;
+    private DateTime DraftChangedAt;
+    private bool ReplayQueued;
 
     public override void Entry(IModHelper helper)
     {
@@ -38,15 +53,103 @@ internal class ModEntry : Mod, IGameInfo
         ExportFolder = Path.Combine(root, "exports");
         Validator = new EventValidator(Catalog, this);
         Player = new EventPlayer(Monitor);
+        Config = helper.ReadConfig<ModConfig>();
+
+        var harmony = new Harmony(ModManifest.UniqueID);
+        Sandbox = new Sandbox(helper, Monitor, harmony);
+        Pick = new PickMode(helper, Monitor);
+        _ = new StepMode(helper, harmony, Config.StepKey);
 
         helper.ConsoleCommands.Add("voodew", Usage, OnCommand);
-        helper.Events.GameLoop.UpdateTicked += (_, _) => { if (Context.IsWorldReady) Player.Update(); };
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) => Player.Reset();
+        helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
+        helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
+        {
+            Player.Reset();
+            StepMode.IsOn = false;
+            ReplayQueued = false;
+        };
+        helper.Events.Input.ButtonPressed += OnButtonPressed;
+        if (Config.AutoReplay)
+            WatchDrafts();
+    }
+
+    private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
+    {
+        if (!Context.IsWorldReady)
+            return;
+        Player.Update();
+
+        // Auto-replay: wait until the editor has finished writing, stop the running test, then play again.
+        if (DraftChanged && DateTime.UtcNow - DraftChangedAt > TimeSpan.FromMilliseconds(300))
+        {
+            DraftChanged = false;
+            ReplayQueued = true;
+            if (Player.IsBusy)
+                Player.Stop();
+        }
+        if (ReplayQueued && !Player.IsBusy && Context.IsPlayerFree)
+        {
+            ReplayQueued = false;
+            Monitor.Log("Draft saved, replaying.", LogLevel.Info);
+            OnCommand("voodew", new[] { "replay" });
+        }
+    }
+
+    private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
+    {
+        if (!Context.IsWorldReady)
+            return;
+        if (e.Button == Config.PickKey)
+        {
+            Pick.Turn(!Pick.IsOn, null);
+            Game1.addHUDMessage(new HUDMessage(Pick.IsOn ? "Pick mode on" : "Pick mode off") { noIcon = true });
+        }
+        else if (e.Button == Config.StepKey && StepMode.Next())
+        {
+            Helper.Input.Suppress(e.Button);
+        }
+    }
+
+    private void WatchDrafts()
+    {
+        try
+        {
+            Directory.CreateDirectory(DraftFolder);
+            Watcher = new FileSystemWatcher(DraftFolder, "*.event") { NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName };
+            FileSystemEventHandler changed = (_, e) =>
+            {
+                // Only the draft being tested replays, and only inside the sandbox.
+                if (Sandbox.IsActive && LastTarget != null && Path.GetFileNameWithoutExtension(e.Name) == LastTarget)
+                {
+                    DraftChangedAt = DateTime.UtcNow;
+                    DraftChanged = true;
+                }
+            };
+            Watcher.Changed += changed;
+            Watcher.Created += changed;
+            Watcher.Renamed += (s, e) => changed(s, e);
+            Watcher.EnableRaisingEvents = true;
+        }
+        catch (Exception ex)
+        {
+            Monitor.Log($"Auto-replay is off because the drafts folder can't be watched: {ex.Message}", LogLevel.Warn);
+        }
     }
 
     public bool IsCommand(string name) => Event.TryGetEventCommandHandler(name, out _);
 
     public bool IsNpc(string name) => Game1.characterData?.ContainsKey(name) == true;
+
+    public Func<int, int, TileState>? TilesFor(string location)
+    {
+        if (!Context.IsWorldReady || Game1.getLocationFromName(location) is not { Map: not null } loc)
+            return null;
+        xTile.Layers.Layer back = loc.Map.RequireLayer("Back");
+        return (x, y) =>
+            x < 0 || y < 0 || x >= back.LayerWidth || y >= back.LayerHeight || back.Tiles[x, y] == null ? TileState.OffMap
+            : loc.isTilePassable(new Microsoft.Xna.Framework.Vector2(x, y)) ? TileState.Open
+            : TileState.Blocked;
+    }
 
     private void OnCommand(string command, string[] args)
     {
@@ -63,6 +166,26 @@ internal class ModEntry : Mod, IGameInfo
                 case "replay": Replay(); break;
                 case "stop": Player.Stop(); break;
                 case "export" when args.Length == 2: Export(args[1]); break;
+                case "sandbox":
+                    if (!Sandbox.TryStart(out string error))
+                        throw new VooDewException(Sandbox.IsActive ? "The sandbox is already running." : error);
+                    break;
+                case "set":
+                    Monitor.Log(args.Length >= 2 ? Sandbox.Set(args[1], args[2..]) : Sandbox.SetUsage, LogLevel.Info);
+                    break;
+                case "pick":
+                    RequireWorld();
+                    Pick.Turn(!(args.Length > 1 && args[1].Equals("off", StringComparison.OrdinalIgnoreCase)), args.Length > 1 && !args[1].Equals("off", StringComparison.OrdinalIgnoreCase) ? args[1] : null);
+                    Monitor.Log(Pick.Describe(), LogLevel.Info);
+                    break;
+                case "step":
+                    StepMode.IsOn = args.Length > 1 ? !args[1].Equals("off", StringComparison.OrdinalIgnoreCase) : !StepMode.IsOn;
+                    Monitor.Log(StepMode.IsOn ? $"Step mode on. Press {Config.StepKey} or type 'voodew next' to run each command." : "Step mode off.", LogLevel.Info);
+                    break;
+                case "next":
+                    if (!StepMode.Next())
+                        throw new VooDewException("No test event is waiting in step mode.");
+                    break;
                 default: Monitor.Log(Usage, LogLevel.Info); break;
             }
         }
@@ -194,7 +317,7 @@ internal class ModEntry : Mod, IGameInfo
     private Dictionary<string, string> LoadEvents(string location)
     {
         if (!Context.IsWorldReady)
-            throw new VooDewException("Load a save first.");
+            throw new VooDewException("Load a save or start the sandbox first.");
         try
         {
             return Helper.GameContent.Load<Dictionary<string, string>>($"Data/Events/{location}");
@@ -205,10 +328,18 @@ internal class ModEntry : Mod, IGameInfo
         }
     }
 
-    private void RequireFreePlayer()
+    private static void RequireWorld()
     {
         if (!Context.IsWorldReady)
-            throw new VooDewException("Load a save first.");
+            throw new VooDewException("Load a save or start the sandbox first.");
+    }
+
+    private void RequireFreePlayer()
+    {
+        if (!Sandbox.IsActive)
+            throw new VooDewException("Test events only play in the sandbox, so they can't change a real save. "
+                + "Return to the title screen and click VooDew Sandbox (or type 'voodew sandbox' there).");
+        RequireWorld();
         if (!Context.IsMainPlayer || Game1.IsMultiplayer)
             throw new VooDewException("Event testing only works in single-player.");
         if (Player.IsBusy)
