@@ -118,6 +118,9 @@ public sealed class EventScript
         };
     }
 
+    /// <summary>Splits one command into its name and arguments, honoring quotes.</summary>
+    public static IReadOnlyList<string> Tokenize(string raw) => ParseCommand(0, null, raw.Trim()).Tokens;
+
     private static ScriptCommand ParseCommand(int index, int? line, string raw)
     {
         var tokens = new List<string>();

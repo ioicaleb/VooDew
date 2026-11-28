@@ -15,6 +15,9 @@ public sealed class Catalog
     public bool IsPrecondition(string name) =>
         Preconditions.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase) || p.Aliases.Contains(name));
 
+    public PreconditionInfo? FindPrecondition(string name) =>
+        Preconditions.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase) || p.Aliases.Contains(name));
+
     /// <summary>The closest known command, for "did you mean" messages.</summary>
     public string? Suggest(string name)
     {
@@ -54,7 +57,11 @@ public sealed class CommandInfo
 {
     public string Name { get; set; } = "";
     public string Category { get; set; } = "";
+    public string Description { get; set; } = "";
     public List<string> Aliases { get; set; } = new();
+
+    /// <summary>Labels for each argument, for the editor's fill-in form.</summary>
+    public List<string> ArgNames { get; set; } = new();
 
     /// <summary>Required argument types: actor, int, float, direction, bool, or text. Null means unchecked.</summary>
     public List<string>? Args { get; set; }
@@ -70,5 +77,7 @@ public sealed class CommandInfo
 public sealed class PreconditionInfo
 {
     public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public List<string> ArgNames { get; set; } = new();
     public List<string> Aliases { get; set; } = new();
 }

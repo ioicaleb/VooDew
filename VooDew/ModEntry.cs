@@ -4,11 +4,12 @@ using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Extensions;
 using VooDew.Core;
+using VooDew.Editor;
 using VooDew.Tools;
 
 namespace VooDew;
 
-internal class ModEntry : Mod, IGameInfo
+internal class ModEntry : Mod, IGameInfo, IEditorHost
 {
     private const string Usage =
         "VooDew event tools. A <target> is a draft name or Location/EventId.\n\n"
@@ -20,6 +21,7 @@ internal class ModEntry : Mod, IGameInfo
         + "voodew replay                   Reload the last target from disk and play it again\n"
         + "voodew stop                     Stop the test event\n"
         + "voodew export <draft>           Write a Content Patcher content.json\n\n"
+        + "voodew edit [draft|target]      Open the event editor (F7), optionally on a draft or game event\n"
         + "voodew sandbox                  Start the sandbox (from the title screen)\n"
         + "voodew set <setting> <value>    Change the sandbox world; 'voodew set' lists settings\n"
         + "voodew pick [actor|off]         Tile grid: click to copy coordinates, or to place an actor\n"
@@ -40,6 +42,9 @@ internal class ModEntry : Mod, IGameInfo
     private volatile bool DraftChanged;
     private DateTime DraftChangedAt;
     private bool ReplayQueued;
+
+    /// <summary>Saves from the editor menu shouldn't trigger auto-replay; it has its own Play button.</summary>
+    private DateTime IgnoreDraftChangesUntil;
 
     public override void Entry(IModHelper helper)
     {
@@ -99,7 +104,11 @@ internal class ModEntry : Mod, IGameInfo
     {
         if (!Context.IsWorldReady)
             return;
-        if (e.Button == Config.PickKey)
+        if (e.Button == Config.EditorKey && Context.IsPlayerFree)
+        {
+            Game1.activeClickableMenu = new EditorMenu(this, LastTarget != null && File.Exists(DraftPath(LastTarget)) ? SafeLoad(LastTarget) : null);
+        }
+        else if (e.Button == Config.PickKey)
         {
             Pick.Turn(!Pick.IsOn, null);
             Game1.addHUDMessage(new HUDMessage(Pick.IsOn ? "Pick mode on" : "Pick mode off") { noIcon = true });
@@ -119,7 +128,8 @@ internal class ModEntry : Mod, IGameInfo
             FileSystemEventHandler changed = (_, e) =>
             {
                 // Only the draft being tested replays, and only inside the sandbox.
-                if (Sandbox.IsActive && LastTarget != null && Path.GetFileNameWithoutExtension(e.Name) == LastTarget)
+                if (Sandbox.IsActive && LastTarget != null && Path.GetFileNameWithoutExtension(e.Name) == LastTarget
+                    && DateTime.UtcNow > IgnoreDraftChangesUntil)
                 {
                     DraftChangedAt = DateTime.UtcNow;
                     DraftChanged = true;
@@ -166,6 +176,11 @@ internal class ModEntry : Mod, IGameInfo
                 case "replay": Replay(); break;
                 case "stop": Player.Stop(); break;
                 case "export" when args.Length == 2: Export(args[1]); break;
+                case "edit":
+                    RequireWorld();
+                    Game1.activeClickableMenu = new EditorMenu(this, args.Length < 2 ? null
+                        : File.Exists(DraftPath(args[1])) ? LoadDraft(args[1]) : ImportEvent(args[1]));
+                    break;
                 case "sandbox":
                     if (!Sandbox.TryStart(out string error))
                         throw new VooDewException(Sandbox.IsActive ? "The sandbox is already running." : error);
@@ -277,14 +292,80 @@ internal class ModEntry : Mod, IGameInfo
     }
 
     /// <summary>Logs validation results and returns whether the event has no errors.</summary>
-    private bool Report(EventScript script)
+    private bool Report(EventScript script) => Log(Validator.Validate(script), script).All(i => i.Severity != IssueSeverity.Error);
+
+    private List<ValidationIssue> Log(List<ValidationIssue> issues, EventScript script)
     {
-        List<ValidationIssue> issues = Validator.Validate(script);
         foreach (ValidationIssue issue in issues)
             Monitor.Log($"{issue.Where}: {issue.Message}", issue.Severity == IssueSeverity.Error ? LogLevel.Error : LogLevel.Warn);
         int errors = issues.Count(i => i.Severity == IssueSeverity.Error);
         Monitor.Log($"Checked {script.Commands.Count} commands: {errors} error(s), {issues.Count - errors} warning(s).", LogLevel.Info);
-        return errors == 0;
+        return issues;
+    }
+
+    // ---------- editor host ----------
+
+    Catalog IEditorHost.Catalog => Catalog;
+
+    PickMode IEditorHost.Pick => Pick;
+
+    public IEnumerable<string> DraftNames() => Directory.Exists(DraftFolder)
+        ? Directory.GetFiles(DraftFolder, "*.event").Select(p => Path.GetFileNameWithoutExtension(p)!)
+        : Enumerable.Empty<string>();
+
+    public Draft LoadDraft(string name) => Draft.FromScript(name, ReadDraft(name));
+
+    private Draft? SafeLoad(string name)
+    {
+        try { return LoadDraft(name); }
+        catch { return null; }
+    }
+
+    public void SaveDraft(Draft draft)
+    {
+        string path = DraftPath(draft.Name);
+        if (Path.GetFileName(path) == "_invalid_.event")
+            throw new VooDewException($"'{draft.Name}' can't be used as a file name.");
+        Directory.CreateDirectory(DraftFolder);
+        IgnoreDraftChangesUntil = DateTime.UtcNow.AddSeconds(1);
+        File.WriteAllText(path, draft.ToText());
+    }
+
+    /// <summary>Copies a game event into a new draft so it can be edited.</summary>
+    public Draft ImportEvent(string target)
+    {
+        if (target.IndexOf('/') <= 0)
+            throw new VooDewException("Write the event as Location/EventId, like Town/191393.");
+        EventScript script = Resolve(target);
+        if (script.IsFragment)
+            throw new VooDewException("That's a fork branch, which can't be edited on its own yet.");
+        string baseName = new string($"{script.Location}_{script.Id}".Select(c => char.IsLetterOrDigit(c) || c is '_' or '-' or '.' ? c : '_').ToArray());
+        string name = baseName;
+        for (int i = 2; File.Exists(DraftPath(name)); i++)
+            name = $"{baseName}_{i}";
+        Draft draft = Draft.FromScript(name, script);
+        SaveDraft(draft);
+        Monitor.Log($"Copied {target} into the draft '{name}'.", LogLevel.Info);
+        return draft;
+    }
+
+    public List<ValidationIssue> CheckDraft(string name)
+    {
+        EventScript script = ReadDraft(name);
+        return Log(Validator.Validate(script), script);
+    }
+
+    public void PlayDraft(string name, int fromCommand)
+    {
+        try
+        {
+            Play(name, fromCommand > 0 ? fromCommand.ToString() : null);
+        }
+        catch (VooDewException ex)
+        {
+            Monitor.Log(ex.Message, LogLevel.Error);
+            Game1.addHUDMessage(new HUDMessage(ex.Message, HUDMessage.error_type));
+        }
     }
 
     private EventScript Resolve(string target)
@@ -355,7 +436,7 @@ internal class ModEntry : Mod, IGameInfo
         return Path.Combine(DraftFolder, name + ".event");
     }
 
-    private sealed class VooDewException : Exception
+    internal sealed class VooDewException : Exception
     {
         public VooDewException(string message) : base(message) { }
     }

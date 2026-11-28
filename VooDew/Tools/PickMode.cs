@@ -21,6 +21,10 @@ internal sealed class PickMode
     private string? Actor;
     private int Facing = 2;
 
+    /// <summary>Set when the editor menu asked for a tile. The next left-click goes to it, then pick mode turns off.</summary>
+    private Action<int, int, int>? OnPicked;
+    private Action? OnCancel;
+
     public PickMode(IModHelper helper, IMonitor monitor)
     {
         Helper = helper;
@@ -36,6 +40,18 @@ internal sealed class PickMode
         IsOn = on;
         Actor = on ? actor : null;
         Facing = 2;
+        OnPicked = null;
+        OnCancel = null;
+    }
+
+    /// <summary>Picks one tile for the editor menu, then calls back with the tile and facing.</summary>
+    public void PickFor(string? actor, int facing, Action<int, int, int> onPicked, Action onCancel)
+    {
+        Turn(true, actor);
+        Facing = facing;
+        OnPicked = onPicked;
+        OnCancel = onCancel;
+        Game1.addHUDMessage(new HUDMessage(actor == null ? "Click a tile" : $"Click where {actor} should stand (right-click turns)") { noIcon = true });
     }
 
     public string Describe() => !IsOn ? "Pick mode is off."
@@ -46,6 +62,13 @@ internal sealed class PickMode
     {
         if (!IsOn || !Context.IsWorldReady || Game1.activeClickableMenu != null)
             return;
+        if (e.Button == SButton.Escape && OnCancel is { } cancel)
+        {
+            Helper.Input.Suppress(e.Button);
+            Turn(false, null);
+            cancel();
+            return;
+        }
         if (e.Button == SButton.MouseRight && Actor != null)
         {
             Helper.Input.Suppress(e.Button);
@@ -60,6 +83,13 @@ internal sealed class PickMode
         string text = Actor == null ? $"{x} {y}" : $"{Actor} {x} {y} {Facing}";
         if (Actor != null)
             Place(x, y);
+        if (OnPicked is { } callback)
+        {
+            int facing = Facing;
+            Turn(false, null);
+            callback(x, y, facing);
+            return;
+        }
         DesktopClipboard.SetText(text);
         Game1.addHUDMessage(new HUDMessage($"Copied: {text}") { noIcon = true });
         Monitor.Log($"{Game1.currentLocation.Name}: {text}", LogLevel.Info);

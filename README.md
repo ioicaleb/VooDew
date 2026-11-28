@@ -35,6 +35,7 @@ Drafts and exports are stored in the `VooDew` folder inside your Stardew Valley 
 | `voodew replay` | Reloads the last target and plays it again |
 | `voodew stop` | Stops the test event |
 | `voodew export <draft>` | Writes a Content Patcher `content.json` |
+| `voodew edit [draft\|target]` | Opens the event editor (F7), optionally on a draft or a game event |
 | `voodew sandbox` | Starts the sandbox (from the title screen) |
 | `voodew set <setting> <value>` | Changes the sandbox world; `voodew set` lists the settings |
 | `voodew pick [actor\|off]` | Shows the tile grid (see below) |
@@ -77,6 +78,18 @@ voodew set hearts Lewis 8     friendship with a villager
 voodew set mail ccDoorUnlock  add a mail flag (add 'off' to remove it)
 voodew set event 1234         mark an event seen (add 'off' to unmark it)
 ```
+
+## The editor
+
+Press **F7** (or type `voodew edit`) to open the editor. It works on the same draft files as the console tools, so you can switch between the editor and a text editor at any time.
+
+- **Drafts:** create a draft where you're standing, open one of yours, or copy a game event (`Location/EventId`) into a new draft to edit.
+- **Setup:** the location, event ID, music (with Listen and Stop to preview it), camera position, the actors at the start, and the triggers. **Pick** hides the editor so you can click the spot on the map, and Escape cancels. Add an actor by typing their name and clicking where they stand. Triggers are chosen from a list with a description of each one.
+- **Commands:** every event command, grouped as Actor, Item, World, Speech, and Event. Hover over a command to see what it does, and click it to fill in its form and add it after the selected line. Select a line to edit, delete, or move it, and use Play from here to test from that line. The arrow keys move the selection.
+- **Forms:** one labeled box per argument. Text with spaces is quoted for you. Tile fields have a Pick button. **As text** switches to editing the whole line, for anything the form doesn't cover.
+- **Save, Check, and Play** are at the bottom. Check marks problem lines in red (errors) or orange (warnings), and the details go to the SMAPI console. Closing the editor saves your changes.
+
+Saving from the editor rewrites the draft file, so `#` comments you added by hand are lost.
 
 ## Staging tools
 

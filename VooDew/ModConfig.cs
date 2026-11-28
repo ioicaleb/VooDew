@@ -4,6 +4,9 @@ namespace VooDew;
 
 internal sealed class ModConfig
 {
+    /// <summary>Opens the event editor.</summary>
+    public SButton EditorKey { get; set; } = SButton.F7;
+
     /// <summary>Turns pick mode (the tile grid) on and off.</summary>
     public SButton PickKey { get; set; } = SButton.F8;
 

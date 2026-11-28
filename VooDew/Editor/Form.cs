@@ -1,0 +1,222 @@
+using Microsoft.Xna.Framework;
+using StardewValley;
+using StardewValley.Menus;
+using VooDew.Core;
+
+namespace VooDew.Editor;
+
+/// <summary>
+/// The fill-in form for one command or trigger: a labeled box per argument, or the whole line as text.
+/// Triggers start with a list of preconditions to choose from.
+/// </summary>
+internal sealed class Form
+{
+    private const int FieldRow = 56;
+
+    private sealed class Field
+    {
+        public string Label = "";
+        public TextBox Box = EditorMenu.MakeBox();
+        public bool Quote;
+    }
+
+    private readonly Action<string> OnOk;
+    private readonly Catalog? TriggerCatalog;
+    private string Name = "";
+    private string Description = "";
+    private List<Field> Fields = new();
+    private readonly TextBox RawBox = EditorMenu.MakeBox();
+    private bool RawMode;
+    private bool Choosing;
+    private int Scroll;
+
+    private Form(Action<string> onOk, Catalog? triggerCatalog)
+    {
+        OnOk = onOk;
+        TriggerCatalog = triggerCatalog;
+    }
+
+    public static Form ForCommand(CommandInfo? command, string? existing, Action<string> onOk)
+    {
+        var form = new Form(onOk, null);
+        if (command == null)
+        {
+            // Not in the catalog: edit the line as text.
+            form.Name = existing != null ? EditorMenu.FirstWord(existing) : "";
+            form.Description = "This command isn't in VooDew's catalog, so it's edited as text.";
+            form.RawMode = true;
+            form.RawBox.Text = existing ?? "";
+            return form;
+        }
+        form.Name = command.Name;
+        form.Description = command.Description;
+        int typed = (command.Args?.Count ?? 0) + command.Optional.Count;
+        for (int i = 0; i < command.ArgNames.Count; i++)
+        {
+            string? type = i < (command.Args?.Count ?? 0) ? command.Args![i] : i < typed ? command.Optional[i - (command.Args?.Count ?? 0)] : null;
+            form.Fields.Add(new Field { Label = command.ArgNames[i], Quote = type == "text" && !command.Rest });
+        }
+        if (command.Rest || command.Repeat || command.Args == null)
+            form.Fields.Add(new Field { Label = command.Repeat ? "more (repeat the fields above)" : "more (optional)" });
+        form.Fill(existing);
+        return form;
+    }
+
+    public static Form ForTrigger(Catalog catalog, string? existing, Action<string> onOk)
+    {
+        var form = new Form(onOk, catalog);
+        string? name = existing?.Split(' ', 2)[0].TrimStart('!');
+        if (name != null && catalog.FindPrecondition(name) is { } precondition)
+        {
+            form.Choose(precondition);
+            form.Name = existing!.Split(' ', 2)[0];
+            form.Fill(existing);
+        }
+        else if (existing != null)
+        {
+            form.Name = name ?? "";
+            form.Description = "This trigger isn't in VooDew's catalog, so it's edited as text.";
+            form.RawMode = true;
+            form.RawBox.Text = existing;
+        }
+        else
+        {
+            form.Choosing = true;
+        }
+        return form;
+    }
+
+    private void Choose(PreconditionInfo precondition)
+    {
+        Choosing = false;
+        Name = precondition.Name;
+        Description = precondition.Description;
+        Fields = precondition.ArgNames.Select(label => new Field { Label = label }).ToList();
+        Fields.Add(new Field { Label = Fields.Count == 0 ? "values (optional)" : "more (optional)" });
+        Scroll = 0;
+    }
+
+    /// <summary>Puts an existing line's arguments into the boxes.</summary>
+    private void Fill(string? existing)
+    {
+        RawBox.Text = existing ?? Name;
+        foreach (Field field in Fields)
+            field.Box.Text = "";
+        if (existing == null || Fields.Count == 0)
+            return;
+        List<string> tokens = EventScript.Tokenize(existing).Skip(1).ToList();
+        for (int i = 0; i < tokens.Count; i++)
+        {
+            string token = tokens[i].Any(char.IsWhiteSpace) ? $"\"{tokens[i]}\"" : tokens[i];
+            if (i < Fields.Count - 1 || (i == Fields.Count - 1 && i == tokens.Count - 1))
+                Fields[i].Box.Text = Fields[i].Quote ? tokens[i] : token;
+            else
+                Fields[^1].Box.Text = (Fields[^1].Box.Text + " " + token).Trim();
+        }
+    }
+
+    private string Build()
+    {
+        if (RawMode)
+            return RawBox.Text.Trim();
+        var parts = new List<string> { Name };
+        foreach (Field field in Fields)
+        {
+            string value = field.Box.Text.Trim();
+            if (value.Length == 0)
+                continue;
+            if (field.Quote && value.Any(char.IsWhiteSpace) && !value.StartsWith('"'))
+                value = $"\"{value.Replace("\"", "\\\"")}\"";
+            parts.Add(value);
+        }
+        return string.Join(" ", parts);
+    }
+
+    public void Layout(EditorMenu menu)
+    {
+        int x = menu.xPositionOnScreen + 32, y = menu.yPositionOnScreen + 24;
+        int width = menu.width - 64;
+        int bottom = menu.yPositionOnScreen + menu.height - 108;
+
+        if (Choosing)
+        {
+            menu.Label("Choose a trigger (hover for what it checks):", x, y + 8);
+            List<PreconditionInfo> all = TriggerCatalog!.Preconditions.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            int columnWidth = (width - 16) / 2;
+            int rows = (all.Count + 1) / 2;
+            menu.AddList(new Rectangle(x, y + 56, width, bottom - y - 56), rows, () => Scroll, v => Scroll = v, (i, row) =>
+            {
+                for (int column = 0; column < 2; column++)
+                {
+                    int index = i + column * rows;
+                    if (index >= all.Count)
+                        continue;
+                    PreconditionInfo p = all[index];
+                    menu.AddRow(new Rectangle(row.X + column * (columnWidth + 16), row.Y, columnWidth, row.Height), p.Name,
+                        () => { Choose(p); RawBox.Text = p.Name; menu.CloseFormLayout(); }, hover: p.Description);
+                }
+            });
+            menu.AddButton(x, bottom + 16, "Cancel", menu.CloseForm);
+            return;
+        }
+
+        menu.Label(Name, x, y + 8, Color.DarkSlateBlue);
+        menu.Label(EditorMenu.Shorten(Description, 100), x, y + 44);
+        y += 96;
+
+        if (RawMode || Fields.Count == 0)
+        {
+            if (RawMode)
+            {
+                menu.Label("The whole line:", x, y + 10);
+                menu.PlaceBox(RawBox, x + 200, y, width - 200);
+            }
+            else
+            {
+                menu.Label("This one has nothing to fill in.", x, y + 10);
+            }
+        }
+        else
+        {
+            int labelWidth = 340;
+            menu.AddList(new Rectangle(x, y, width, bottom - y), Fields.Count, () => Scroll, v => Scroll = v, (i, row) =>
+            {
+                Field field = Fields[i];
+                menu.Label(EditorMenu.Shorten(field.Label, 32), row.X, row.Y + 10);
+                bool tilePair = field.Label.EndsWith(" x") && i + 1 < Fields.Count && Fields[i + 1].Label.EndsWith(" y") && field.Label.Contains("tile");
+                int boxWidth = row.Width - labelWidth - (tilePair ? 110 : 0);
+                menu.PlaceBox(field.Box, row.X + labelWidth, row.Y, boxWidth);
+                if (tilePair)
+                {
+                    Field yField = Fields[i + 1];
+                    menu.AddButton(row.X + labelWidth + boxWidth + 12, row.Y, "Pick", () => menu.HidePick(null, (tx, ty, _) =>
+                    {
+                        field.Box.Text = tx.ToString();
+                        yField.Box.Text = ty.ToString();
+                    }), small: true);
+                }
+            }, FieldRow);
+        }
+
+        int bx = menu.AddButton(x, bottom + 16, "OK", () =>
+        {
+            string text = Build();
+            if (text.Length > 0)
+                OnOk(text);
+            menu.CloseForm();
+        }) + 8;
+        bx = menu.AddButton(bx, bottom + 16, "Cancel", menu.CloseForm) + 8;
+        if (Fields.Count > 0)
+        {
+            menu.AddButton(bx, bottom + 16, RawMode ? "As fields" : "As text", () =>
+            {
+                if (RawMode)
+                    Fill(RawBox.Text);
+                else
+                    RawBox.Text = Build();
+                RawMode = !RawMode;
+                menu.CloseFormLayout();
+            });
+        }
+    }
+}

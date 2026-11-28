@@ -1,1301 +1,2136 @@
 {
- "GameVersion": "1.6.15",
- "Commands": [
-  {
-   "Name": "action",
-   "Category": "World",
-   "Args": [],
-   "Rest": true
-  },
-  {
-   "Name": "addBigProp",
-   "Category": "Item",
-   "Args": [
-    "float",
-    "float",
-    "text"
-   ]
-  },
-  {
-   "Name": "addConversationTopic",
-   "Category": "Speech",
-   "Args": [
-    "text"
-   ],
-   "Optional": [
-    "int"
-   ]
-  },
-  {
-   "Name": "addCookingRecipe",
-   "Category": "World",
-   "Args": [],
-   "Rest": true
-  },
-  {
-   "Name": "addCraftingRecipe",
-   "Category": "World",
-   "Args": [],
-   "Rest": true
-  },
-  {
-   "Name": "addFloorProp",
-   "Category": "Item"
-  },
-  {
-   "Name": "addItem",
-   "Category": "Item",
-   "Args": [
-    "text"
-   ],
-   "Optional": [
-    "int",
-    "int"
-   ]
-  },
-  {
-   "Name": "addLantern",
-   "Category": "Item",
-   "Args": [
-    "int",
-    "float",
-    "float",
-    "int"
-   ]
-  },
-  {
-   "Name": "addMailReceived",
-   "Category": "World",
-   "Aliases": [
-    "mailReceived"
-   ],
-   "Args": [
-    "text"
-   ],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "addObject",
-   "Category": "Item",
-   "Args": [
-    "int",
-    "int",
-    "text"
-   ],
-   "Optional": [
-    "float"
-   ]
-  },
-  {
-   "Name": "addProp",
-   "Category": "Item"
-  },
-  {
-   "Name": "addQuest",
-   "Category": "Event",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "addSpecialOrder",
-   "Category": "Event",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "addTemporaryActor",
-   "Category": "Actor",
-   "Args": [
-    "text",
-    "int",
-    "int",
-    "float",
-    "float",
-    "direction"
-   ],
-   "Optional": [
-    "bool",
-    "text",
-    "text"
-   ]
-  },
-  {
-   "Name": "addWorldState",
-   "Category": "World",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "advancedMove",
-   "Category": "Actor"
-  },
-  {
-   "Name": "ambientLight",
-   "Category": "World",
-   "Args": [
-    "int",
-    "int",
-    "int"
-   ]
-  },
-  {
-   "Name": "animalNaming",
-   "Category": "Speech"
-  },
-  {
-   "Name": "animate",
-   "Category": "Actor"
-  },
-  {
-   "Name": "animateHeight",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "text",
-    "text",
-    "text"
-   ]
-  },
-  {
-   "Name": "attachCharacterToTempSprite",
-   "Category": "Actor",
-   "Args": [
-    "actor"
-   ]
-  },
-  {
-   "Name": "awardFestivalPrize",
-   "Category": "Event"
-  },
-  {
-   "Name": "beginSimultaneousCommand",
-   "Category": "Event"
-  },
-  {
-   "Name": "bgColor",
-   "Category": "World",
-   "Args": [
-    "int",
-    "int",
-    "int"
-   ]
-  },
-  {
-   "Name": "broadcastEvent",
-   "Category": "Event",
-   "Args": [],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "catQuestion",
-   "Category": "Speech"
-  },
-  {
-   "Name": "cave",
-   "Category": "Speech"
-  },
-  {
-   "Name": "changeLocation",
-   "Category": "World",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "changeMapTile",
-   "Category": "World",
-   "Args": [
-    "text",
-    "int",
-    "int",
-    "int"
-   ]
-  },
-  {
-   "Name": "changeName",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "text"
-   ]
-  },
-  {
-   "Name": "changePortrait",
-   "Category": "Actor",
-   "Args": [
-    "actor"
-   ],
-   "Optional": [
-    "text"
-   ]
-  },
-  {
-   "Name": "changeSprite",
-   "Category": "Actor",
-   "Args": [
-    "actor"
-   ],
-   "Optional": [
-    "text"
-   ]
-  },
-  {
-   "Name": "changeToTemporaryMap",
-   "Category": "World",
-   "Args": [
-    "text"
-   ],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "changeYSourceRectOffset",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "int"
-   ]
-  },
-  {
-   "Name": "cutscene",
-   "Category": "Event",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "doAction",
-   "Category": "Actor",
-   "Args": [
-    "int",
-    "int"
-   ]
-  },
-  {
-   "Name": "drawOffset",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "float",
-    "float"
-   ]
-  },
-  {
-   "Name": "dump",
-   "Category": "Actor",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "elliottBookTalk",
-   "Category": "Event"
-  },
-  {
-   "Name": "emote",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "int"
-   ],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "end",
-   "Category": "Event"
-  },
-  {
-   "Name": "endSimultaneousCommand",
-   "Category": "Event"
-  },
-  {
-   "Name": "eventSeen",
-   "Category": "Event",
-   "Args": [
-    "text"
-   ],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "extendSourceRect",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "text"
-   ]
-  },
-  {
-   "Name": "eyes",
-   "Category": "Actor",
-   "Args": [
-    "int",
-    "int"
-   ]
-  },
-  {
-   "Name": "faceDirection",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "direction"
-   ],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "fade",
-   "Category": "Event"
-  },
-  {
-   "Name": "farmerAnimation",
-   "Category": "Actor",
-   "Args": [
-    "int"
-   ]
-  },
-  {
-   "Name": "farmerEat",
-   "Category": "Actor",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "fork",
-   "Category": "Speech",
-   "Args": [
-    "text"
-   ],
-   "Optional": [
-    "text",
-    "bool"
-   ]
-  },
-  {
-   "Name": "friendship",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "int"
-   ]
-  },
-  {
-   "Name": "gainSkill",
-   "Category": "Actor"
-  },
-  {
-   "Name": "globalFade",
-   "Category": "Event",
-   "Args": [],
-   "Optional": [
-    "float",
-    "bool"
-   ]
-  },
-  {
-   "Name": "globalFadeToClear",
-   "Category": "Event",
-   "Args": [],
-   "Optional": [
-    "float",
-    "bool"
-   ]
-  },
-  {
-   "Name": "glow",
-   "Category": "Event",
-   "Args": [
-    "int",
-    "int",
-    "int"
-   ],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "grandpaCandles",
-   "Category": "World"
-  },
-  {
-   "Name": "grandpaEvaluation",
-   "Category": "World"
-  },
-  {
-   "Name": "grandpaEvaluation2",
-   "Category": "World"
-  },
-  {
-   "Name": "halt",
-   "Category": "Event"
-  },
-  {
-   "Name": "hideShadow",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "bool"
-   ]
-  },
-  {
-   "Name": "hospitalDeath",
-   "Category": "Event"
-  },
-  {
-   "Name": "hostMail",
-   "Category": "World",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "ignoreCollisions",
-   "Category": "Actor",
-   "Args": [
-    "actor"
-   ]
-  },
-  {
-   "Name": "ignoreEventTileOffset",
-   "Category": "Event"
-  },
-  {
-   "Name": "ignoreMovementAnimation",
-   "Category": "Event",
-   "Args": [
-    "actor"
-   ],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "itemAboveHead",
-   "Category": "Actor"
-  },
-  {
-   "Name": "jump",
-   "Category": "Actor",
-   "Args": [
-    "actor"
-   ],
-   "Optional": [
-    "float",
-    "bool"
-   ]
-  },
-  {
-   "Name": "loadActors",
-   "Category": "Actor",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "locationSpecificCommand",
-   "Category": "World",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "mail",
-   "Category": "World",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "mailToday",
-   "Category": "World",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "makeInvisible",
-   "Category": "Actor",
-   "Args": [
-    "int",
-    "int"
-   ],
-   "Optional": [
-    "int",
-    "int"
-   ]
-  },
-  {
-   "Name": "message",
-   "Category": "Speech",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "mineDeath",
-   "Category": "Event"
-  },
-  {
-   "Name": "money",
-   "Category": "Actor",
-   "Args": [
-    "int"
-   ]
-  },
-  {
-   "Name": "move",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "int",
-    "int",
-    "direction"
-   ],
-   "Optional": [
-    "bool"
-   ],
-   "Repeat": true
-  },
-  {
-   "Name": "moveToSoup",
-   "Category": "World"
-  },
-  {
-   "Name": "null",
-   "Category": "Event"
-  },
-  {
-   "Name": "pause",
-   "Category": "World",
-   "Args": [
-    "int"
-   ]
-  },
-  {
-   "Name": "playerControl",
-   "Category": "Actor",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "playFramesAhead",
-   "Category": "Event",
-   "Args": [
-    "int"
-   ]
-  },
-  {
-   "Name": "playMusic",
-   "Category": "Event",
-   "Args": [],
-   "Rest": true
-  },
-  {
-   "Name": "playPetSound",
-   "Category": "Event",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "playSound",
-   "Category": "Event",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "positionOffset",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "int",
-    "int"
-   ],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "precisePause",
-   "Category": "Event",
-   "Args": [
-    "int"
-   ]
-  },
-  {
-   "Name": "proceedPosition",
-   "Category": "Actor",
-   "Args": [
-    "actor"
-   ]
-  },
-  {
-   "Name": "question",
-   "Category": "Speech",
-   "Args": [
-    "text",
-    "text"
-   ]
-  },
-  {
-   "Name": "questionAnswered",
-   "Category": "Speech",
-   "Args": [
-    "text"
-   ],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "quickQuestion",
-   "Category": "Speech"
-  },
-  {
-   "Name": "removeItem",
-   "Category": "Actor",
-   "Args": [
-    "text"
-   ],
-   "Optional": [
-    "int"
-   ]
-  },
-  {
-   "Name": "removeObject",
-   "Category": "World",
-   "Args": [
-    "int",
-    "int"
-   ]
-  },
-  {
-   "Name": "removeQuest",
-   "Category": "Event",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "removeSpecialOrder",
-   "Category": "Event",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "removeSprite",
-   "Category": "Actor",
-   "Args": [
-    "float",
-    "float"
-   ]
-  },
-  {
-   "Name": "removeTemporarySprites",
-   "Category": "Actor"
-  },
-  {
-   "Name": "removeTile",
-   "Category": "World",
-   "Args": [
-    "int",
-    "int",
-    "text"
-   ]
-  },
-  {
-   "Name": "replaceWithClone",
-   "Category": "Actor",
-   "Args": [
-    "actor"
-   ]
-  },
-  {
-   "Name": "requestMovieEnd",
-   "Category": "Event"
-  },
-  {
-   "Name": "resetVariable",
-   "Category": "World"
-  },
-  {
-   "Name": "restoreStashedItem",
-   "Category": "Item"
-  },
-  {
-   "Name": "rustyKey",
-   "Category": "Event"
-  },
-  {
-   "Name": "screenFlash",
-   "Category": "Event",
-   "Args": [
-    "float"
-   ]
-  },
-  {
-   "Name": "setRunning",
-   "Category": "Actor"
-  },
-  {
-   "Name": "setSkipActions",
-   "Category": "Actor",
-   "Args": [],
-   "Rest": true
-  },
-  {
-   "Name": "shake",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "int"
-   ]
-  },
-  {
-   "Name": "showFrame",
-   "Category": "Actor"
-  },
-  {
-   "Name": "showItemsLost",
-   "Category": "Item"
-  },
-  {
-   "Name": "showKissFrame",
-   "Category": "Actor",
-   "Args": [
-    "actor"
-   ],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "skippable",
-   "Category": "Event"
-  },
-  {
-   "Name": "speak",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "text"
-   ]
-  },
-  {
-   "Name": "specificTemporarySprite",
-   "Category": "Actor",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "speed",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "int"
-   ]
-  },
-  {
-   "Name": "splitSpeak",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "text"
-   ]
-  },
-  {
-   "Name": "spriteText",
-   "Category": "Speech",
-   "Args": [
-    "int",
-    "text"
-   ]
-  },
-  {
-   "Name": "startJittering",
-   "Category": "Actor"
-  },
-  {
-   "Name": "stopAdvancedMoves",
-   "Category": "Actor"
-  },
-  {
-   "Name": "stopAnimation",
-   "Category": "Actor",
-   "Args": [
-    "actor"
-   ],
-   "Optional": [
-    "int"
-   ]
-  },
-  {
-   "Name": "stopGlowing",
-   "Category": "Event"
-  },
-  {
-   "Name": "stopJittering",
-   "Category": "Actor"
-  },
-  {
-   "Name": "stopMusic",
-   "Category": "Event"
-  },
-  {
-   "Name": "stopRunning",
-   "Category": "Actor"
-  },
-  {
-   "Name": "stopSound",
-   "Category": "Event",
-   "Args": [
-    "text"
-   ],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "stopSwimming",
-   "Category": "Actor",
-   "Args": [
-    "actor"
-   ]
-  },
-  {
-   "Name": "swimming",
-   "Category": "Actor",
-   "Args": [
-    "actor"
-   ]
-  },
-  {
-   "Name": "switchEvent",
-   "Category": "Event",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "temporaryAnimatedSprite",
-   "Category": "Actor"
-  },
-  {
-   "Name": "temporarySprite",
-   "Category": "Actor",
-   "Args": [
-    "float",
-    "float",
-    "int",
-    "int"
-   ],
-   "Optional": [
-    "float",
-    "bool",
-    "float"
-   ]
-  },
-  {
-   "Name": "textAboveHead",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "text"
-   ]
-  },
-  {
-   "Name": "tossConcession",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "text"
-   ]
-  },
-  {
-   "Name": "translateName",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "text"
-   ]
-  },
-  {
-   "Name": "tutorialMenu",
-   "Category": "Event"
-  },
-  {
-   "Name": "unskippable",
-   "Category": "Event"
-  },
-  {
-   "Name": "updateMinigame",
-   "Category": "Event",
-   "Args": [
-    "int"
-   ]
-  },
-  {
-   "Name": "viewport",
-   "Category": "Event"
-  },
-  {
-   "Name": "waitForAllStationary",
-   "Category": "Event"
-  },
-  {
-   "Name": "waitForOtherPlayers",
-   "Category": "Event",
-   "Args": [
-    "text"
-   ]
-  },
-  {
-   "Name": "waitForTempSprite",
-   "Category": "Event",
-   "Args": [
-    "int"
-   ]
-  },
-  {
-   "Name": "warp",
-   "Category": "Actor",
-   "Args": [
-    "actor",
-    "float",
-    "float"
-   ],
-   "Optional": [
-    "bool"
-   ]
-  },
-  {
-   "Name": "warpFarmers",
-   "Category": "Actor"
-  }
- ],
- "Preconditions": [
-  {
-   "Name": "ActiveDialogueEvent"
-  },
-  {
-   "Name": "ChoseDialogueAnswers",
-   "Aliases": [
-    "q"
-   ]
-  },
-  {
-   "Name": "CommunityCenterOrWarehouseDone",
-   "Aliases": [
-    "C"
-   ]
-  },
-  {
-   "Name": "Dating",
-   "Aliases": [
-    "D"
-   ]
-  },
-  {
-   "Name": "DayOfMonth",
-   "Aliases": [
-    "u"
-   ]
-  },
-  {
-   "Name": "DayOfWeek"
-  },
-  {
-   "Name": "DaysPlayed",
-   "Aliases": [
-    "j"
-   ]
-  },
-  {
-   "Name": "EarnedMoney",
-   "Aliases": [
-    "m"
-   ]
-  },
-  {
-   "Name": "FestivalDay"
-  },
-  {
-   "Name": "FreeInventorySlots",
-   "Aliases": [
-    "c"
-   ]
-  },
-  {
-   "Name": "Friendship",
-   "Aliases": [
-    "f"
-   ]
-  },
-  {
-   "Name": "GameStateQuery",
-   "Aliases": [
-    "G"
-   ]
-  },
-  {
-   "Name": "Gender",
-   "Aliases": [
-    "g"
-   ]
-  },
-  {
-   "Name": "GoldenWalnuts",
-   "Aliases": [
-    "N"
-   ]
-  },
-  {
-   "Name": "HasItem",
-   "Aliases": [
-    "i"
-   ]
-  },
-  {
-   "Name": "HasMoney",
-   "Aliases": [
-    "M"
-   ]
-  },
-  {
-   "Name": "HostMail",
-   "Aliases": [
-    "Hn"
-   ]
-  },
-  {
-   "Name": "HostOrLocalMail",
-   "Aliases": [
-    "*n"
-   ]
-  },
-  {
-   "Name": "InUpgradedHouse",
-   "Aliases": [
-    "L"
-   ]
-  },
-  {
-   "Name": "IsHost",
-   "Aliases": [
-    "H"
-   ]
-  },
-  {
-   "Name": "JojaBundlesDone",
-   "Aliases": [
-    "J"
-   ]
-  },
-  {
-   "Name": "LocalMail",
-   "Aliases": [
-    "n"
-   ]
-  },
-  {
-   "Name": "MissingPet",
-   "Aliases": [
-    "h"
-   ]
-  },
-  {
-   "Name": "NotActiveDialogueEvent",
-   "Aliases": [
-    "A"
-   ]
-  },
-  {
-   "Name": "NotCommunityCenterOrWarehouseDone",
-   "Aliases": [
-    "X"
-   ]
-  },
-  {
-   "Name": "NotDayOfWeek",
-   "Aliases": [
-    "d"
-   ]
-  },
-  {
-   "Name": "NotFestivalDay",
-   "Aliases": [
-    "F"
-   ]
-  },
-  {
-   "Name": "NotHostMail",
-   "Aliases": [
-    "Hl"
-   ]
-  },
-  {
-   "Name": "NotHostOrLocalMail",
-   "Aliases": [
-    "*l"
-   ]
-  },
-  {
-   "Name": "NotLocalMail",
-   "Aliases": [
-    "l"
-   ]
-  },
-  {
-   "Name": "NotRoommate",
-   "Aliases": [
-    "Rf"
-   ]
-  },
-  {
-   "Name": "NotSawEvent",
-   "Aliases": [
-    "k"
-   ]
-  },
-  {
-   "Name": "NotSeason",
-   "Aliases": [
-    "z"
-   ]
-  },
-  {
-   "Name": "NotSpouse",
-   "Aliases": [
-    "o"
-   ]
-  },
-  {
-   "Name": "NotUpcomingFestival",
-   "Aliases": [
-    "U"
-   ]
-  },
-  {
-   "Name": "NpcVisible",
-   "Aliases": [
-    "v"
-   ]
-  },
-  {
-   "Name": "NpcVisibleHere",
-   "Aliases": [
-    "p"
-   ]
-  },
-  {
-   "Name": "Random",
-   "Aliases": [
-    "r"
-   ]
-  },
-  {
-   "Name": "ReachedMineBottom",
-   "Aliases": [
-    "b"
-   ]
-  },
-  {
-   "Name": "Roommate",
-   "Aliases": [
-    "R"
-   ]
-  },
-  {
-   "Name": "SawEvent",
-   "Aliases": [
-    "e"
-   ]
-  },
-  {
-   "Name": "SawSecretNote",
-   "Aliases": [
-    "S"
-   ]
-  },
-  {
-   "Name": "Season"
-  },
-  {
-   "Name": "SendMail",
-   "Aliases": [
-    "x"
-   ]
-  },
-  {
-   "Name": "Shipped",
-   "Aliases": [
-    "s"
-   ]
-  },
-  {
-   "Name": "Skill"
-  },
-  {
-   "Name": "Spouse",
-   "Aliases": [
-    "O"
-   ]
-  },
-  {
-   "Name": "SpouseBed",
-   "Aliases": [
-    "B"
-   ]
-  },
-  {
-   "Name": "Tile",
-   "Aliases": [
-    "a"
-   ]
-  },
-  {
-   "Name": "Time",
-   "Aliases": [
-    "t"
-   ]
-  },
-  {
-   "Name": "UpcomingFestival"
-  },
-  {
-   "Name": "Weather",
-   "Aliases": [
-    "w"
-   ]
-  },
-  {
-   "Name": "WorldState",
-   "Aliases": [
-    "*"
-   ]
-  },
-  {
-   "Name": "Year",
-   "Aliases": [
-    "y"
-   ]
-  }
- ]
+  "GameVersion": "1.6.15",
+  "Commands": [
+    {
+      "Name": "action",
+      "Category": "World",
+      "Args": [],
+      "Rest": true,
+      "Description": "Runs a trigger action, like adding mail or items.",
+      "ArgNames": [
+        "action"
+      ]
+    },
+    {
+      "Name": "addBigProp",
+      "Category": "Item",
+      "Args": [
+        "float",
+        "float",
+        "text"
+      ],
+      "Description": "Places a big craftable (like a keg) as a prop.",
+      "ArgNames": [
+        "tile x",
+        "tile y",
+        "item id"
+      ]
+    },
+    {
+      "Name": "addConversationTopic",
+      "Category": "Speech",
+      "Args": [
+        "text"
+      ],
+      "Optional": [
+        "int"
+      ],
+      "Description": "Starts a conversation topic so villagers comment on it for some days.",
+      "ArgNames": [
+        "topic id",
+        "days duration"
+      ]
+    },
+    {
+      "Name": "addCookingRecipe",
+      "Category": "Event",
+      "Args": [],
+      "Rest": true,
+      "Description": "Teaches the farmer a cooking recipe.",
+      "ArgNames": [
+        "recipe key"
+      ]
+    },
+    {
+      "Name": "addCraftingRecipe",
+      "Category": "Event",
+      "Args": [],
+      "Rest": true,
+      "Description": "Teaches the farmer a crafting recipe.",
+      "ArgNames": [
+        "recipe key"
+      ]
+    },
+    {
+      "Name": "addFloorProp",
+      "Category": "Item",
+      "Description": "Places a floor prop the farmer can walk over.",
+      "ArgNames": [
+        "prop index",
+        "tile x",
+        "tile y",
+        "width",
+        "height"
+      ]
+    },
+    {
+      "Name": "addItem",
+      "Category": "Item",
+      "Args": [
+        "text"
+      ],
+      "Optional": [
+        "int",
+        "int"
+      ],
+      "Description": "Gives the farmer an item.",
+      "ArgNames": [
+        "item id",
+        "count",
+        "quality"
+      ]
+    },
+    {
+      "Name": "addLantern",
+      "Category": "Item",
+      "Args": [
+        "int",
+        "float",
+        "float",
+        "int"
+      ],
+      "Description": "Adds a lit lantern sprite.",
+      "ArgNames": [
+        "initial parent sheet index",
+        "tile x",
+        "tile y",
+        "light radius"
+      ]
+    },
+    {
+      "Name": "addMailReceived",
+      "Category": "Event",
+      "Aliases": [
+        "mailReceived"
+      ],
+      "Args": [
+        "text"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Adds a mail flag without sending a letter.",
+      "ArgNames": [
+        "mail id",
+        "add"
+      ]
+    },
+    {
+      "Name": "addObject",
+      "Category": "Item",
+      "Args": [
+        "int",
+        "int",
+        "text"
+      ],
+      "Optional": [
+        "float"
+      ],
+      "Description": "Places an object on a tile.",
+      "ArgNames": [
+        "tile x",
+        "tile y",
+        "item id",
+        "layer depth"
+      ]
+    },
+    {
+      "Name": "addProp",
+      "Category": "Item",
+      "Description": "Places a furniture prop.",
+      "ArgNames": [
+        "index",
+        "tile x",
+        "tile y",
+        "draw width",
+        "draw height",
+        "bounding height",
+        "tiles horizontal",
+        "tiles vertical"
+      ]
+    },
+    {
+      "Name": "addQuest",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Gives the farmer a quest.",
+      "ArgNames": [
+        "quest id"
+      ]
+    },
+    {
+      "Name": "addSpecialOrder",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Starts a special order.",
+      "ArgNames": [
+        "order id"
+      ]
+    },
+    {
+      "Name": "addTemporaryActor",
+      "Category": "Actor",
+      "Args": [
+        "text",
+        "int",
+        "int",
+        "float",
+        "float",
+        "direction"
+      ],
+      "Optional": [
+        "bool",
+        "text",
+        "text"
+      ],
+      "Description": "Adds a character who only exists for this event, from any sprite sheet.",
+      "ArgNames": [
+        "sprite asset name",
+        "sprite size x",
+        "sprite size y",
+        "tile x",
+        "tile y",
+        "facing direction",
+        "is breather",
+        "type or display name",
+        "override name"
+      ]
+    },
+    {
+      "Name": "addWorldState",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Sets a world state for everyone.",
+      "ArgNames": [
+        "world state id"
+      ]
+    },
+    {
+      "Name": "advancedMove",
+      "Category": "Actor",
+      "Description": "Moves an actor along a path of steps and pauses, optionally looping, while the event continues.",
+      "ArgNames": [
+        "actor name",
+        "loop (true/false)",
+        "steps (x y pairs and pause times)"
+      ]
+    },
+    {
+      "Name": "ambientLight",
+      "Category": "World",
+      "Args": [
+        "int",
+        "int",
+        "int"
+      ],
+      "Description": "Sets the ambient light color.",
+      "ArgNames": [
+        "red",
+        "green",
+        "blue"
+      ]
+    },
+    {
+      "Name": "animalNaming",
+      "Category": "Speech",
+      "Description": "Opens the menu to name a new animal.",
+      "ArgNames": []
+    },
+    {
+      "Name": "animate",
+      "Category": "Actor",
+      "Description": "Plays sprite frames on an actor, optionally looping.",
+      "ArgNames": [
+        "actor name",
+        "flip",
+        "loop",
+        "frame duration"
+      ]
+    },
+    {
+      "Name": "animateHeight",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "text",
+        "text",
+        "text"
+      ],
+      "Description": "Animates an actor's height above the ground.",
+      "ArgNames": [
+        "actor name",
+        "raw height",
+        "raw gravity",
+        "raw velocity"
+      ]
+    },
+    {
+      "Name": "attachCharacterToTempSprite",
+      "Category": "Actor",
+      "Args": [
+        "actor"
+      ],
+      "Description": "Attaches an actor to the last temporary sprite so they move together.",
+      "ArgNames": [
+        "actor name"
+      ]
+    },
+    {
+      "Name": "awardFestivalPrize",
+      "Category": "Item",
+      "Description": "Gives the festival prize.",
+      "ArgNames": [
+        "item id"
+      ]
+    },
+    {
+      "Name": "beginSimultaneousCommand",
+      "Category": "Event",
+      "Description": "Starts a group of commands that run together.",
+      "ArgNames": []
+    },
+    {
+      "Name": "bgColor",
+      "Category": "World",
+      "Args": [
+        "int",
+        "int",
+        "int"
+      ],
+      "Description": "Sets the background color for maps with empty areas.",
+      "ArgNames": [
+        "red",
+        "green",
+        "blue"
+      ]
+    },
+    {
+      "Name": "broadcastEvent",
+      "Category": "Event",
+      "Args": [],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Plays the event for every player.",
+      "ArgNames": [
+        "use local farmer"
+      ]
+    },
+    {
+      "Name": "catQuestion",
+      "Category": "Speech",
+      "Description": "Asks whether the farmer wants a cat or dog.",
+      "ArgNames": []
+    },
+    {
+      "Name": "cave",
+      "Category": "Speech",
+      "Description": "Asks the Demetrius cave question (mushrooms or fruit bats).",
+      "ArgNames": []
+    },
+    {
+      "Name": "changeLocation",
+      "Category": "World",
+      "Args": [
+        "text"
+      ],
+      "Description": "Moves the event to another location.",
+      "ArgNames": [
+        "location name"
+      ]
+    },
+    {
+      "Name": "changeMapTile",
+      "Category": "World",
+      "Args": [
+        "text",
+        "int",
+        "int",
+        "int"
+      ],
+      "Description": "Changes one map tile.",
+      "ArgNames": [
+        "layer id",
+        "tile pos x",
+        "tile pos y",
+        "new tile index"
+      ]
+    },
+    {
+      "Name": "changeName",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "text"
+      ],
+      "Description": "Changes the name shown for an actor.",
+      "ArgNames": [
+        "actor name",
+        "new name"
+      ]
+    },
+    {
+      "Name": "changePortrait",
+      "Category": "Actor",
+      "Args": [
+        "actor"
+      ],
+      "Optional": [
+        "text"
+      ],
+      "Description": "Switches an NPC to another portrait sheet.",
+      "ArgNames": [
+        "actor name",
+        "portrait suffix"
+      ]
+    },
+    {
+      "Name": "changeSprite",
+      "Category": "Actor",
+      "Args": [
+        "actor"
+      ],
+      "Optional": [
+        "text"
+      ],
+      "Description": "Switches an actor to another sprite sheet.",
+      "ArgNames": [
+        "actor name",
+        "sprite suffix"
+      ]
+    },
+    {
+      "Name": "changeToTemporaryMap",
+      "Category": "World",
+      "Args": [
+        "text"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Moves the event to a map that only exists for the event.",
+      "ArgNames": [
+        "map name",
+        "should pan"
+      ]
+    },
+    {
+      "Name": "changeYSourceRectOffset",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "int"
+      ],
+      "Description": "Shifts which row of an actor's sprite sheet is drawn.",
+      "ArgNames": [
+        "actor name",
+        "y source rect offset"
+      ]
+    },
+    {
+      "Name": "cutscene",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Plays one of the game's built-in cutscenes.",
+      "ArgNames": [
+        "cutscene id"
+      ]
+    },
+    {
+      "Name": "doAction",
+      "Category": "Actor",
+      "Args": [
+        "int",
+        "int"
+      ],
+      "Description": "Acts as if the farmer interacted with a tile, such as opening a door.",
+      "ArgNames": [
+        "tile x",
+        "tile y"
+      ]
+    },
+    {
+      "Name": "drawOffset",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "float",
+        "float"
+      ],
+      "Description": "Draws an actor shifted by some pixels without moving them.",
+      "ArgNames": [
+        "actor name",
+        "offset x",
+        "offset y"
+      ]
+    },
+    {
+      "Name": "dump",
+      "Category": "Actor",
+      "Args": [
+        "text"
+      ],
+      "Description": "Plays one of the Community Center or Joja reveal scenes.",
+      "ArgNames": [
+        "which"
+      ]
+    },
+    {
+      "Name": "elliottBookTalk",
+      "Category": "Event",
+      "Description": "Plays Elliott's book reading dialogue.",
+      "ArgNames": []
+    },
+    {
+      "Name": "emote",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "int"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Shows an emote bubble above an actor.",
+      "ArgNames": [
+        "actor name",
+        "emote id",
+        "next command immediate"
+      ]
+    },
+    {
+      "Name": "end",
+      "Category": "Event",
+      "Description": "Ends the event. Options can choose where the farmer ends up.",
+      "ArgNames": [
+        "where (blank, bed, newDay, warpOut, dialogue, position)"
+      ]
+    },
+    {
+      "Name": "endSimultaneousCommand",
+      "Category": "Event",
+      "Description": "Ends a group of commands that run together.",
+      "ArgNames": []
+    },
+    {
+      "Name": "eventSeen",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Marks an event as seen or unseen.",
+      "ArgNames": [
+        "event id",
+        "seen"
+      ]
+    },
+    {
+      "Name": "extendSourceRect",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "text"
+      ],
+      "Description": "Makes an actor's sprite frame taller or wider, for oversized poses.",
+      "ArgNames": [
+        "actor name",
+        "raw option"
+      ]
+    },
+    {
+      "Name": "eyes",
+      "Category": "Actor",
+      "Args": [
+        "int",
+        "int"
+      ],
+      "Description": "Sets the farmer's eyes (open, closed, and so on) and how long the blink lasts.",
+      "ArgNames": [
+        "eyes",
+        "blink timer"
+      ]
+    },
+    {
+      "Name": "faceDirection",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "direction"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Turns an actor to face a direction.",
+      "ArgNames": [
+        "actor name",
+        "face direction",
+        "continue immediate"
+      ]
+    },
+    {
+      "Name": "fade",
+      "Category": "Event",
+      "Description": "Fades the screen to black, or back.",
+      "ArgNames": [
+        "unfade (blank or unfade)"
+      ]
+    },
+    {
+      "Name": "farmerAnimation",
+      "Category": "Actor",
+      "Args": [
+        "int"
+      ],
+      "Description": "Plays one of the farmer's built-in animations.",
+      "ArgNames": [
+        "animation id"
+      ]
+    },
+    {
+      "Name": "farmerEat",
+      "Category": "Actor",
+      "Args": [
+        "text"
+      ],
+      "Description": "Makes the farmer eat an item.",
+      "ArgNames": [
+        "item id"
+      ]
+    },
+    {
+      "Name": "fork",
+      "Category": "Speech",
+      "Args": [
+        "text"
+      ],
+      "Optional": [
+        "text",
+        "bool"
+      ],
+      "Description": "Jumps to another event script if an answer or flag was set.",
+      "ArgNames": [
+        "required id",
+        "new key",
+        "is translation key"
+      ]
+    },
+    {
+      "Name": "friendship",
+      "Category": "Event",
+      "Args": [
+        "actor",
+        "int"
+      ],
+      "Description": "Changes friendship with an NPC.",
+      "ArgNames": [
+        "actor name",
+        "friendship change"
+      ]
+    },
+    {
+      "Name": "gainSkill",
+      "Category": "Event",
+      "Description": "Gives the farmer skill experience.",
+      "ArgNames": [
+        "skill",
+        "level"
+      ]
+    },
+    {
+      "Name": "globalFade",
+      "Category": "Event",
+      "Args": [],
+      "Optional": [
+        "float",
+        "bool"
+      ],
+      "Description": "Fades the whole screen to black.",
+      "ArgNames": [
+        "fade speed",
+        "continue event during fade"
+      ]
+    },
+    {
+      "Name": "globalFadeToClear",
+      "Category": "Event",
+      "Args": [],
+      "Optional": [
+        "float",
+        "bool"
+      ],
+      "Description": "Fades the whole screen back in.",
+      "ArgNames": [
+        "fade speed",
+        "continue event during fade"
+      ]
+    },
+    {
+      "Name": "glow",
+      "Category": "World",
+      "Args": [
+        "int",
+        "int",
+        "int"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Makes the screen glow a color.",
+      "ArgNames": [
+        "red",
+        "green",
+        "blue",
+        "hold"
+      ]
+    },
+    {
+      "Name": "grandpaCandles",
+      "Category": "World",
+      "Description": "Lights Grandpa's shrine candles.",
+      "ArgNames": []
+    },
+    {
+      "Name": "grandpaEvaluation",
+      "Category": "Event",
+      "Description": "Runs Grandpa's evaluation.",
+      "ArgNames": []
+    },
+    {
+      "Name": "grandpaEvaluation2",
+      "Category": "Event",
+      "Description": "Runs Grandpa's second evaluation.",
+      "ArgNames": []
+    },
+    {
+      "Name": "halt",
+      "Category": "Event",
+      "Description": "Stops every actor moving.",
+      "ArgNames": []
+    },
+    {
+      "Name": "hideShadow",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "bool"
+      ],
+      "Description": "Hides or shows an actor's shadow.",
+      "ArgNames": [
+        "actor name",
+        "hide shadow"
+      ]
+    },
+    {
+      "Name": "hospitalDeath",
+      "Category": "Event",
+      "Description": "Plays the hospital scene after passing out.",
+      "ArgNames": []
+    },
+    {
+      "Name": "hostMail",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Sends the host a letter that arrives tomorrow.",
+      "ArgNames": [
+        "mail id"
+      ]
+    },
+    {
+      "Name": "ignoreCollisions",
+      "Category": "Actor",
+      "Args": [
+        "actor"
+      ],
+      "Description": "Lets an actor walk through other characters.",
+      "ArgNames": [
+        "actor name"
+      ]
+    },
+    {
+      "Name": "ignoreEventTileOffset",
+      "Category": "Event",
+      "Description": "Ignores the location's event tile offset.",
+      "ArgNames": []
+    },
+    {
+      "Name": "ignoreMovementAnimation",
+      "Category": "Event",
+      "Args": [
+        "actor"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Moves actors without their walking animation.",
+      "ArgNames": [
+        "actor name",
+        "ignore"
+      ]
+    },
+    {
+      "Name": "itemAboveHead",
+      "Category": "Item",
+      "Description": "Shows an item held above the farmer's head.",
+      "ArgNames": [
+        "item (blank, pan, hero, sculpture, joja, slimeKid, rod, ...)"
+      ]
+    },
+    {
+      "Name": "jump",
+      "Category": "Actor",
+      "Args": [
+        "actor"
+      ],
+      "Optional": [
+        "float",
+        "bool"
+      ],
+      "Description": "Makes an actor jump.",
+      "ArgNames": [
+        "actor name",
+        "jump v",
+        "no sound"
+      ]
+    },
+    {
+      "Name": "loadActors",
+      "Category": "Actor",
+      "Args": [
+        "text"
+      ],
+      "Description": "Adds the actors placed on a map layer.",
+      "ArgNames": [
+        "layer id"
+      ]
+    },
+    {
+      "Name": "locationSpecificCommand",
+      "Category": "World",
+      "Args": [
+        "text"
+      ],
+      "Description": "Runs a special effect built into the current location.",
+      "ArgNames": [
+        "command"
+      ]
+    },
+    {
+      "Name": "mail",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Sends a letter that arrives tomorrow.",
+      "ArgNames": [
+        "mail id"
+      ]
+    },
+    {
+      "Name": "mailToday",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Sends a letter that arrives today.",
+      "ArgNames": [
+        "mail id"
+      ]
+    },
+    {
+      "Name": "makeInvisible",
+      "Category": "Actor",
+      "Args": [
+        "int",
+        "int"
+      ],
+      "Optional": [
+        "int",
+        "int"
+      ],
+      "Description": "Hides the objects and terrain features on an area of the map for the event.",
+      "ArgNames": [
+        "tile x",
+        "tile y",
+        "width",
+        "height"
+      ]
+    },
+    {
+      "Name": "message",
+      "Category": "Speech",
+      "Args": [
+        "text"
+      ],
+      "Description": "Shows a message box with no speaker.",
+      "ArgNames": [
+        "dialogue"
+      ]
+    },
+    {
+      "Name": "mineDeath",
+      "Category": "Event",
+      "Description": "Plays the mine scene after passing out.",
+      "ArgNames": []
+    },
+    {
+      "Name": "money",
+      "Category": "Event",
+      "Args": [
+        "int"
+      ],
+      "Description": "Gives or takes money.",
+      "ArgNames": [
+        "amount"
+      ]
+    },
+    {
+      "Name": "move",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "int",
+        "int",
+        "direction"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Repeat": true,
+      "Description": "Walks an actor a number of tiles along one direction. Several actors can move at once.",
+      "ArgNames": [
+        "actor name",
+        "x tiles",
+        "y tiles",
+        "facing direction",
+        "continue (true/false)"
+      ]
+    },
+    {
+      "Name": "moveToSoup",
+      "Category": "World",
+      "Description": "Moves the farmer to the Luau soup.",
+      "ArgNames": [
+        "actor name",
+        "npc name",
+        "dialogue",
+        "shake",
+        "tile x",
+        "tile y",
+        "id",
+        "layer depth"
+      ]
+    },
+    {
+      "Name": "null",
+      "Category": "Event",
+      "Description": "Does nothing.",
+      "ArgNames": []
+    },
+    {
+      "Name": "pause",
+      "Category": "Event",
+      "Args": [
+        "int"
+      ],
+      "Description": "Waits some milliseconds.",
+      "ArgNames": [
+        "pause time"
+      ]
+    },
+    {
+      "Name": "playerControl",
+      "Category": "Actor",
+      "Args": [
+        "text"
+      ],
+      "Description": "Gives the player control during the event, for festivals and minigames.",
+      "ArgNames": [
+        "sequence id"
+      ]
+    },
+    {
+      "Name": "playFramesAhead",
+      "Category": "Event",
+      "Args": [
+        "int"
+      ],
+      "Description": "Runs the next commands for some frames at once.",
+      "ArgNames": [
+        "frames to skip"
+      ]
+    },
+    {
+      "Name": "playMusic",
+      "Category": "Event",
+      "Args": [],
+      "Rest": true,
+      "Description": "Plays a music track.",
+      "ArgNames": [
+        "music id"
+      ]
+    },
+    {
+      "Name": "playPetSound",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Plays the farmer's pet sound.",
+      "ArgNames": [
+        "sound"
+      ]
+    },
+    {
+      "Name": "playSound",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Plays a sound effect.",
+      "ArgNames": [
+        "sound id"
+      ]
+    },
+    {
+      "Name": "positionOffset",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "int",
+        "int"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Nudges an actor by some pixels.",
+      "ArgNames": [
+        "actor name",
+        "offset x",
+        "offset y",
+        "continue immediately"
+      ]
+    },
+    {
+      "Name": "precisePause",
+      "Category": "Event",
+      "Args": [
+        "int"
+      ],
+      "Description": "Waits some milliseconds, exactly.",
+      "ArgNames": [
+        "pause time"
+      ]
+    },
+    {
+      "Name": "proceedPosition",
+      "Category": "Actor",
+      "Args": [
+        "actor"
+      ],
+      "Description": "Waits until an actor stops moving.",
+      "ArgNames": [
+        "actor name"
+      ]
+    },
+    {
+      "Name": "question",
+      "Category": "Speech",
+      "Args": [
+        "text",
+        "text"
+      ],
+      "Description": "Asks a question with answers. Use fork to branch on the answer.",
+      "ArgNames": [
+        "dialogue key",
+        "raw questions and answers"
+      ]
+    },
+    {
+      "Name": "questionAnswered",
+      "Category": "Speech",
+      "Args": [
+        "text"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Marks a dialogue answer as chosen.",
+      "ArgNames": [
+        "question id",
+        "seen"
+      ]
+    },
+    {
+      "Name": "quickQuestion",
+      "Category": "Speech",
+      "Description": "Asks a question where each answer runs its own commands.",
+      "ArgNames": [
+        "question#answer 1#answer 2(break)commands for answer 1(break)commands for answer 2"
+      ]
+    },
+    {
+      "Name": "removeItem",
+      "Category": "Item",
+      "Args": [
+        "text"
+      ],
+      "Optional": [
+        "int"
+      ],
+      "Description": "Takes an item from the farmer.",
+      "ArgNames": [
+        "item id",
+        "count"
+      ]
+    },
+    {
+      "Name": "removeObject",
+      "Category": "Item",
+      "Args": [
+        "int",
+        "int"
+      ],
+      "Description": "Removes the object on a tile.",
+      "ArgNames": [
+        "tile x",
+        "tile y"
+      ]
+    },
+    {
+      "Name": "removeQuest",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Removes a quest.",
+      "ArgNames": [
+        "quest id"
+      ]
+    },
+    {
+      "Name": "removeSpecialOrder",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Removes a special order.",
+      "ArgNames": [
+        "order id"
+      ]
+    },
+    {
+      "Name": "removeSprite",
+      "Category": "Actor",
+      "Args": [
+        "float",
+        "float"
+      ],
+      "Description": "Removes the temporary sprite at a tile.",
+      "ArgNames": [
+        "tile x",
+        "tile y"
+      ]
+    },
+    {
+      "Name": "removeTemporarySprites",
+      "Category": "Actor",
+      "Description": "Removes all temporary sprites.",
+      "ArgNames": []
+    },
+    {
+      "Name": "removeTile",
+      "Category": "World",
+      "Args": [
+        "int",
+        "int",
+        "text"
+      ],
+      "Description": "Removes a map tile.",
+      "ArgNames": [
+        "tile x",
+        "tile y",
+        "layer id"
+      ]
+    },
+    {
+      "Name": "replaceWithClone",
+      "Category": "Actor",
+      "Args": [
+        "actor"
+      ],
+      "Description": "Replaces an NPC with a copy, so the event can change them without affecting the real one.",
+      "ArgNames": [
+        "actor name"
+      ]
+    },
+    {
+      "Name": "requestMovieEnd",
+      "Category": "Event",
+      "Description": "Ends a movie in the theater.",
+      "ArgNames": []
+    },
+    {
+      "Name": "resetVariable",
+      "Category": "Event",
+      "Description": "Resets the event's internal state.",
+      "ArgNames": []
+    },
+    {
+      "Name": "restoreStashedItem",
+      "Category": "Item",
+      "Description": "Gives back the farmer's stashed tool or item.",
+      "ArgNames": []
+    },
+    {
+      "Name": "rustyKey",
+      "Category": "Event",
+      "Description": "Gives the rusty key.",
+      "ArgNames": []
+    },
+    {
+      "Name": "screenFlash",
+      "Category": "World",
+      "Args": [
+        "float"
+      ],
+      "Description": "Flashes the screen white.",
+      "ArgNames": [
+        "flash alpha"
+      ]
+    },
+    {
+      "Name": "setRunning",
+      "Category": "Actor",
+      "Description": "Makes the farmer run.",
+      "ArgNames": []
+    },
+    {
+      "Name": "setSkipActions",
+      "Category": "Actor",
+      "Args": [],
+      "Rest": true,
+      "Description": "Sets what happens if the player skips the event, such as items to give.",
+      "ArgNames": [
+        "skip actions"
+      ]
+    },
+    {
+      "Name": "shake",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "int"
+      ],
+      "Description": "Shakes an actor for a while.",
+      "ArgNames": [
+        "actor name",
+        "duration"
+      ]
+    },
+    {
+      "Name": "showFrame",
+      "Category": "Actor",
+      "Description": "Shows one sprite frame on an actor.",
+      "ArgNames": [
+        "actor name (or a frame for the farmer)",
+        "frame"
+      ]
+    },
+    {
+      "Name": "showItemsLost",
+      "Category": "Item",
+      "Description": "Shows the menu of items lost after passing out.",
+      "ArgNames": []
+    },
+    {
+      "Name": "showKissFrame",
+      "Category": "Actor",
+      "Args": [
+        "actor"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Shows the kiss pose for an NPC.",
+      "ArgNames": [
+        "actor name",
+        "flip"
+      ]
+    },
+    {
+      "Name": "skippable",
+      "Category": "Event",
+      "Description": "Lets the player skip the event from here on.",
+      "ArgNames": []
+    },
+    {
+      "Name": "speak",
+      "Category": "Speech",
+      "Args": [
+        "actor",
+        "text"
+      ],
+      "Description": "An NPC says a line in a dialogue box.",
+      "ArgNames": [
+        "actor name",
+        "text or translation key"
+      ]
+    },
+    {
+      "Name": "specificTemporarySprite",
+      "Category": "Actor",
+      "Args": [
+        "text"
+      ],
+      "Description": "Plays one of the game's built-in sprite effects by name.",
+      "ArgNames": [
+        "sprite id"
+      ]
+    },
+    {
+      "Name": "speed",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "int"
+      ],
+      "Description": "Sets how fast an actor walks.",
+      "ArgNames": [
+        "actor name",
+        "speed"
+      ]
+    },
+    {
+      "Name": "splitSpeak",
+      "Category": "Speech",
+      "Args": [
+        "actor",
+        "text"
+      ],
+      "Description": "An NPC says a different line depending on the answer to the last question.",
+      "ArgNames": [
+        "actor name",
+        "dialogue"
+      ]
+    },
+    {
+      "Name": "spriteText",
+      "Category": "Speech",
+      "Args": [
+        "int",
+        "text"
+      ],
+      "Description": "Shows text in the game's large title font.",
+      "ArgNames": [
+        "color index",
+        "text"
+      ]
+    },
+    {
+      "Name": "startJittering",
+      "Category": "Actor",
+      "Description": "Makes the farmer shake in place.",
+      "ArgNames": []
+    },
+    {
+      "Name": "stopAdvancedMoves",
+      "Category": "Actor",
+      "Description": "Stops all advanced moves.",
+      "ArgNames": []
+    },
+    {
+      "Name": "stopAnimation",
+      "Category": "Actor",
+      "Args": [
+        "actor"
+      ],
+      "Optional": [
+        "int"
+      ],
+      "Description": "Stops an actor's animation.",
+      "ArgNames": [
+        "actor name",
+        "end frame"
+      ]
+    },
+    {
+      "Name": "stopGlowing",
+      "Category": "World",
+      "Description": "Stops the screen glow.",
+      "ArgNames": []
+    },
+    {
+      "Name": "stopJittering",
+      "Category": "Actor",
+      "Description": "Stops the farmer shaking.",
+      "ArgNames": []
+    },
+    {
+      "Name": "stopMusic",
+      "Category": "Event",
+      "Description": "Stops the music.",
+      "ArgNames": []
+    },
+    {
+      "Name": "stopRunning",
+      "Category": "Actor",
+      "Description": "Makes the farmer walk again.",
+      "ArgNames": []
+    },
+    {
+      "Name": "stopSound",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Stops a looping sound.",
+      "ArgNames": [
+        "sound id",
+        "immediate"
+      ]
+    },
+    {
+      "Name": "stopSwimming",
+      "Category": "Actor",
+      "Args": [
+        "actor"
+      ],
+      "Description": "Takes an actor out of swimming.",
+      "ArgNames": [
+        "actor name"
+      ]
+    },
+    {
+      "Name": "swimming",
+      "Category": "Actor",
+      "Args": [
+        "actor"
+      ],
+      "Description": "Makes an actor swim.",
+      "ArgNames": [
+        "actor name"
+      ]
+    },
+    {
+      "Name": "switchEvent",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Replaces the rest of the event with another event script.",
+      "ArgNames": [
+        "new key"
+      ]
+    },
+    {
+      "Name": "temporaryAnimatedSprite",
+      "Category": "Actor",
+      "Description": "Adds an animated sprite from any texture.",
+      "ArgNames": [
+        "texture name",
+        "source rect x",
+        "source rect y",
+        "source rect width",
+        "source rect height",
+        "animation interval",
+        "animation length",
+        "number of loops",
+        "tile x",
+        "tile y",
+        "flicker",
+        "flip",
+        "layer depth",
+        "alpha fade",
+        "scale",
+        "scale change",
+        "rotation",
+        "rotation change"
+      ]
+    },
+    {
+      "Name": "temporarySprite",
+      "Category": "Actor",
+      "Args": [
+        "float",
+        "float",
+        "int",
+        "int"
+      ],
+      "Optional": [
+        "float",
+        "bool",
+        "float"
+      ],
+      "Description": "Adds a simple temporary sprite from the game's cursors sheet.",
+      "ArgNames": [
+        "tile x",
+        "tile y",
+        "row in animation sheet",
+        "animation length",
+        "animation interval",
+        "flipped",
+        "layer depth"
+      ]
+    },
+    {
+      "Name": "textAboveHead",
+      "Category": "Speech",
+      "Args": [
+        "actor",
+        "text"
+      ],
+      "Description": "Shows a speech bubble above an actor.",
+      "ArgNames": [
+        "actor name",
+        "text"
+      ]
+    },
+    {
+      "Name": "tossConcession",
+      "Category": "Item",
+      "Args": [
+        "actor",
+        "text"
+      ],
+      "Description": "Makes an actor toss a movie snack.",
+      "ArgNames": [
+        "actor name",
+        "concession id"
+      ]
+    },
+    {
+      "Name": "translateName",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "text"
+      ],
+      "Description": "Sets an actor's display name from a translation key.",
+      "ArgNames": [
+        "actor name",
+        "translation key"
+      ]
+    },
+    {
+      "Name": "tutorialMenu",
+      "Category": "Event",
+      "Description": "Opens the pet or tutorial menu.",
+      "ArgNames": [
+        "menu"
+      ]
+    },
+    {
+      "Name": "unskippable",
+      "Category": "Event",
+      "Description": "Stops the player skipping the event.",
+      "ArgNames": []
+    },
+    {
+      "Name": "updateMinigame",
+      "Category": "Event",
+      "Args": [
+        "int"
+      ],
+      "Description": "Sends data to the running minigame.",
+      "ArgNames": [
+        "event data"
+      ]
+    },
+    {
+      "Name": "viewport",
+      "Category": "Event",
+      "Description": "Moves the camera to a tile, or sets it to follow the farmer.",
+      "ArgNames": [
+        "npctarget",
+        "direction x",
+        "direction y",
+        "duration"
+      ]
+    },
+    {
+      "Name": "waitForAllStationary",
+      "Category": "Event",
+      "Description": "Waits until every actor stops moving.",
+      "ArgNames": []
+    },
+    {
+      "Name": "waitForOtherPlayers",
+      "Category": "Event",
+      "Args": [
+        "text"
+      ],
+      "Description": "Waits for other players, in multiplayer.",
+      "ArgNames": [
+        "gate id"
+      ]
+    },
+    {
+      "Name": "waitForTempSprite",
+      "Category": "Event",
+      "Args": [
+        "int"
+      ],
+      "Description": "Waits until the last temporary sprite finishes.",
+      "ArgNames": [
+        "sprite id"
+      ]
+    },
+    {
+      "Name": "warp",
+      "Category": "Actor",
+      "Args": [
+        "actor",
+        "float",
+        "float"
+      ],
+      "Optional": [
+        "bool"
+      ],
+      "Description": "Moves an actor instantly to a tile.",
+      "ArgNames": [
+        "actor name",
+        "tile x",
+        "tile y",
+        "continue immediate"
+      ]
+    },
+    {
+      "Name": "warpFarmers",
+      "Category": "Actor",
+      "Description": "Places every farmer at the end of the event, for multiplayer.",
+      "ArgNames": []
+    }
+  ],
+  "Preconditions": [
+    {
+      "Name": "ActiveDialogueEvent",
+      "Description": "The current player has this active dialogue event.",
+      "ArgNames": [
+        "id"
+      ]
+    },
+    {
+      "Name": "ChoseDialogueAnswers",
+      "Aliases": [
+        "q"
+      ],
+      "Description": "The current farmer has selected all of the given dialogue answer IDs.",
+      "ArgNames": [
+        "answer ids"
+      ]
+    },
+    {
+      "Name": "CommunityCenterOrWarehouseDone",
+      "Aliases": [
+        "C"
+      ],
+      "Description": "The community center or Joja warehouse have been completed.",
+      "ArgNames": []
+    },
+    {
+      "Name": "Dating",
+      "Aliases": [
+        "D"
+      ],
+      "Description": "The current farmer is dating the given NPC.",
+      "ArgNames": [
+        "npc name"
+      ]
+    },
+    {
+      "Name": "DayOfMonth",
+      "Aliases": [
+        "u"
+      ],
+      "Description": "Today is one of the given days of month.",
+      "ArgNames": [
+        "days"
+      ]
+    },
+    {
+      "Name": "DayOfWeek",
+      "Description": "The current day of week is one of these values (in the form Mon, Tue, etc).",
+      "ArgNames": [
+        "days"
+      ]
+    },
+    {
+      "Name": "DaysPlayed",
+      "Aliases": [
+        "j"
+      ],
+      "Description": "The main farmer has played at least this many days.",
+      "ArgNames": [
+        "min days played"
+      ]
+    },
+    {
+      "Name": "EarnedMoney",
+      "Aliases": [
+        "m"
+      ],
+      "Description": "The current farmer has earned at least this much money, including spent money.",
+      "ArgNames": [
+        "min money"
+      ]
+    },
+    {
+      "Name": "FestivalDay",
+      "Description": "Today is a festival day.",
+      "ArgNames": []
+    },
+    {
+      "Name": "FreeInventorySlots",
+      "Aliases": [
+        "c"
+      ],
+      "Description": "The current farmer has at least this many free slots in their inventory.",
+      "ArgNames": [
+        "min free spots"
+      ]
+    },
+    {
+      "Name": "Friendship",
+      "Aliases": [
+        "f"
+      ],
+      "Description": "The current farmer has at least this many friendship points with all of the given NPCs.",
+      "ArgNames": [
+        "npc name and friendship points, repeated"
+      ]
+    },
+    {
+      "Name": "GameStateQuery",
+      "Aliases": [
+        "G"
+      ],
+      "Description": "A game state query matches.",
+      "ArgNames": [
+        "query"
+      ]
+    },
+    {
+      "Name": "Gender",
+      "Aliases": [
+        "g"
+      ],
+      "Description": "The current farmer has this gender.",
+      "ArgNames": [
+        "gender"
+      ]
+    },
+    {
+      "Name": "GoldenWalnuts",
+      "Aliases": [
+        "N"
+      ],
+      "Description": "All players have found at least this many golden walnuts combined, including spent walnuts.",
+      "ArgNames": [
+        "min walnuts"
+      ]
+    },
+    {
+      "Name": "HasItem",
+      "Aliases": [
+        "i"
+      ],
+      "Description": "The current farmer has this item ID in their inventory.",
+      "ArgNames": [
+        "item id"
+      ]
+    },
+    {
+      "Name": "HasMoney",
+      "Aliases": [
+        "M"
+      ],
+      "Description": "The current farmer has at least this much money, not including spent money.",
+      "ArgNames": [
+        "min money"
+      ]
+    },
+    {
+      "Name": "HostMail",
+      "Aliases": [
+        "Hn"
+      ],
+      "Description": "The host farmer has this mail.",
+      "ArgNames": [
+        "mail id"
+      ]
+    },
+    {
+      "Name": "HostOrLocalMail",
+      "Aliases": [
+        "*n"
+      ],
+      "Description": "Either the host or current farmer have this mail.",
+      "ArgNames": [
+        "mail id"
+      ]
+    },
+    {
+      "Name": "InUpgradedHouse",
+      "Aliases": [
+        "L"
+      ],
+      "Description": "The current location is a farmhouse or cabin, and it has been upgraded to the max level (level 2 or greater).",
+      "ArgNames": [
+        "min upgrade level"
+      ]
+    },
+    {
+      "Name": "IsHost",
+      "Aliases": [
+        "H"
+      ],
+      "Description": "The current farmer is the host.",
+      "ArgNames": []
+    },
+    {
+      "Name": "JojaBundlesDone",
+      "Aliases": [
+        "J"
+      ],
+      "Description": "All Joja bundles has been completed.",
+      "ArgNames": []
+    },
+    {
+      "Name": "LocalMail",
+      "Aliases": [
+        "n"
+      ],
+      "Description": "The current farmer has received this mail.",
+      "ArgNames": [
+        "mail id"
+      ]
+    },
+    {
+      "Name": "MissingPet",
+      "Aliases": [
+        "h"
+      ],
+      "Description": "The current farmer hasn't received a pet yet, and (if specified) has this pet preference.",
+      "ArgNames": [
+        "pet type"
+      ]
+    },
+    {
+      "Name": "NotActiveDialogueEvent",
+      "Aliases": [
+        "A"
+      ],
+      "Description": "The current player does NOT have this active dialogue event.",
+      "ArgNames": [
+        "id"
+      ]
+    },
+    {
+      "Name": "NotCommunityCenterOrWarehouseDone",
+      "Aliases": [
+        "X"
+      ],
+      "Description": "The community center or Joja warehouse have NOT been completed.",
+      "ArgNames": []
+    },
+    {
+      "Name": "NotDayOfWeek",
+      "Aliases": [
+        "d"
+      ],
+      "Description": "The current day of week is NOT one of these values (in the form Mon, Tue, etc).",
+      "ArgNames": [
+        "days"
+      ]
+    },
+    {
+      "Name": "NotFestivalDay",
+      "Aliases": [
+        "F"
+      ],
+      "Description": "Today is NOT a festival day.",
+      "ArgNames": []
+    },
+    {
+      "Name": "NotHostMail",
+      "Aliases": [
+        "Hl"
+      ],
+      "Description": "The host farmer does NOT have this mail.",
+      "ArgNames": [
+        "mail id"
+      ]
+    },
+    {
+      "Name": "NotHostOrLocalMail",
+      "Aliases": [
+        "*l"
+      ],
+      "Description": "Neither the host nor current farmer have this mail.",
+      "ArgNames": [
+        "mail id"
+      ]
+    },
+    {
+      "Name": "NotLocalMail",
+      "Aliases": [
+        "l"
+      ],
+      "Description": "The current farmer has NOT received this mail.",
+      "ArgNames": [
+        "mail id"
+      ]
+    },
+    {
+      "Name": "NotRoommate",
+      "Aliases": [
+        "Rf"
+      ],
+      "Description": "The current farmer is NOT roommates with any NPC.",
+      "ArgNames": []
+    },
+    {
+      "Name": "NotSawEvent",
+      "Aliases": [
+        "k"
+      ],
+      "Description": "The current farmer has NOT seen this event.",
+      "ArgNames": [
+        "event ids"
+      ]
+    },
+    {
+      "Name": "NotSeason",
+      "Aliases": [
+        "z"
+      ],
+      "Description": "The current calendar season is NOT one of the given values.",
+      "ArgNames": [
+        "seasons"
+      ]
+    },
+    {
+      "Name": "NotSpouse",
+      "Aliases": [
+        "o"
+      ],
+      "Description": "The current farmer is NOT married to or engaged with this NPC.",
+      "ArgNames": [
+        "npc name"
+      ]
+    },
+    {
+      "Name": "NotUpcomingFestival",
+      "Aliases": [
+        "U"
+      ],
+      "Description": "There is no festival planned within the given number of days.",
+      "ArgNames": [
+        "days ahead"
+      ]
+    },
+    {
+      "Name": "NpcVisible",
+      "Aliases": [
+        "v"
+      ],
+      "Description": "The given NPC is present and visible in any location.",
+      "ArgNames": [
+        "npc name"
+      ]
+    },
+    {
+      "Name": "NpcVisibleHere",
+      "Aliases": [
+        "p"
+      ],
+      "Description": "The given NPC is present and visible in the current location.",
+      "ArgNames": [
+        "npc name"
+      ]
+    },
+    {
+      "Name": "Random",
+      "Aliases": [
+        "r"
+      ],
+      "Description": "A random check with the given probability matches.",
+      "ArgNames": [
+        "probability"
+      ]
+    },
+    {
+      "Name": "ReachedMineBottom",
+      "Aliases": [
+        "b"
+      ],
+      "Description": "The current farmer has reached the bottom of the mines (i.e. level 120) at least this many times.",
+      "ArgNames": [
+        "min times"
+      ]
+    },
+    {
+      "Name": "Roommate",
+      "Aliases": [
+        "R"
+      ],
+      "Description": "The current farmer is roommates with any NPC.",
+      "ArgNames": []
+    },
+    {
+      "Name": "SawEvent",
+      "Aliases": [
+        "e"
+      ],
+      "Description": "The low-level handlers for vanilla event preconditions. Most code should use  instead.",
+      "ArgNames": [
+        "event ids"
+      ]
+    },
+    {
+      "Name": "SawSecretNote",
+      "Aliases": [
+        "S"
+      ],
+      "Description": "The current farmer has seen this secret note.",
+      "ArgNames": [
+        "secret note id"
+      ]
+    },
+    {
+      "Name": "Season",
+      "Description": "The current calendar season is one of the given values.",
+      "ArgNames": [
+        "seasons"
+      ]
+    },
+    {
+      "Name": "SendMail",
+      "Aliases": [
+        "x"
+      ],
+      "Description": "Send the specified mail and end the event. This is a way to send mail without actually starting the event, it's not a regular event precondition.",
+      "ArgNames": [
+        "mail id"
+      ]
+    },
+    {
+      "Name": "Shipped",
+      "Aliases": [
+        "s"
+      ],
+      "Description": "The current farmer has shipped at least this many of each given item ID.",
+      "ArgNames": [
+        "item id and count, repeated"
+      ]
+    },
+    {
+      "Name": "Skill",
+      "Description": "The current farmer has a minimum skill level.",
+      "ArgNames": [
+        "name"
+      ]
+    },
+    {
+      "Name": "Spouse",
+      "Aliases": [
+        "O"
+      ],
+      "Description": "The current farmer is married to or engaged with this NPC.",
+      "ArgNames": [
+        "npc name"
+      ]
+    },
+    {
+      "Name": "SpouseBed",
+      "Aliases": [
+        "B"
+      ],
+      "Description": "The current farmer has a spouse bed in their house.",
+      "ArgNames": []
+    },
+    {
+      "Name": "Tile",
+      "Aliases": [
+        "a"
+      ],
+      "Description": "The current farmer is standing on one of these tile positions.",
+      "ArgNames": [
+        "tile x and y, repeated"
+      ]
+    },
+    {
+      "Name": "Time",
+      "Aliases": [
+        "t"
+      ],
+      "Description": "The current time of day is between the given values inclusively.",
+      "ArgNames": [
+        "min time"
+      ]
+    },
+    {
+      "Name": "UpcomingFestival",
+      "Description": "A festival day will occur within the given number of days.",
+      "ArgNames": [
+        "number of days"
+      ]
+    },
+    {
+      "Name": "Weather",
+      "Aliases": [
+        "w"
+      ],
+      "Description": "The weather in the current location's context is rainy, sunny, or the given weather ID.",
+      "ArgNames": [
+        "weather"
+      ]
+    },
+    {
+      "Name": "WorldState",
+      "Aliases": [
+        "*"
+      ],
+      "Description": "This world state ID is active anywhere.",
+      "ArgNames": [
+        "world state id"
+      ]
+    },
+    {
+      "Name": "Year",
+      "Aliases": [
+        "y"
+      ],
+      "Description": "The current year is exactly 1 (if specified 1) or at least the given value (if specified any other value).",
+      "ArgNames": [
+        "desired year"
+      ]
+    }
+  ]
 }

@@ -8,6 +8,8 @@ with location, id, and conditions, then `---`, then the commands) kept in a VooD
 validates arguments against the 1.6.15 command code, `replay` re-runs a draft without restarting, and `export` writes a
 Content Patcher content.json. The "typed codes first" phase from the ideas below is done.
 Step 1 adds `voodew sandbox/set/pick/step/next` (see the README). Test events now only play in the sandbox.
+Step 2 adds the editor menu (F7 or `voodew edit`). `tools/build_catalog.py` adds descriptions, argument labels, and
+categories to `assets/catalog.json`; edit the descriptions and categories there, not in the json.
 
 ## Decisions (2026-11-27)
 - **VD1: an in-game SMAPI mod, not a separate program.** A separate program would have to rebuild maps, sprites,
@@ -35,7 +37,7 @@ The placement tools answer "how do I add and move characters with limited tools?
 - **Step mode:** advance one command at a time, with the current command shown on screen.
 - **Auto-replay:** the event replays whenever the draft file is saved.
 
-### Step 2: the editor menu
+### Step 2: the editor menu (built 2026-11-27, not yet tested in game)
 - **Setup screen:** event ID and location; triggers, built from the existing precondition catalog; music, with a
   preview; actors, added by clicking on the map.
 - **Command list:** grouped into the five categories (below). Insert, edit, and reorder commands, with next and
