@@ -11,22 +11,25 @@ namespace VooDew;
 
 internal class ModEntry : Mod, IGameInfo, IEditorHost
 {
-    private const string Usage =
-        "VooDew event tools. A <target> is a draft name or Location/EventId.\n\n"
-        + "voodew new <draft> <location>   Create a draft file\n"
-        + "voodew list [location]          List drafts, or a location's events\n"
-        + "voodew show <target>            Print numbered commands\n"
-        + "voodew check <target>           Validate without playing\n"
-        + "voodew play <target> [command]  Play, optionally starting at a command number\n"
-        + "voodew replay                   Reload the last target from disk and play it again\n"
-        + "voodew stop                     Stop the test event\n"
-        + "voodew export <draft>           Write a Content Patcher content.json\n\n"
-        + "voodew edit [draft|target]      Open the event editor (F7), optionally on a draft or game event\n"
-        + "voodew sandbox                  Start the sandbox (from the title screen)\n"
-        + "voodew set <setting> <value>    Change the sandbox world; 'voodew set' lists settings\n"
-        + "voodew pick [actor|off]         Tile grid: click to copy coordinates, or to place an actor\n"
-        + "voodew step [on|off]            Pause the test event before each command\n"
-        + "voodew next                     In step mode, run the next command";
+    /// <summary>The console help. Commands stay in English because that's what gets typed; the explanations are translated.</summary>
+    private string Usage() => string.Join("\n",
+        I18n.Get("help.intro"),
+        "",
+        $"voodew new <draft> <location>   {I18n.Get("help.new")}",
+        $"voodew list [location]          {I18n.Get("help.list")}",
+        $"voodew show <target>            {I18n.Get("help.show")}",
+        $"voodew check <target>           {I18n.Get("help.check")}",
+        $"voodew play <target> [command]  {I18n.Get("help.play")}",
+        $"voodew replay                   {I18n.Get("help.replay")}",
+        $"voodew stop                     {I18n.Get("help.stop")}",
+        $"voodew export <draft>           {I18n.Get("help.export")}",
+        "",
+        $"voodew edit [draft|target]      {I18n.Get("help.edit", new { key = Config.EditorKey })}",
+        $"voodew sandbox                  {I18n.Get("help.sandbox")}",
+        $"voodew set <setting> <value>    {I18n.Get("help.set")}",
+        $"voodew pick [actor|off]         {I18n.Get("help.pick")}",
+        $"voodew step [on|off]            {I18n.Get("help.step")}",
+        $"voodew next                     {I18n.Get("help.next")}");
 
     private Catalog Catalog = new();
     private EventValidator Validator = null!;
@@ -48,9 +51,11 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
 
     public override void Entry(IModHelper helper)
     {
+        I18n.Translator = (key, tokens) => helper.Translation.Get(key, tokens).ToString();
+        Config = helper.ReadConfig<ModConfig>();
         Catalog = helper.Data.ReadJsonFile<Catalog>("assets/catalog.json") ?? new Catalog();
         if (Catalog.Commands.Count == 0)
-            Monitor.Log("assets/catalog.json is missing or empty. Reinstall VooDew.", LogLevel.Error);
+            Monitor.Log(I18n.Get("log.catalog_missing"), LogLevel.Error);
 
         // Stored outside the mod folder so updating VooDew can't delete a creator's work.
         string root = Path.Combine(Constants.DataPath, "VooDew");
@@ -58,14 +63,13 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         ExportFolder = Path.Combine(root, "exports");
         Validator = new EventValidator(Catalog, this);
         Player = new EventPlayer(Monitor);
-        Config = helper.ReadConfig<ModConfig>();
 
         var harmony = new Harmony(ModManifest.UniqueID);
         Sandbox = new Sandbox(helper, Monitor, harmony);
         Pick = new PickMode(helper, Monitor);
         _ = new StepMode(helper, harmony, Config.StepKey);
 
-        helper.ConsoleCommands.Add("voodew", Usage, OnCommand);
+        helper.ConsoleCommands.Add("voodew", Usage(), OnCommand);
         helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
         helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
         {
@@ -95,7 +99,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         if (ReplayQueued && !Player.IsBusy && Context.IsPlayerFree)
         {
             ReplayQueued = false;
-            Monitor.Log("Draft saved, replaying.", LogLevel.Info);
+            Monitor.Log(I18n.Get("log.replaying"), LogLevel.Info);
             OnCommand("voodew", new[] { "replay" });
         }
     }
@@ -111,7 +115,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         else if (e.Button == Config.PickKey)
         {
             Pick.Turn(!Pick.IsOn, null);
-            Game1.addHUDMessage(new HUDMessage(Pick.IsOn ? "Pick mode on" : "Pick mode off") { noIcon = true });
+            Game1.addHUDMessage(new HUDMessage(I18n.Get(Pick.IsOn ? "pick.hud_on" : "pick.hud_off")) { noIcon = true });
         }
         else if (e.Button == Config.StepKey && StepMode.Next())
         {
@@ -142,7 +146,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         }
         catch (Exception ex)
         {
-            Monitor.Log($"Auto-replay is off because the drafts folder can't be watched: {ex.Message}", LogLevel.Warn);
+            Monitor.Log(I18n.Get("log.watch_failed", new { error = ex.Message }), LogLevel.Warn);
         }
     }
 
@@ -183,7 +187,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
                     break;
                 case "sandbox":
                     if (!Sandbox.TryStart(out string error))
-                        throw new VooDewException(Sandbox.IsActive ? "The sandbox is already running." : error);
+                        throw new VooDewException(Sandbox.IsActive ? I18n.Get("error.sandbox_running") : error);
                     break;
                 case "set":
                     Monitor.Log(args.Length >= 2 ? Sandbox.Set(args[1], args[2..]) : Sandbox.SetUsage, LogLevel.Info);
@@ -195,13 +199,13 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
                     break;
                 case "step":
                     StepMode.IsOn = args.Length > 1 ? !args[1].Equals("off", StringComparison.OrdinalIgnoreCase) : !StepMode.IsOn;
-                    Monitor.Log(StepMode.IsOn ? $"Step mode on. Press {Config.StepKey} or type 'voodew next' to run each command." : "Step mode off.", LogLevel.Info);
+                    Monitor.Log(StepMode.IsOn ? I18n.Get("log.step_on", new { key = Config.StepKey }) : I18n.Get("log.step_off"), LogLevel.Info);
                     break;
                 case "next":
                     if (!StepMode.Next())
-                        throw new VooDewException("No test event is waiting in step mode.");
+                        throw new VooDewException(I18n.Get("error.no_step"));
                     break;
-                default: Monitor.Log(Usage, LogLevel.Info); break;
+                default: Monitor.Log(Usage(), LogLevel.Info); break;
             }
         }
         catch (VooDewException ex)
@@ -210,7 +214,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         }
         catch (Exception ex)
         {
-            Monitor.Log($"Command failed: {ex.Message}", LogLevel.Error);
+            Monitor.Log(I18n.Get("error.command_failed", new { error = ex.Message }), LogLevel.Error);
             Monitor.Log(ex.ToString(), LogLevel.Trace);
         }
     }
@@ -219,12 +223,12 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     {
         string path = DraftPath(name);
         if (File.Exists(path))
-            throw new VooDewException($"Draft '{name}' already exists at {path}.");
+            throw new VooDewException(I18n.Get("error.draft_exists", new { name, path }));
         Directory.CreateDirectory(DraftFolder);
         File.WriteAllText(path,
-            $"# VooDew draft. Lines starting with # are ignored.\nlocation: {location}\nid: {{{{ModId}}}}_{name}\nconditions:\n---\n"
+            Draft.Comment() + $"location: {location}\nid: {{{{ModId}}}}_{name}\nconditions:\n---\n"
             + "continue\n64 15\nfarmer 64 16 2 Lewis 64 18 0\nskippable\nspeak Lewis \"Hello, @!\"\npause 500\nend\n");
-        Monitor.Log($"Created {path}", LogLevel.Info);
+        Monitor.Log(I18n.Get("log.created", new { path }), LogLevel.Info);
     }
 
     private void List(string? location)
@@ -232,13 +236,13 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         if (location != null)
         {
             Dictionary<string, string> events = LoadEvents(location);
-            Monitor.Log($"{events.Count} event(s) in {location}:\n" + string.Join("\n", events.Keys), LogLevel.Info);
+            Monitor.Log(I18n.Get("log.events_in", new { count = events.Count, location }) + "\n" + string.Join("\n", events.Keys), LogLevel.Info);
             return;
         }
         IEnumerable<string> drafts = Directory.Exists(DraftFolder)
             ? Directory.GetFiles(DraftFolder, "*.event").Select(p => Path.GetFileNameWithoutExtension(p)!)
             : Enumerable.Empty<string>();
-        Monitor.Log($"Drafts in {DraftFolder}:\n" + string.Join("\n", drafts), LogLevel.Info);
+        Monitor.Log(I18n.Get("log.drafts_in", new { folder = DraftFolder }) + "\n" + string.Join("\n", drafts), LogLevel.Info);
     }
 
     private void Show(string target)
@@ -252,27 +256,27 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         RequireFreePlayer();
         int from = 0;
         if (fromText != null && !int.TryParse(fromText, out from))
-            throw new VooDewException($"'{fromText}' isn't a command number.");
+            throw new VooDewException(I18n.Get("error.not_a_number", new { value = fromText }));
 
         EventScript script = Resolve(target);
         if (script.IsFragment)
-            throw new VooDewException($"'{target}' is a fork branch, so it can only play from the event that leads to it.");
+            throw new VooDewException(I18n.Get("error.fragment", new { target }));
         if (from < 0 || (from > 0 && from >= script.Commands.Count))
-            throw new VooDewException($"Command number must be between 0 and {script.Commands.Count - 1}.");
+            throw new VooDewException(I18n.Get("error.command_range", new { max = script.Commands.Count - 1 }));
         if (!Report(script))
-            throw new VooDewException("Fix the errors above before playing.");
+            throw new VooDewException(I18n.Get("error.fix_before_play"));
 
         LastTarget = target;
         LastFrom = from;
         if (from > EventScript.HeaderLength)
-            Monitor.Log("Skipped commands don't run, so actors start at their header positions.", LogLevel.Warn);
+            Monitor.Log(I18n.Get("warn.skipped_commands"), LogLevel.Warn);
         Player.Play(script, from);
     }
 
     private void Replay()
     {
         if (LastTarget == null)
-            throw new VooDewException("Nothing to replay yet. Use 'voodew play <target>' first.");
+            throw new VooDewException(I18n.Get("error.nothing_to_replay"));
         int slash = LastTarget.IndexOf('/');
         if (slash > 0 && Context.IsWorldReady)
             Helper.GameContent.InvalidateCache($"Data/Events/{LastTarget[..slash]}");
@@ -283,12 +287,12 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     {
         EventScript script = ReadDraft(name);
         if (!Report(script))
-            throw new VooDewException("Fix the errors above before exporting.");
+            throw new VooDewException(I18n.Get("error.fix_before_export"));
         string folder = Path.Combine(ExportFolder, name);
         Directory.CreateDirectory(folder);
         string path = Path.Combine(folder, "content.json");
         File.WriteAllText(path, ContentPatcherExporter.ToJson(script));
-        Monitor.Log($"Exported {path}", LogLevel.Info);
+        Monitor.Log(I18n.Get("log.exported", new { path }), LogLevel.Info);
     }
 
     /// <summary>Logs validation results and returns whether the event has no errors.</summary>
@@ -299,7 +303,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         foreach (ValidationIssue issue in issues)
             Monitor.Log($"{issue.Where}: {issue.Message}", issue.Severity == IssueSeverity.Error ? LogLevel.Error : LogLevel.Warn);
         int errors = issues.Count(i => i.Severity == IssueSeverity.Error);
-        Monitor.Log($"Checked {script.Commands.Count} commands: {errors} error(s), {issues.Count - errors} warning(s).", LogLevel.Info);
+        Monitor.Log(I18n.Get("log.checked", new { count = script.Commands.Count, errors, warnings = issues.Count - errors }), LogLevel.Info);
         return issues;
     }
 
@@ -325,7 +329,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     {
         string path = DraftPath(draft.Name);
         if (Path.GetFileName(path) == "_invalid_.event")
-            throw new VooDewException($"'{draft.Name}' can't be used as a file name.");
+            throw new VooDewException(I18n.Get("error.bad_file_name", new { name = draft.Name }));
         Directory.CreateDirectory(DraftFolder);
         IgnoreDraftChangesUntil = DateTime.UtcNow.AddSeconds(1);
         File.WriteAllText(path, draft.ToText());
@@ -335,17 +339,17 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     public Draft ImportEvent(string target)
     {
         if (target.IndexOf('/') <= 0)
-            throw new VooDewException("Write the event as Location/EventId, like Town/191393.");
+            throw new VooDewException(I18n.Get("error.import_format"));
         EventScript script = Resolve(target);
         if (script.IsFragment)
-            throw new VooDewException("That's a fork branch, which can't be edited on its own yet.");
+            throw new VooDewException(I18n.Get("error.import_fragment"));
         string baseName = new string($"{script.Location}_{script.Id}".Select(c => char.IsLetterOrDigit(c) || c is '_' or '-' or '.' ? c : '_').ToArray());
         string name = baseName;
         for (int i = 2; File.Exists(DraftPath(name)); i++)
             name = $"{baseName}_{i}";
         Draft draft = Draft.FromScript(name, script);
         SaveDraft(draft);
-        Monitor.Log($"Copied {target} into the draft '{name}'.", LogLevel.Info);
+        Monitor.Log(I18n.Get("log.imported", new { target, name }), LogLevel.Info);
         return draft;
     }
 
@@ -374,7 +378,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             return ReadDraft(target);
         int slash = target.IndexOf('/');
         if (slash <= 0)
-            throw new VooDewException($"No draft named '{target}'. For game events, use Location/EventId.");
+            throw new VooDewException(I18n.Get("error.no_draft_or_event", new { target }));
 
         string location = target[..slash];
         string id = target[(slash + 1)..];
@@ -384,49 +388,48 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             if (key == id || key.Split('/')[0] == id)
                 return EventScript.FromCommands(location, key, Event.ParseCommands(value, Game1.player));
         }
-        throw new VooDewException($"No event '{id}' in {location}. Try 'voodew list {location}'.");
+        throw new VooDewException(I18n.Get("error.no_event", new { id, location }));
     }
 
     private EventScript ReadDraft(string name)
     {
         string path = DraftPath(name);
         if (!File.Exists(path))
-            throw new VooDewException($"No draft named '{name}'.");
+            throw new VooDewException(I18n.Get("error.no_draft", new { name }));
         return EventScript.FromDraft(File.ReadAllText(path));
     }
 
     private Dictionary<string, string> LoadEvents(string location)
     {
         if (!Context.IsWorldReady)
-            throw new VooDewException("Load a save or start the sandbox first.");
+            throw new VooDewException(I18n.Get("error.need_world"));
         try
         {
             return Helper.GameContent.Load<Dictionary<string, string>>($"Data/Events/{location}");
         }
         catch (Exception ex) when (ex is Microsoft.Xna.Framework.Content.ContentLoadException)
         {
-            throw new VooDewException($"No event data found for '{location}'.");
+            throw new VooDewException(I18n.Get("error.no_event_data", new { location }));
         }
     }
 
     private static void RequireWorld()
     {
         if (!Context.IsWorldReady)
-            throw new VooDewException("Load a save or start the sandbox first.");
+            throw new VooDewException(I18n.Get("error.need_world"));
     }
 
     private void RequireFreePlayer()
     {
         if (!Sandbox.IsActive)
-            throw new VooDewException("Test events only play in the sandbox, so they can't change a real save. "
-                + "Return to the title screen and click VooDew Sandbox (or type 'voodew sandbox' there).");
+            throw new VooDewException(I18n.Get("error.sandbox_only", new { button = I18n.Get("sandbox.button") }));
         RequireWorld();
         if (!Context.IsMainPlayer || Game1.IsMultiplayer)
-            throw new VooDewException("Event testing only works in single-player.");
+            throw new VooDewException(I18n.Get("error.single_player"));
         if (Player.IsBusy)
-            throw new VooDewException("A test event is already running. Use 'voodew stop' first.");
+            throw new VooDewException(I18n.Get("error.test_running"));
         if (!Context.IsPlayerFree)
-            throw new VooDewException("Close menus and finish any cutscene first.");
+            throw new VooDewException(I18n.Get("error.player_busy"));
     }
 
     private string DraftPath(string name)

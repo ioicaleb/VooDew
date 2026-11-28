@@ -4,7 +4,16 @@ namespace VooDew.Core;
 
 public enum IssueSeverity { Warning, Error }
 
-public sealed record ValidationIssue(IssueSeverity Severity, string Where, string Message);
+/// <summary>A problem found by the checks. <see cref="Command"/> is the command's index, or -1 when it isn't about one command.</summary>
+public sealed record ValidationIssue(IssueSeverity Severity, string Where, string Message, int Command = -1)
+{
+    public static ValidationIssue At(ScriptCommand command, IssueSeverity severity, string message) =>
+        new(severity, WhereIs(command), message, command.Index);
+
+    public static string WhereIs(ScriptCommand command) => command.Line == null
+        ? I18n.Get("where.command", new { index = command.Index })
+        : I18n.Get("where.command_line", new { index = command.Index, line = command.Line });
+}
 
 /// <summary>What the validator needs to ask the running game.</summary>
 public interface IGameInfo
@@ -33,11 +42,11 @@ public sealed class EventValidator
     {
         var issues = new List<ValidationIssue>();
         foreach (string error in script.FormatErrors)
-            issues.Add(new(IssueSeverity.Error, "draft", error));
+            issues.Add(new(IssueSeverity.Error, I18n.Get("where.draft"), error));
 
         CheckConditions(script, issues);
         foreach (ScriptCommand command in script.Commands.Where(c => c.HasUnbalancedQuote))
-            issues.Add(new(IssueSeverity.Error, Where(command), "This command has an unclosed quote."));
+            issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.unclosed_quote")));
 
         if (script.IsFragment)
         {
@@ -48,7 +57,7 @@ public sealed class EventValidator
 
         if (script.Commands.Count < EventScript.HeaderLength)
         {
-            issues.Add(new(IssueSeverity.Error, "header", "An event must start with music, viewport, and actor commands."));
+            issues.Add(new(IssueSeverity.Error, I18n.Get("where.header"), I18n.Get("check.short_header")));
             return issues;
         }
 
@@ -63,7 +72,7 @@ public sealed class EventValidator
         if (script.Commands.Count == EventScript.HeaderLength
             || !(last.Equals("end", StringComparison.OrdinalIgnoreCase) || last.Equals("switchEvent", StringComparison.OrdinalIgnoreCase)))
         {
-            issues.Add(new(IssueSeverity.Warning, Where(script.Commands[^1]), "The event doesn't finish with 'end' or 'switchEvent', so it may never exit."));
+            issues.Add(ValidationIssue.At(script.Commands[^1], IssueSeverity.Warning, I18n.Get("check.no_end")));
         }
         return issues;
     }
@@ -76,7 +85,7 @@ public sealed class EventValidator
         {
             string name = condition.Split(' ', 2)[0].TrimStart('!');
             if (!Catalog.IsPrecondition(name))
-                issues.Add(new(IssueSeverity.Error, "conditions", $"Unknown precondition '{name}'."));
+                issues.Add(new(IssueSeverity.Error, I18n.Get("where.conditions"), I18n.Get("check.unknown_trigger", new { name })));
         }
     }
 
@@ -87,14 +96,14 @@ public sealed class EventValidator
         if (position.Count < 2 || !int.TryParse(position[0], out _) || !int.TryParse(position[1], out _))
         {
             if (!position.FirstOrDefault("").Equals("follow", StringComparison.OrdinalIgnoreCase))
-                issues.Add(new(IssueSeverity.Warning, Where(viewport), "The second command should be a viewport position, such as '64 15'."));
+                issues.Add(ValidationIssue.At(viewport, IssueSeverity.Warning, I18n.Get("check.viewport")));
         }
 
         var actors = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         ScriptCommand setup = script.Commands[2];
         if (setup.Tokens.Count == 0 || setup.Tokens.Count % 4 != 0)
         {
-            issues.Add(new(IssueSeverity.Error, Where(setup), "The third command must list actors as 'name x y direction' groups."));
+            issues.Add(ValidationIssue.At(setup, IssueSeverity.Error, I18n.Get("check.actor_groups")));
             return actors;
         }
         for (int i = 0; i < setup.Tokens.Count; i += 4)
@@ -102,9 +111,9 @@ public sealed class EventValidator
             string name = setup.Tokens[i];
             actors.Add(name);
             if (!int.TryParse(setup.Tokens[i + 1], out _) || !int.TryParse(setup.Tokens[i + 2], out _) || !IsDirection(setup.Tokens[i + 3]))
-                issues.Add(new(IssueSeverity.Error, Where(setup), $"Actor '{name}' needs a numeric x, y, and a direction from 0 to 3."));
+                issues.Add(ValidationIssue.At(setup, IssueSeverity.Error, I18n.Get("check.actor_numbers", new { name })));
             if (!IsFarmer(name) && !Game.IsNpc(name))
-                issues.Add(new(IssueSeverity.Warning, Where(setup), $"'{name}' isn't a known NPC."));
+                issues.Add(ValidationIssue.At(setup, IssueSeverity.Warning, I18n.Get("check.unknown_npc", new { name })));
         }
         return actors;
     }
@@ -113,14 +122,16 @@ public sealed class EventValidator
     {
         if (command.Name.Length == 0)
         {
-            issues.Add(new(IssueSeverity.Error, Where(command), "Empty command."));
+            issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.empty")));
             return;
         }
         if (!Game.IsCommand(command.Name))
         {
             string? suggestion = Catalog.Suggest(command.Name);
-            string hint = suggestion == null ? "" : $" Did you mean '{suggestion}'?";
-            issues.Add(new(IssueSeverity.Error, Where(command), $"Unknown command '{command.Name}'.{hint}"));
+            string message = suggestion == null
+                ? I18n.Get("check.unknown_command", new { name = command.Name })
+                : I18n.Get("check.did_you_mean", new { name = command.Name, suggestion });
+            issues.Add(ValidationIssue.At(command, IssueSeverity.Error, message));
             return;
         }
 
@@ -131,7 +142,7 @@ public sealed class EventValidator
         List<string>? types = ExpectedTypes(info, args.Count);
         if (types == null)
         {
-            issues.Add(new(IssueSeverity.Warning, Where(command), $"'{info.Name}' expects {Usage(info)}, but has {args.Count} argument(s)."));
+            issues.Add(ValidationIssue.At(command, IssueSeverity.Warning, I18n.Get("check.arg_count", new { command = info.Name, usage = Usage(info), count = args.Count })));
             return;
         }
         for (int i = 0; i < types.Count; i++)
@@ -149,9 +160,9 @@ public sealed class EventValidator
             _ => true
         };
         if (!valid)
-            issues.Add(new(IssueSeverity.Warning, Where(command), $"'{value}' should be a {type}."));
+            issues.Add(ValidationIssue.At(command, IssueSeverity.Warning, I18n.Get("check.wrong_type", new { value, type = I18n.Get("type." + type) })));
         if (type == "actor" && !addsActors && !IsFarmer(value) && !actors.Contains(value))
-            issues.Add(new(IssueSeverity.Warning, Where(command), $"'{value}' isn't in this event's actor list."));
+            issues.Add(ValidationIssue.At(command, IssueSeverity.Warning, I18n.Get("check.not_in_event", new { name = value })));
     }
 
     private static List<string>? ExpectedTypes(CommandInfo info, int count)
@@ -178,7 +189,7 @@ public sealed class EventValidator
     {
         string usage = string.Join(" ", info.Args!.Select(a => $"<{a}>"));
         if (info.Repeat)
-            usage += " (repeatable)";
+            usage += " " + I18n.Get("check.repeatable");
         if (info.Optional.Count > 0)
             usage += " " + string.Join(" ", info.Optional.Select(a => $"[{a}]"));
         if (info.Rest)
@@ -193,7 +204,4 @@ public sealed class EventValidator
 
     private static bool IsFarmer(string name) =>
         name.StartsWith("farmer", StringComparison.OrdinalIgnoreCase) || name.Equals("otherFarmers", StringComparison.OrdinalIgnoreCase);
-
-    private static string Where(ScriptCommand command) =>
-        command.Line == null ? $"command {command.Index}" : $"command {command.Index} (line {command.Line})";
 }

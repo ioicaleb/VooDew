@@ -56,7 +56,7 @@ internal sealed class StepMode
         string next = Tracked.GetCurrentCommand() ?? "";
         if (next.Length > 80)
             next = next[..77] + "...";
-        string text = $"Next: {next}\nPress {Key} to run it";
+        string text = I18n.Get("step.overlay", new { command = next, key = Key });
         Vector2 size = Game1.smallFont.MeasureString(text);
         IClickableMenu.drawTextureBox(e.SpriteBatch, Game1.menuTexture, new Rectangle(0, 256, 60, 60),
             16, 16, (int)size.X + 40, (int)size.Y + 36, Color.White, drawShadow: false);

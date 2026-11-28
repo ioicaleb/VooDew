@@ -68,9 +68,26 @@ public sealed class Draft
         return draft;
     }
 
+    /// <summary>The note at the top of a draft file, as # comment lines.</summary>
+    public static string Comment()
+    {
+        var lines = new List<string>();
+        string line = "#";
+        foreach (string word in I18n.Get("draft.comment").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (line.Length + word.Length > 100 && line != "#")
+            {
+                lines.Add(line);
+                line = "#";
+            }
+            line += " " + word;
+        }
+        lines.Add(line);
+        return string.Join("\n", lines) + "\n";
+    }
+
     public string ToText() =>
-        "# VooDew draft. Lines starting with # are ignored. The editor menu rewrites this file, so comments added here\n"
-        + "# are lost when the draft is saved from the menu.\n"
+        Comment()
         + $"location: {Location}\nid: {Id}\nconditions: {string.Join("/", Conditions)}\n---\n"
         + $"{Music}\n{Viewport}\n{string.Join(" ", Actors)}\n"
         + string.Join("\n", Commands) + "\n";

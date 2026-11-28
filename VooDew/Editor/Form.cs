@@ -15,7 +15,11 @@ internal sealed class Form
 
     private sealed class Field
     {
+        /// <summary>The English label, which the form's logic reads (like "tile x"). Not shown.</summary>
         public string Label = "";
+
+        /// <summary>The label in the player's language.</summary>
+        public string Display = "";
         public TextBox Box = EditorMenu.MakeBox();
         public bool Quote;
     }
@@ -43,7 +47,7 @@ internal sealed class Form
         {
             // Not in the catalog: edit the line as text.
             form.Name = existing != null ? EditorMenu.FirstWord(existing) : "";
-            form.Description = "This command isn't in VooDew's catalog, so it's edited as text.";
+            form.Description = I18n.Get("form.command_not_in_catalog");
             form.RawMode = true;
             form.RawBox.Text = existing ?? "";
             return form;
@@ -54,10 +58,10 @@ internal sealed class Form
         for (int i = 0; i < command.ArgNames.Count; i++)
         {
             string? type = i < (command.Args?.Count ?? 0) ? command.Args![i] : i < typed ? command.Optional[i - (command.Args?.Count ?? 0)] : null;
-            form.Fields.Add(new Field { Label = command.ArgNames[i], Quote = type == "text" && !command.Rest });
+            form.Fields.Add(new Field { Label = command.ArgNames[i], Display = I18n.Arg(command.ArgNames[i]), Quote = type == "text" && !command.Rest });
         }
         if (command.Rest || command.Repeat || command.Args == null)
-            form.Fields.Add(new Field { Label = command.Repeat ? "more (repeat the fields above)" : "more (optional)" });
+            form.Fields.Add(new Field { Label = "more", Display = I18n.Get(command.Repeat ? "form.more_repeat" : "form.more_optional") });
         form.Fill(existing);
         return form;
     }
@@ -75,7 +79,7 @@ internal sealed class Form
         else if (existing != null)
         {
             form.Name = name ?? "";
-            form.Description = "This trigger isn't in VooDew's catalog, so it's edited as text.";
+            form.Description = I18n.Get("form.trigger_not_in_catalog");
             form.RawMode = true;
             form.RawBox.Text = existing;
         }
@@ -91,8 +95,8 @@ internal sealed class Form
         Choosing = false;
         Name = precondition.Name;
         Description = precondition.Description;
-        Fields = precondition.ArgNames.Select(label => new Field { Label = label }).ToList();
-        Fields.Add(new Field { Label = Fields.Count == 0 ? "values (optional)" : "more (optional)" });
+        Fields = precondition.ArgNames.Select(label => new Field { Label = label, Display = I18n.Arg(label) }).ToList();
+        Fields.Add(new Field { Label = "more", Display = I18n.Get(Fields.Count == 0 ? "form.values_optional" : "form.more_optional") });
         Scroll = 0;
     }
 
@@ -140,7 +144,7 @@ internal sealed class Form
 
         if (Choosing)
         {
-            menu.Label("Choose a trigger (hover for what it checks):", x, y + 8);
+            menu.Label(I18n.Get("form.choose_trigger"), x, y + 8);
             List<PreconditionInfo> all = TriggerCatalog!.Preconditions.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ToList();
             int columnWidth = (width - 16) / 2;
             int rows = (all.Count + 1) / 2;
@@ -152,44 +156,48 @@ internal sealed class Form
                     if (index >= all.Count)
                         continue;
                     PreconditionInfo p = all[index];
-                    menu.AddRow(new Rectangle(row.X + column * (columnWidth + 16), row.Y, columnWidth, row.Height), p.Name,
+                    menu.AddRow(new Rectangle(row.X + column * (columnWidth + 16), row.Y, columnWidth, row.Height), EditorMenu.Fit(p.Name, columnWidth - 16),
                         () => { Choose(p); RawBox.Text = p.Name; menu.CloseFormLayout(); }, hover: p.Description);
                 }
             });
-            menu.AddButton(x, bottom + 16, "Cancel", menu.CloseForm);
+            menu.AddButton(x, bottom + 16, I18n.Get("button.cancel"), menu.CloseForm);
             return;
         }
 
         menu.Label(Name, x, y + 8, Color.DarkSlateBlue);
-        menu.Label(EditorMenu.Shorten(Description, 100), x, y + 44);
+        menu.Label(EditorMenu.Fit(Description, width), x, y + 44);
         y += 96;
 
         if (RawMode || Fields.Count == 0)
         {
             if (RawMode)
             {
-                menu.Label("The whole line:", x, y + 10);
-                menu.PlaceBox(RawBox, x + 200, y, width - 200);
+                string label = I18n.Get("form.whole_line");
+                int boxX = EditorMenu.TextWidth(label) + 16;
+                menu.Label(label, x, y + 10);
+                menu.PlaceBox(RawBox, x + boxX, y, width - boxX);
             }
             else
             {
-                menu.Label("This one has nothing to fill in.", x, y + 10);
+                menu.Label(I18n.Get("form.nothing_to_fill"), x, y + 10);
             }
         }
         else
         {
-            int labelWidth = 340;
+            // As wide as the longest label, within limits, so translated labels line up without crowding the boxes.
+            int labelWidth = Math.Clamp(Fields.Max(f => EditorMenu.TextWidth(f.Display)) + 24, 160, width / 2);
+            string pick = I18n.Get("button.pick");
             menu.AddList(new Rectangle(x, y, width, bottom - y), Fields.Count, () => Scroll, v => Scroll = v, (i, row) =>
             {
                 Field field = Fields[i];
-                menu.Label(EditorMenu.Shorten(field.Label, 32), row.X, row.Y + 10);
+                menu.Label(EditorMenu.Fit(field.Display, labelWidth - 16), row.X, row.Y + 10);
                 bool tilePair = field.Label.EndsWith(" x") && i + 1 < Fields.Count && Fields[i + 1].Label.EndsWith(" y") && field.Label.Contains("tile");
-                int boxWidth = row.Width - labelWidth - (tilePair ? 110 : 0);
+                int boxWidth = row.Width - labelWidth - (tilePair ? EditorMenu.ButtonWidth(pick, small: true) + 12 : 0);
                 menu.PlaceBox(field.Box, row.X + labelWidth, row.Y, boxWidth);
                 if (tilePair)
                 {
                     Field yField = Fields[i + 1];
-                    menu.AddButton(row.X + labelWidth + boxWidth + 12, row.Y, "Pick", () => menu.HidePick(null, (tx, ty, _) =>
+                    menu.AddButton(row.X + labelWidth + boxWidth + 12, row.Y, pick, () => menu.HidePick(null, (tx, ty, _) =>
                     {
                         field.Box.Text = tx.ToString();
                         yField.Box.Text = ty.ToString();
@@ -198,17 +206,17 @@ internal sealed class Form
             }, FieldRow);
         }
 
-        int bx = menu.AddButton(x, bottom + 16, "OK", () =>
+        int bx = menu.AddButton(x, bottom + 16, I18n.Get("button.ok"), () =>
         {
             string text = Build();
             if (text.Length > 0)
                 OnOk(text);
             menu.CloseForm();
         }) + 8;
-        bx = menu.AddButton(bx, bottom + 16, "Cancel", menu.CloseForm) + 8;
+        bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.cancel"), menu.CloseForm) + 8;
         if (Fields.Count > 0)
         {
-            menu.AddButton(bx, bottom + 16, RawMode ? "As fields" : "As text", () =>
+            menu.AddButton(bx, bottom + 16, I18n.Get(RawMode ? "button.as_fields" : "button.as_text"), () =>
             {
                 if (RawMode)
                     Fill(RawBox.Text);

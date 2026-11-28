@@ -57,10 +57,12 @@ public sealed class CommandInfo
 {
     public string Name { get; set; } = "";
     public string Category { get; set; } = "";
-    public string Description { get; set; } = "";
+
+    /// <summary>What the command does, in the player's language (from i18n/*/catalog.json).</summary>
+    public string Description => I18n.Get("command." + Name);
     public List<string> Aliases { get; set; } = new();
 
-    /// <summary>Labels for each argument, for the editor's fill-in form.</summary>
+    /// <summary>English labels for each argument. They're translation keys too: see <see cref="I18n.Arg"/>.</summary>
     public List<string> ArgNames { get; set; } = new();
 
     /// <summary>Required argument types: actor, int, float, direction, bool, or text. Null means unchecked.</summary>
@@ -77,7 +79,9 @@ public sealed class CommandInfo
 public sealed class PreconditionInfo
 {
     public string Name { get; set; } = "";
-    public string Description { get; set; } = "";
+
+    /// <summary>What the precondition checks, in the player's language (from i18n/*/catalog.json).</summary>
+    public string Description => I18n.Get("trigger." + Name);
     public List<string> ArgNames { get; set; } = new();
     public List<string> Aliases { get; set; } = new();
 }

@@ -6,7 +6,6 @@
       "Category": "World",
       "Args": [],
       "Rest": true,
-      "Description": "Runs a trigger action, like adding mail or items.",
       "ArgNames": [
         "action"
       ]
@@ -19,7 +18,6 @@
         "float",
         "text"
       ],
-      "Description": "Places a big craftable (like a keg) as a prop.",
       "ArgNames": [
         "tile x",
         "tile y",
@@ -35,7 +33,6 @@
       "Optional": [
         "int"
       ],
-      "Description": "Starts a conversation topic so villagers comment on it for some days.",
       "ArgNames": [
         "topic id",
         "days duration"
@@ -46,7 +43,6 @@
       "Category": "Event",
       "Args": [],
       "Rest": true,
-      "Description": "Teaches the farmer a cooking recipe.",
       "ArgNames": [
         "recipe key"
       ]
@@ -56,7 +52,6 @@
       "Category": "Event",
       "Args": [],
       "Rest": true,
-      "Description": "Teaches the farmer a crafting recipe.",
       "ArgNames": [
         "recipe key"
       ]
@@ -64,7 +59,6 @@
     {
       "Name": "addFloorProp",
       "Category": "Item",
-      "Description": "Places a floor prop the farmer can walk over.",
       "ArgNames": [
         "prop index",
         "tile x",
@@ -83,7 +77,6 @@
         "int",
         "int"
       ],
-      "Description": "Gives the farmer an item.",
       "ArgNames": [
         "item id",
         "count",
@@ -99,7 +92,6 @@
         "float",
         "int"
       ],
-      "Description": "Adds a lit lantern sprite.",
       "ArgNames": [
         "initial parent sheet index",
         "tile x",
@@ -119,7 +111,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Adds a mail flag without sending a letter.",
       "ArgNames": [
         "mail id",
         "add"
@@ -136,7 +127,6 @@
       "Optional": [
         "float"
       ],
-      "Description": "Places an object on a tile.",
       "ArgNames": [
         "tile x",
         "tile y",
@@ -147,7 +137,6 @@
     {
       "Name": "addProp",
       "Category": "Item",
-      "Description": "Places a furniture prop.",
       "ArgNames": [
         "index",
         "tile x",
@@ -165,7 +154,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Gives the farmer a quest.",
       "ArgNames": [
         "quest id"
       ]
@@ -176,7 +164,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Starts a special order.",
       "ArgNames": [
         "order id"
       ]
@@ -197,7 +184,6 @@
         "text",
         "text"
       ],
-      "Description": "Adds a character who only exists for this event, from any sprite sheet.",
       "ArgNames": [
         "sprite asset name",
         "sprite size x",
@@ -216,7 +202,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Sets a world state for everyone.",
       "ArgNames": [
         "world state id"
       ]
@@ -224,7 +209,6 @@
     {
       "Name": "advancedMove",
       "Category": "Actor",
-      "Description": "Moves an actor along a path of steps and pauses, optionally looping, while the event continues.",
       "ArgNames": [
         "actor name",
         "loop (true/false)",
@@ -239,7 +223,6 @@
         "int",
         "int"
       ],
-      "Description": "Sets the ambient light color.",
       "ArgNames": [
         "red",
         "green",
@@ -249,13 +232,11 @@
     {
       "Name": "animalNaming",
       "Category": "Speech",
-      "Description": "Opens the menu to name a new animal.",
       "ArgNames": []
     },
     {
       "Name": "animate",
       "Category": "Actor",
-      "Description": "Plays sprite frames on an actor, optionally looping.",
       "ArgNames": [
         "actor name",
         "flip",
@@ -272,7 +253,6 @@
         "text",
         "text"
       ],
-      "Description": "Animates an actor's height above the ground.",
       "ArgNames": [
         "actor name",
         "raw height",
@@ -286,7 +266,6 @@
       "Args": [
         "actor"
       ],
-      "Description": "Attaches an actor to the last temporary sprite so they move together.",
       "ArgNames": [
         "actor name"
       ]
@@ -294,7 +273,6 @@
     {
       "Name": "awardFestivalPrize",
       "Category": "Item",
-      "Description": "Gives the festival prize.",
       "ArgNames": [
         "item id"
       ]
@@ -302,7 +280,6 @@
     {
       "Name": "beginSimultaneousCommand",
       "Category": "Event",
-      "Description": "Starts a group of commands that run together.",
       "ArgNames": []
     },
     {
@@ -313,7 +290,6 @@
         "int",
         "int"
       ],
-      "Description": "Sets the background color for maps with empty areas.",
       "ArgNames": [
         "red",
         "green",
@@ -327,7 +303,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Plays the event for every player.",
       "ArgNames": [
         "use local farmer"
       ]
@@ -335,13 +310,11 @@
     {
       "Name": "catQuestion",
       "Category": "Speech",
-      "Description": "Asks whether the farmer wants a cat or dog.",
       "ArgNames": []
     },
     {
       "Name": "cave",
       "Category": "Speech",
-      "Description": "Asks the Demetrius cave question (mushrooms or fruit bats).",
       "ArgNames": []
     },
     {
@@ -350,7 +323,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Moves the event to another location.",
       "ArgNames": [
         "location name"
       ]
@@ -364,7 +336,6 @@
         "int",
         "int"
       ],
-      "Description": "Changes one map tile.",
       "ArgNames": [
         "layer id",
         "tile pos x",
@@ -379,7 +350,6 @@
         "actor",
         "text"
       ],
-      "Description": "Changes the name shown for an actor.",
       "ArgNames": [
         "actor name",
         "new name"
@@ -394,7 +364,6 @@
       "Optional": [
         "text"
       ],
-      "Description": "Switches an NPC to another portrait sheet.",
       "ArgNames": [
         "actor name",
         "portrait suffix"
@@ -409,7 +378,6 @@
       "Optional": [
         "text"
       ],
-      "Description": "Switches an actor to another sprite sheet.",
       "ArgNames": [
         "actor name",
         "sprite suffix"
@@ -424,7 +392,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Moves the event to a map that only exists for the event.",
       "ArgNames": [
         "map name",
         "should pan"
@@ -437,7 +404,6 @@
         "actor",
         "int"
       ],
-      "Description": "Shifts which row of an actor's sprite sheet is drawn.",
       "ArgNames": [
         "actor name",
         "y source rect offset"
@@ -449,7 +415,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Plays one of the game's built-in cutscenes.",
       "ArgNames": [
         "cutscene id"
       ]
@@ -461,7 +426,6 @@
         "int",
         "int"
       ],
-      "Description": "Acts as if the farmer interacted with a tile, such as opening a door.",
       "ArgNames": [
         "tile x",
         "tile y"
@@ -475,7 +439,6 @@
         "float",
         "float"
       ],
-      "Description": "Draws an actor shifted by some pixels without moving them.",
       "ArgNames": [
         "actor name",
         "offset x",
@@ -488,7 +451,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Plays one of the Community Center or Joja reveal scenes.",
       "ArgNames": [
         "which"
       ]
@@ -496,7 +458,6 @@
     {
       "Name": "elliottBookTalk",
       "Category": "Event",
-      "Description": "Plays Elliott's book reading dialogue.",
       "ArgNames": []
     },
     {
@@ -509,7 +470,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Shows an emote bubble above an actor.",
       "ArgNames": [
         "actor name",
         "emote id",
@@ -519,7 +479,6 @@
     {
       "Name": "end",
       "Category": "Event",
-      "Description": "Ends the event. Options can choose where the farmer ends up.",
       "ArgNames": [
         "where (blank, bed, newDay, warpOut, dialogue, position)"
       ]
@@ -527,7 +486,6 @@
     {
       "Name": "endSimultaneousCommand",
       "Category": "Event",
-      "Description": "Ends a group of commands that run together.",
       "ArgNames": []
     },
     {
@@ -539,7 +497,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Marks an event as seen or unseen.",
       "ArgNames": [
         "event id",
         "seen"
@@ -552,7 +509,6 @@
         "actor",
         "text"
       ],
-      "Description": "Makes an actor's sprite frame taller or wider, for oversized poses.",
       "ArgNames": [
         "actor name",
         "raw option"
@@ -565,7 +521,6 @@
         "int",
         "int"
       ],
-      "Description": "Sets the farmer's eyes (open, closed, and so on) and how long the blink lasts.",
       "ArgNames": [
         "eyes",
         "blink timer"
@@ -581,7 +536,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Turns an actor to face a direction.",
       "ArgNames": [
         "actor name",
         "face direction",
@@ -591,7 +545,6 @@
     {
       "Name": "fade",
       "Category": "Event",
-      "Description": "Fades the screen to black, or back.",
       "ArgNames": [
         "unfade (blank or unfade)"
       ]
@@ -602,7 +555,6 @@
       "Args": [
         "int"
       ],
-      "Description": "Plays one of the farmer's built-in animations.",
       "ArgNames": [
         "animation id"
       ]
@@ -613,7 +565,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Makes the farmer eat an item.",
       "ArgNames": [
         "item id"
       ]
@@ -628,7 +579,6 @@
         "text",
         "bool"
       ],
-      "Description": "Jumps to another event script if an answer or flag was set.",
       "ArgNames": [
         "required id",
         "new key",
@@ -642,7 +592,6 @@
         "actor",
         "int"
       ],
-      "Description": "Changes friendship with an NPC.",
       "ArgNames": [
         "actor name",
         "friendship change"
@@ -651,7 +600,6 @@
     {
       "Name": "gainSkill",
       "Category": "Event",
-      "Description": "Gives the farmer skill experience.",
       "ArgNames": [
         "skill",
         "level"
@@ -665,7 +613,6 @@
         "float",
         "bool"
       ],
-      "Description": "Fades the whole screen to black.",
       "ArgNames": [
         "fade speed",
         "continue event during fade"
@@ -679,7 +626,6 @@
         "float",
         "bool"
       ],
-      "Description": "Fades the whole screen back in.",
       "ArgNames": [
         "fade speed",
         "continue event during fade"
@@ -696,7 +642,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Makes the screen glow a color.",
       "ArgNames": [
         "red",
         "green",
@@ -707,25 +652,21 @@
     {
       "Name": "grandpaCandles",
       "Category": "World",
-      "Description": "Lights Grandpa's shrine candles.",
       "ArgNames": []
     },
     {
       "Name": "grandpaEvaluation",
       "Category": "Event",
-      "Description": "Runs Grandpa's evaluation.",
       "ArgNames": []
     },
     {
       "Name": "grandpaEvaluation2",
       "Category": "Event",
-      "Description": "Runs Grandpa's second evaluation.",
       "ArgNames": []
     },
     {
       "Name": "halt",
       "Category": "Event",
-      "Description": "Stops every actor moving.",
       "ArgNames": []
     },
     {
@@ -735,7 +676,6 @@
         "actor",
         "bool"
       ],
-      "Description": "Hides or shows an actor's shadow.",
       "ArgNames": [
         "actor name",
         "hide shadow"
@@ -744,7 +684,6 @@
     {
       "Name": "hospitalDeath",
       "Category": "Event",
-      "Description": "Plays the hospital scene after passing out.",
       "ArgNames": []
     },
     {
@@ -753,7 +692,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Sends the host a letter that arrives tomorrow.",
       "ArgNames": [
         "mail id"
       ]
@@ -764,7 +702,6 @@
       "Args": [
         "actor"
       ],
-      "Description": "Lets an actor walk through other characters.",
       "ArgNames": [
         "actor name"
       ]
@@ -772,7 +709,6 @@
     {
       "Name": "ignoreEventTileOffset",
       "Category": "Event",
-      "Description": "Ignores the location's event tile offset.",
       "ArgNames": []
     },
     {
@@ -784,7 +720,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Moves actors without their walking animation.",
       "ArgNames": [
         "actor name",
         "ignore"
@@ -793,7 +728,6 @@
     {
       "Name": "itemAboveHead",
       "Category": "Item",
-      "Description": "Shows an item held above the farmer's head.",
       "ArgNames": [
         "item (blank, pan, hero, sculpture, joja, slimeKid, rod, ...)"
       ]
@@ -808,7 +742,6 @@
         "float",
         "bool"
       ],
-      "Description": "Makes an actor jump.",
       "ArgNames": [
         "actor name",
         "jump v",
@@ -821,7 +754,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Adds the actors placed on a map layer.",
       "ArgNames": [
         "layer id"
       ]
@@ -832,7 +764,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Runs a special effect built into the current location.",
       "ArgNames": [
         "command"
       ]
@@ -843,7 +774,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Sends a letter that arrives tomorrow.",
       "ArgNames": [
         "mail id"
       ]
@@ -854,7 +784,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Sends a letter that arrives today.",
       "ArgNames": [
         "mail id"
       ]
@@ -870,7 +799,6 @@
         "int",
         "int"
       ],
-      "Description": "Hides the objects and terrain features on an area of the map for the event.",
       "ArgNames": [
         "tile x",
         "tile y",
@@ -884,7 +812,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Shows a message box with no speaker.",
       "ArgNames": [
         "dialogue"
       ]
@@ -892,7 +819,6 @@
     {
       "Name": "mineDeath",
       "Category": "Event",
-      "Description": "Plays the mine scene after passing out.",
       "ArgNames": []
     },
     {
@@ -901,7 +827,6 @@
       "Args": [
         "int"
       ],
-      "Description": "Gives or takes money.",
       "ArgNames": [
         "amount"
       ]
@@ -919,7 +844,6 @@
         "bool"
       ],
       "Repeat": true,
-      "Description": "Walks an actor a number of tiles along one direction. Several actors can move at once.",
       "ArgNames": [
         "actor name",
         "x tiles",
@@ -931,7 +855,6 @@
     {
       "Name": "moveToSoup",
       "Category": "World",
-      "Description": "Moves the farmer to the Luau soup.",
       "ArgNames": [
         "actor name",
         "npc name",
@@ -946,7 +869,6 @@
     {
       "Name": "null",
       "Category": "Event",
-      "Description": "Does nothing.",
       "ArgNames": []
     },
     {
@@ -955,7 +877,6 @@
       "Args": [
         "int"
       ],
-      "Description": "Waits some milliseconds.",
       "ArgNames": [
         "pause time"
       ]
@@ -966,7 +887,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Gives the player control during the event, for festivals and minigames.",
       "ArgNames": [
         "sequence id"
       ]
@@ -977,7 +897,6 @@
       "Args": [
         "int"
       ],
-      "Description": "Runs the next commands for some frames at once.",
       "ArgNames": [
         "frames to skip"
       ]
@@ -987,7 +906,6 @@
       "Category": "Event",
       "Args": [],
       "Rest": true,
-      "Description": "Plays a music track.",
       "ArgNames": [
         "music id"
       ]
@@ -998,7 +916,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Plays the farmer's pet sound.",
       "ArgNames": [
         "sound"
       ]
@@ -1009,7 +926,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Plays a sound effect.",
       "ArgNames": [
         "sound id"
       ]
@@ -1025,7 +941,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Nudges an actor by some pixels.",
       "ArgNames": [
         "actor name",
         "offset x",
@@ -1039,7 +954,6 @@
       "Args": [
         "int"
       ],
-      "Description": "Waits some milliseconds, exactly.",
       "ArgNames": [
         "pause time"
       ]
@@ -1050,7 +964,6 @@
       "Args": [
         "actor"
       ],
-      "Description": "Waits until an actor stops moving.",
       "ArgNames": [
         "actor name"
       ]
@@ -1062,7 +975,6 @@
         "text",
         "text"
       ],
-      "Description": "Asks a question with answers. Use fork to branch on the answer.",
       "ArgNames": [
         "dialogue key",
         "raw questions and answers"
@@ -1077,7 +989,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Marks a dialogue answer as chosen.",
       "ArgNames": [
         "question id",
         "seen"
@@ -1086,7 +997,6 @@
     {
       "Name": "quickQuestion",
       "Category": "Speech",
-      "Description": "Asks a question where each answer runs its own commands.",
       "ArgNames": [
         "question#answer 1#answer 2(break)commands for answer 1(break)commands for answer 2"
       ]
@@ -1100,7 +1010,6 @@
       "Optional": [
         "int"
       ],
-      "Description": "Takes an item from the farmer.",
       "ArgNames": [
         "item id",
         "count"
@@ -1113,7 +1022,6 @@
         "int",
         "int"
       ],
-      "Description": "Removes the object on a tile.",
       "ArgNames": [
         "tile x",
         "tile y"
@@ -1125,7 +1033,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Removes a quest.",
       "ArgNames": [
         "quest id"
       ]
@@ -1136,7 +1043,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Removes a special order.",
       "ArgNames": [
         "order id"
       ]
@@ -1148,7 +1054,6 @@
         "float",
         "float"
       ],
-      "Description": "Removes the temporary sprite at a tile.",
       "ArgNames": [
         "tile x",
         "tile y"
@@ -1157,7 +1062,6 @@
     {
       "Name": "removeTemporarySprites",
       "Category": "Actor",
-      "Description": "Removes all temporary sprites.",
       "ArgNames": []
     },
     {
@@ -1168,7 +1072,6 @@
         "int",
         "text"
       ],
-      "Description": "Removes a map tile.",
       "ArgNames": [
         "tile x",
         "tile y",
@@ -1181,7 +1084,6 @@
       "Args": [
         "actor"
       ],
-      "Description": "Replaces an NPC with a copy, so the event can change them without affecting the real one.",
       "ArgNames": [
         "actor name"
       ]
@@ -1189,25 +1091,21 @@
     {
       "Name": "requestMovieEnd",
       "Category": "Event",
-      "Description": "Ends a movie in the theater.",
       "ArgNames": []
     },
     {
       "Name": "resetVariable",
       "Category": "Event",
-      "Description": "Resets the event's internal state.",
       "ArgNames": []
     },
     {
       "Name": "restoreStashedItem",
       "Category": "Item",
-      "Description": "Gives back the farmer's stashed tool or item.",
       "ArgNames": []
     },
     {
       "Name": "rustyKey",
       "Category": "Event",
-      "Description": "Gives the rusty key.",
       "ArgNames": []
     },
     {
@@ -1216,7 +1114,6 @@
       "Args": [
         "float"
       ],
-      "Description": "Flashes the screen white.",
       "ArgNames": [
         "flash alpha"
       ]
@@ -1224,7 +1121,6 @@
     {
       "Name": "setRunning",
       "Category": "Actor",
-      "Description": "Makes the farmer run.",
       "ArgNames": []
     },
     {
@@ -1232,7 +1128,6 @@
       "Category": "Actor",
       "Args": [],
       "Rest": true,
-      "Description": "Sets what happens if the player skips the event, such as items to give.",
       "ArgNames": [
         "skip actions"
       ]
@@ -1244,7 +1139,6 @@
         "actor",
         "int"
       ],
-      "Description": "Shakes an actor for a while.",
       "ArgNames": [
         "actor name",
         "duration"
@@ -1253,7 +1147,6 @@
     {
       "Name": "showFrame",
       "Category": "Actor",
-      "Description": "Shows one sprite frame on an actor.",
       "ArgNames": [
         "actor name (or a frame for the farmer)",
         "frame"
@@ -1262,7 +1155,6 @@
     {
       "Name": "showItemsLost",
       "Category": "Item",
-      "Description": "Shows the menu of items lost after passing out.",
       "ArgNames": []
     },
     {
@@ -1274,7 +1166,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Shows the kiss pose for an NPC.",
       "ArgNames": [
         "actor name",
         "flip"
@@ -1283,7 +1174,6 @@
     {
       "Name": "skippable",
       "Category": "Event",
-      "Description": "Lets the player skip the event from here on.",
       "ArgNames": []
     },
     {
@@ -1293,7 +1183,6 @@
         "actor",
         "text"
       ],
-      "Description": "An NPC says a line in a dialogue box.",
       "ArgNames": [
         "actor name",
         "text or translation key"
@@ -1305,7 +1194,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Plays one of the game's built-in sprite effects by name.",
       "ArgNames": [
         "sprite id"
       ]
@@ -1317,7 +1205,6 @@
         "actor",
         "int"
       ],
-      "Description": "Sets how fast an actor walks.",
       "ArgNames": [
         "actor name",
         "speed"
@@ -1330,7 +1217,6 @@
         "actor",
         "text"
       ],
-      "Description": "An NPC says a different line depending on the answer to the last question.",
       "ArgNames": [
         "actor name",
         "dialogue"
@@ -1343,7 +1229,6 @@
         "int",
         "text"
       ],
-      "Description": "Shows text in the game's large title font.",
       "ArgNames": [
         "color index",
         "text"
@@ -1352,13 +1237,11 @@
     {
       "Name": "startJittering",
       "Category": "Actor",
-      "Description": "Makes the farmer shake in place.",
       "ArgNames": []
     },
     {
       "Name": "stopAdvancedMoves",
       "Category": "Actor",
-      "Description": "Stops all advanced moves.",
       "ArgNames": []
     },
     {
@@ -1370,7 +1253,6 @@
       "Optional": [
         "int"
       ],
-      "Description": "Stops an actor's animation.",
       "ArgNames": [
         "actor name",
         "end frame"
@@ -1379,25 +1261,21 @@
     {
       "Name": "stopGlowing",
       "Category": "World",
-      "Description": "Stops the screen glow.",
       "ArgNames": []
     },
     {
       "Name": "stopJittering",
       "Category": "Actor",
-      "Description": "Stops the farmer shaking.",
       "ArgNames": []
     },
     {
       "Name": "stopMusic",
       "Category": "Event",
-      "Description": "Stops the music.",
       "ArgNames": []
     },
     {
       "Name": "stopRunning",
       "Category": "Actor",
-      "Description": "Makes the farmer walk again.",
       "ArgNames": []
     },
     {
@@ -1409,7 +1287,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Stops a looping sound.",
       "ArgNames": [
         "sound id",
         "immediate"
@@ -1421,7 +1298,6 @@
       "Args": [
         "actor"
       ],
-      "Description": "Takes an actor out of swimming.",
       "ArgNames": [
         "actor name"
       ]
@@ -1432,7 +1308,6 @@
       "Args": [
         "actor"
       ],
-      "Description": "Makes an actor swim.",
       "ArgNames": [
         "actor name"
       ]
@@ -1443,7 +1318,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Replaces the rest of the event with another event script.",
       "ArgNames": [
         "new key"
       ]
@@ -1451,7 +1325,6 @@
     {
       "Name": "temporaryAnimatedSprite",
       "Category": "Actor",
-      "Description": "Adds an animated sprite from any texture.",
       "ArgNames": [
         "texture name",
         "source rect x",
@@ -1487,7 +1360,6 @@
         "bool",
         "float"
       ],
-      "Description": "Adds a simple temporary sprite from the game's cursors sheet.",
       "ArgNames": [
         "tile x",
         "tile y",
@@ -1505,7 +1377,6 @@
         "actor",
         "text"
       ],
-      "Description": "Shows a speech bubble above an actor.",
       "ArgNames": [
         "actor name",
         "text"
@@ -1518,7 +1389,6 @@
         "actor",
         "text"
       ],
-      "Description": "Makes an actor toss a movie snack.",
       "ArgNames": [
         "actor name",
         "concession id"
@@ -1531,7 +1401,6 @@
         "actor",
         "text"
       ],
-      "Description": "Sets an actor's display name from a translation key.",
       "ArgNames": [
         "actor name",
         "translation key"
@@ -1540,7 +1409,6 @@
     {
       "Name": "tutorialMenu",
       "Category": "Event",
-      "Description": "Opens the pet or tutorial menu.",
       "ArgNames": [
         "menu"
       ]
@@ -1548,7 +1416,6 @@
     {
       "Name": "unskippable",
       "Category": "Event",
-      "Description": "Stops the player skipping the event.",
       "ArgNames": []
     },
     {
@@ -1557,7 +1424,6 @@
       "Args": [
         "int"
       ],
-      "Description": "Sends data to the running minigame.",
       "ArgNames": [
         "event data"
       ]
@@ -1565,7 +1431,6 @@
     {
       "Name": "viewport",
       "Category": "Event",
-      "Description": "Moves the camera to a tile, or sets it to follow the farmer.",
       "ArgNames": [
         "npctarget",
         "direction x",
@@ -1576,7 +1441,6 @@
     {
       "Name": "waitForAllStationary",
       "Category": "Event",
-      "Description": "Waits until every actor stops moving.",
       "ArgNames": []
     },
     {
@@ -1585,7 +1449,6 @@
       "Args": [
         "text"
       ],
-      "Description": "Waits for other players, in multiplayer.",
       "ArgNames": [
         "gate id"
       ]
@@ -1596,7 +1459,6 @@
       "Args": [
         "int"
       ],
-      "Description": "Waits until the last temporary sprite finishes.",
       "ArgNames": [
         "sprite id"
       ]
@@ -1612,7 +1474,6 @@
       "Optional": [
         "bool"
       ],
-      "Description": "Moves an actor instantly to a tile.",
       "ArgNames": [
         "actor name",
         "tile x",
@@ -1623,14 +1484,12 @@
     {
       "Name": "warpFarmers",
       "Category": "Actor",
-      "Description": "Places every farmer at the end of the event, for multiplayer.",
       "ArgNames": []
     }
   ],
   "Preconditions": [
     {
       "Name": "ActiveDialogueEvent",
-      "Description": "The current player has this active dialogue event.",
       "ArgNames": [
         "id"
       ]
@@ -1640,7 +1499,6 @@
       "Aliases": [
         "q"
       ],
-      "Description": "The current farmer has selected all of the given dialogue answer IDs.",
       "ArgNames": [
         "answer ids"
       ]
@@ -1650,7 +1508,6 @@
       "Aliases": [
         "C"
       ],
-      "Description": "The community center or Joja warehouse have been completed.",
       "ArgNames": []
     },
     {
@@ -1658,7 +1515,6 @@
       "Aliases": [
         "D"
       ],
-      "Description": "The current farmer is dating the given NPC.",
       "ArgNames": [
         "npc name"
       ]
@@ -1668,14 +1524,12 @@
       "Aliases": [
         "u"
       ],
-      "Description": "Today is one of the given days of month.",
       "ArgNames": [
         "days"
       ]
     },
     {
       "Name": "DayOfWeek",
-      "Description": "The current day of week is one of these values (in the form Mon, Tue, etc).",
       "ArgNames": [
         "days"
       ]
@@ -1685,7 +1539,6 @@
       "Aliases": [
         "j"
       ],
-      "Description": "The main farmer has played at least this many days.",
       "ArgNames": [
         "min days played"
       ]
@@ -1695,14 +1548,12 @@
       "Aliases": [
         "m"
       ],
-      "Description": "The current farmer has earned at least this much money, including spent money.",
       "ArgNames": [
         "min money"
       ]
     },
     {
       "Name": "FestivalDay",
-      "Description": "Today is a festival day.",
       "ArgNames": []
     },
     {
@@ -1710,7 +1561,6 @@
       "Aliases": [
         "c"
       ],
-      "Description": "The current farmer has at least this many free slots in their inventory.",
       "ArgNames": [
         "min free spots"
       ]
@@ -1720,7 +1570,6 @@
       "Aliases": [
         "f"
       ],
-      "Description": "The current farmer has at least this many friendship points with all of the given NPCs.",
       "ArgNames": [
         "npc name and friendship points, repeated"
       ]
@@ -1730,7 +1579,6 @@
       "Aliases": [
         "G"
       ],
-      "Description": "A game state query matches.",
       "ArgNames": [
         "query"
       ]
@@ -1740,7 +1588,6 @@
       "Aliases": [
         "g"
       ],
-      "Description": "The current farmer has this gender.",
       "ArgNames": [
         "gender"
       ]
@@ -1750,7 +1597,6 @@
       "Aliases": [
         "N"
       ],
-      "Description": "All players have found at least this many golden walnuts combined, including spent walnuts.",
       "ArgNames": [
         "min walnuts"
       ]
@@ -1760,7 +1606,6 @@
       "Aliases": [
         "i"
       ],
-      "Description": "The current farmer has this item ID in their inventory.",
       "ArgNames": [
         "item id"
       ]
@@ -1770,7 +1615,6 @@
       "Aliases": [
         "M"
       ],
-      "Description": "The current farmer has at least this much money, not including spent money.",
       "ArgNames": [
         "min money"
       ]
@@ -1780,7 +1624,6 @@
       "Aliases": [
         "Hn"
       ],
-      "Description": "The host farmer has this mail.",
       "ArgNames": [
         "mail id"
       ]
@@ -1790,7 +1633,6 @@
       "Aliases": [
         "*n"
       ],
-      "Description": "Either the host or current farmer have this mail.",
       "ArgNames": [
         "mail id"
       ]
@@ -1800,7 +1642,6 @@
       "Aliases": [
         "L"
       ],
-      "Description": "The current location is a farmhouse or cabin, and it has been upgraded to the max level (level 2 or greater).",
       "ArgNames": [
         "min upgrade level"
       ]
@@ -1810,7 +1651,6 @@
       "Aliases": [
         "H"
       ],
-      "Description": "The current farmer is the host.",
       "ArgNames": []
     },
     {
@@ -1818,7 +1658,6 @@
       "Aliases": [
         "J"
       ],
-      "Description": "All Joja bundles has been completed.",
       "ArgNames": []
     },
     {
@@ -1826,7 +1665,6 @@
       "Aliases": [
         "n"
       ],
-      "Description": "The current farmer has received this mail.",
       "ArgNames": [
         "mail id"
       ]
@@ -1836,7 +1674,6 @@
       "Aliases": [
         "h"
       ],
-      "Description": "The current farmer hasn't received a pet yet, and (if specified) has this pet preference.",
       "ArgNames": [
         "pet type"
       ]
@@ -1846,7 +1683,6 @@
       "Aliases": [
         "A"
       ],
-      "Description": "The current player does NOT have this active dialogue event.",
       "ArgNames": [
         "id"
       ]
@@ -1856,7 +1692,6 @@
       "Aliases": [
         "X"
       ],
-      "Description": "The community center or Joja warehouse have NOT been completed.",
       "ArgNames": []
     },
     {
@@ -1864,7 +1699,6 @@
       "Aliases": [
         "d"
       ],
-      "Description": "The current day of week is NOT one of these values (in the form Mon, Tue, etc).",
       "ArgNames": [
         "days"
       ]
@@ -1874,7 +1708,6 @@
       "Aliases": [
         "F"
       ],
-      "Description": "Today is NOT a festival day.",
       "ArgNames": []
     },
     {
@@ -1882,7 +1715,6 @@
       "Aliases": [
         "Hl"
       ],
-      "Description": "The host farmer does NOT have this mail.",
       "ArgNames": [
         "mail id"
       ]
@@ -1892,7 +1724,6 @@
       "Aliases": [
         "*l"
       ],
-      "Description": "Neither the host nor current farmer have this mail.",
       "ArgNames": [
         "mail id"
       ]
@@ -1902,7 +1733,6 @@
       "Aliases": [
         "l"
       ],
-      "Description": "The current farmer has NOT received this mail.",
       "ArgNames": [
         "mail id"
       ]
@@ -1912,7 +1742,6 @@
       "Aliases": [
         "Rf"
       ],
-      "Description": "The current farmer is NOT roommates with any NPC.",
       "ArgNames": []
     },
     {
@@ -1920,7 +1749,6 @@
       "Aliases": [
         "k"
       ],
-      "Description": "The current farmer has NOT seen this event.",
       "ArgNames": [
         "event ids"
       ]
@@ -1930,7 +1758,6 @@
       "Aliases": [
         "z"
       ],
-      "Description": "The current calendar season is NOT one of the given values.",
       "ArgNames": [
         "seasons"
       ]
@@ -1940,7 +1767,6 @@
       "Aliases": [
         "o"
       ],
-      "Description": "The current farmer is NOT married to or engaged with this NPC.",
       "ArgNames": [
         "npc name"
       ]
@@ -1950,7 +1776,6 @@
       "Aliases": [
         "U"
       ],
-      "Description": "There is no festival planned within the given number of days.",
       "ArgNames": [
         "days ahead"
       ]
@@ -1960,7 +1785,6 @@
       "Aliases": [
         "v"
       ],
-      "Description": "The given NPC is present and visible in any location.",
       "ArgNames": [
         "npc name"
       ]
@@ -1970,7 +1794,6 @@
       "Aliases": [
         "p"
       ],
-      "Description": "The given NPC is present and visible in the current location.",
       "ArgNames": [
         "npc name"
       ]
@@ -1980,7 +1803,6 @@
       "Aliases": [
         "r"
       ],
-      "Description": "A random check with the given probability matches.",
       "ArgNames": [
         "probability"
       ]
@@ -1990,7 +1812,6 @@
       "Aliases": [
         "b"
       ],
-      "Description": "The current farmer has reached the bottom of the mines (i.e. level 120) at least this many times.",
       "ArgNames": [
         "min times"
       ]
@@ -2000,7 +1821,6 @@
       "Aliases": [
         "R"
       ],
-      "Description": "The current farmer is roommates with any NPC.",
       "ArgNames": []
     },
     {
@@ -2008,7 +1828,6 @@
       "Aliases": [
         "e"
       ],
-      "Description": "The low-level handlers for vanilla event preconditions. Most code should use  instead.",
       "ArgNames": [
         "event ids"
       ]
@@ -2018,14 +1837,12 @@
       "Aliases": [
         "S"
       ],
-      "Description": "The current farmer has seen this secret note.",
       "ArgNames": [
         "secret note id"
       ]
     },
     {
       "Name": "Season",
-      "Description": "The current calendar season is one of the given values.",
       "ArgNames": [
         "seasons"
       ]
@@ -2035,7 +1852,6 @@
       "Aliases": [
         "x"
       ],
-      "Description": "Send the specified mail and end the event. This is a way to send mail without actually starting the event, it's not a regular event precondition.",
       "ArgNames": [
         "mail id"
       ]
@@ -2045,14 +1861,12 @@
       "Aliases": [
         "s"
       ],
-      "Description": "The current farmer has shipped at least this many of each given item ID.",
       "ArgNames": [
         "item id and count, repeated"
       ]
     },
     {
       "Name": "Skill",
-      "Description": "The current farmer has a minimum skill level.",
       "ArgNames": [
         "name"
       ]
@@ -2062,7 +1876,6 @@
       "Aliases": [
         "O"
       ],
-      "Description": "The current farmer is married to or engaged with this NPC.",
       "ArgNames": [
         "npc name"
       ]
@@ -2072,7 +1885,6 @@
       "Aliases": [
         "B"
       ],
-      "Description": "The current farmer has a spouse bed in their house.",
       "ArgNames": []
     },
     {
@@ -2080,7 +1892,6 @@
       "Aliases": [
         "a"
       ],
-      "Description": "The current farmer is standing on one of these tile positions.",
       "ArgNames": [
         "tile x and y, repeated"
       ]
@@ -2090,14 +1901,12 @@
       "Aliases": [
         "t"
       ],
-      "Description": "The current time of day is between the given values inclusively.",
       "ArgNames": [
         "min time"
       ]
     },
     {
       "Name": "UpcomingFestival",
-      "Description": "A festival day will occur within the given number of days.",
       "ArgNames": [
         "number of days"
       ]
@@ -2107,7 +1916,6 @@
       "Aliases": [
         "w"
       ],
-      "Description": "The weather in the current location's context is rainy, sunny, or the given weather ID.",
       "ArgNames": [
         "weather"
       ]
@@ -2117,7 +1925,6 @@
       "Aliases": [
         "*"
       ],
-      "Description": "This world state ID is active anywhere.",
       "ArgNames": [
         "world state id"
       ]
@@ -2127,7 +1934,6 @@
       "Aliases": [
         "y"
       ],
-      "Description": "The current year is exactly 1 (if specified 1) or at least the given value (if specified any other value).",
       "ArgNames": [
         "desired year"
       ]

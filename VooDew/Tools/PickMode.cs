@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using VooDew.Core;
 
 namespace VooDew.Tools;
 
@@ -12,8 +13,6 @@ namespace VooDew.Tools;
 /// </summary>
 internal sealed class PickMode
 {
-    private static readonly string[] FacingNames = { "up", "right", "down", "left" };
-
     private readonly IModHelper Helper;
     private readonly IMonitor Monitor;
 
@@ -51,12 +50,12 @@ internal sealed class PickMode
         Facing = facing;
         OnPicked = onPicked;
         OnCancel = onCancel;
-        Game1.addHUDMessage(new HUDMessage(actor == null ? "Click a tile" : $"Click where {actor} should stand (right-click turns)") { noIcon = true });
+        Game1.addHUDMessage(new HUDMessage(actor == null ? I18n.Get("pick.click_tile") : I18n.Get("pick.click_actor", new { actor })) { noIcon = true });
     }
 
-    public string Describe() => !IsOn ? "Pick mode is off."
-        : Actor == null ? "Pick mode is on. Left-click a tile to copy its coordinates."
-        : $"Pick mode is on for {Actor}. Left-click to place them, right-click to turn them.";
+    public string Describe() => !IsOn ? I18n.Get("pick.off")
+        : Actor == null ? I18n.Get("pick.on")
+        : I18n.Get("pick.on_actor", new { actor = Actor });
 
     private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
     {
@@ -91,7 +90,7 @@ internal sealed class PickMode
             return;
         }
         DesktopClipboard.SetText(text);
-        Game1.addHUDMessage(new HUDMessage($"Copied: {text}") { noIcon = true });
+        Game1.addHUDMessage(new HUDMessage(I18n.Get("pick.copied", new { text })) { noIcon = true });
         Monitor.Log($"{Game1.currentLocation.Name}: {text}", LogLevel.Info);
     }
 
@@ -132,7 +131,7 @@ internal sealed class PickMode
         Vector2 tile = Game1.currentCursorTile;
         Vector2 pixel = Game1.GlobalToLocal(view, tile * Game1.tileSize);
         b.Draw(Game1.staminaRect, new Rectangle((int)pixel.X, (int)pixel.Y, Game1.tileSize, Game1.tileSize), Color.Yellow * 0.35f);
-        string label = Actor == null ? $"{tile.X} {tile.Y}" : $"{Actor} {tile.X} {tile.Y} ({FacingNames[Facing]})";
+        string label = Actor == null ? $"{tile.X} {tile.Y}" : $"{Actor} {tile.X} {tile.Y} ({I18n.Facing(Facing)})";
         Utility.drawTextWithShadow(b, label, Game1.smallFont, pixel + new Vector2(Game1.tileSize + 4, 0), Color.White);
     }
 }

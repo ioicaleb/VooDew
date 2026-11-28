@@ -20,7 +20,7 @@ public static class PathChecker
         for (int i = 0; i + 3 < t.Count; i += 4)
         {
             if (TryPoint(t, i + 1, out int x, out int y))
-                Place(header, t[i], x, y, tileAt, positions, issues, "starts on");
+                Place(header, t[i], x, y, tileAt, positions, issues, "starts");
         }
 
         foreach (ScriptCommand command in script.Commands.Skip(EventScript.HeaderLength))
@@ -36,29 +36,29 @@ public static class PathChecker
                     }
                     break;
                 case "warp" when t.Count >= 4 && TryPoint(t, 2, out int wx, out int wy):
-                    Place(command, t[1], wx, wy, tileAt, positions, issues, "is warped onto");
+                    Place(command, t[1], wx, wy, tileAt, positions, issues, "warped");
                     break;
                 case "addtemporaryactor" when t.Count >= 6 && TryPoint(t, 4, out int ax, out int ay):
-                    Place(command, t.Count >= 10 ? t[9] : t[1], ax, ay, tileAt, positions, issues, "starts on");
+                    Place(command, t.Count >= 10 ? t[9] : t[1], ax, ay, tileAt, positions, issues, "starts");
                     break;
             }
         }
     }
 
     private static void Place(ScriptCommand command, string actor, int x, int y, Func<int, int, TileState> tileAt,
-        Dictionary<string, (int X, int Y)> positions, List<ValidationIssue> issues, string verb)
+        Dictionary<string, (int X, int Y)> positions, List<ValidationIssue> issues, string how)
     {
         positions[actor] = (x, y);
         TileState state = tileAt(x, y);
         if (state != TileState.Open)
-            issues.Add(Warn(command, $"{actor} {verb} {Describe(state)} tile ({x}, {y})."));
+            issues.Add(Warn(command, I18n.Get($"path.{how}_{Describe(state)}", new { actor, x, y })));
     }
 
     private static void Move(ScriptCommand command, string actor, int dx, int dy, Func<int, int, TileState> tileAt,
         Dictionary<string, (int X, int Y)> positions, List<ValidationIssue> issues)
     {
         if (dx != 0 && dy != 0)
-            issues.Add(Warn(command, $"{actor} can only move along one direction per move. Split it into two moves."));
+            issues.Add(Warn(command, I18n.Get("path.diagonal", new { actor })));
         if (!positions.TryGetValue(actor, out (int X, int Y) from))
             return;
 
@@ -72,17 +72,17 @@ public static class PathChecker
             TileState state = tileAt(at.X, at.Y);
             if (state != TileState.Open && !warned)
             {
-                issues.Add(Warn(command, $"{actor} walks through {Describe(state)} tile at ({at.X}, {at.Y}) on the way from ({from.X}, {from.Y})."));
+                issues.Add(Warn(command, I18n.Get($"path.walks_{Describe(state)}", new { actor, x = at.X, y = at.Y, fromX = from.X, fromY = from.Y })));
                 warned = true;
             }
         }
         positions[actor] = at;
     }
 
-    private static string Describe(TileState state) => state == TileState.OffMap ? "an off-map" : "a blocked";
+    /// <summary>The end of the message's translation key.</summary>
+    private static string Describe(TileState state) => state == TileState.OffMap ? "offmap" : "blocked";
 
-    private static ValidationIssue Warn(ScriptCommand command, string message) =>
-        new(IssueSeverity.Warning, command.Line == null ? $"command {command.Index}" : $"command {command.Index} (line {command.Line})", message);
+    private static ValidationIssue Warn(ScriptCommand command, string message) => ValidationIssue.At(command, IssueSeverity.Warning, message);
 
     private static bool TryPoint(IReadOnlyList<string> tokens, int index, out int x, out int y)
     {

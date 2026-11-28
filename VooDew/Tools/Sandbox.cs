@@ -6,6 +6,7 @@ using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Menus;
 using StardewValley.Network;
+using VooDew.Core;
 
 namespace VooDew.Tools;
 
@@ -15,8 +16,6 @@ namespace VooDew.Tools;
 /// </summary>
 internal sealed class Sandbox
 {
-    private const string ButtonText = "VooDew Sandbox";
-
     public static bool IsActive { get; private set; }
 
     private readonly IModHelper Helper;
@@ -44,15 +43,15 @@ internal sealed class Sandbox
     {
         if (Game1.activeClickableMenu is not TitleMenu || TitleMenu.subMenu != null)
         {
-            error = "The sandbox starts from the title screen. Return to the title first.";
+            error = I18n.Get("error.sandbox_title");
             return false;
         }
 
         // Mirrors the game's new-game path with the intro skipped.
         IsActive = true;
         Game1.resetPlayer();
-        Game1.player.Name = "Sandbox";
-        Game1.player.displayName = "Sandbox";
+        Game1.player.Name = I18n.Get("sandbox.player_name");
+        Game1.player.displayName = Game1.player.Name;
         Game1.player.farmName.Value = "VooDew";
         Game1.player.favoriteThing.Value = "Events";
         Game1.multiplayerMode = 0;
@@ -70,7 +69,7 @@ internal sealed class Sandbox
         Game1.NewDay(0f);
         Game1.exitActiveMenu();
         Game1.setGameMode(Game1.playingGameMode);
-        Monitor.Log("Sandbox started. Time is frozen and nothing will be saved.", LogLevel.Info);
+        Monitor.Log(I18n.Get("log.sandbox_started"), LogLevel.Info);
         error = "";
         return true;
     }
@@ -79,65 +78,66 @@ internal sealed class Sandbox
     public static string Set(string what, string[] values)
     {
         if (!IsActive || !Context.IsWorldReady)
-            return "World settings only work in the sandbox.";
+            return I18n.Get("set.sandbox_only");
 
         switch (what.ToLowerInvariant())
         {
             case "time" when values.Length == 1 && int.TryParse(values[0], out int time) && time is >= 600 and <= 2600 && time % 100 < 60:
                 Game1.timeOfDay = time;
                 Game1.outdoorLight = Color.White;
-                return $"Time set to {time}.";
+                return I18n.Get("set.time_done", new { time });
 
             case "season" when values.Length == 1 && Enum.TryParse(values[0], ignoreCase: true, out Season season):
                 Game1.season = season;
                 Game1.setGraphicsForSeason();
-                return $"Season set to {season}.";
+                return I18n.Get("set.season_done", new { season = Utility.getSeasonNameFromNumber((int)season) });
 
             case "day" when values.Length == 1 && int.TryParse(values[0], out int day) && day is >= 1 and <= 28:
                 Game1.dayOfMonth = day;
                 Game1.stats.DaysPlayed = (uint)(Game1.seasonIndex * 28 + day + (Game1.year - 1) * 4 * 28);
-                return $"Day set to {day} ({Game1.shortDayNameFromDayOfSeason(day)}).";
+                return I18n.Get("set.day_done", new { day, weekday = Game1.shortDayDisplayNameFromDayOfSeason(day) });
 
             case "weather" when values.Length == 1:
                 return SetWeather(values[0].ToLowerInvariant());
 
             case "hearts" when values.Length == 2 && int.TryParse(values[1], out int hearts) && hearts is >= 0 and <= 14:
                 if (Game1.getCharacterFromName(values[0]) is not { } npc)
-                    return $"No villager named '{values[0]}'.";
+                    return I18n.Get("set.no_villager", new { name = values[0] });
                 if (!Game1.player.friendshipData.TryGetValue(npc.Name, out Friendship? friendship))
                     Game1.player.friendshipData[npc.Name] = friendship = new Friendship();
                 friendship.Points = hearts * NPC.friendshipPointsPerHeartLevel;
-                return $"{npc.Name} set to {hearts} hearts.";
+                return I18n.Get("set.hearts_done", new { name = npc.displayName, hearts });
 
             case "mail" when values.Length is 1 or 2:
                 bool add = values.Length == 1 || !values[1].Equals("off", StringComparison.OrdinalIgnoreCase);
                 if (add) Game1.player.mailReceived.Add(values[0]); else Game1.player.mailReceived.Remove(values[0]);
-                return add ? $"Mail flag '{values[0]}' added." : $"Mail flag '{values[0]}' removed.";
+                return I18n.Get(add ? "set.mail_added" : "set.mail_removed", new { flag = values[0] });
 
             case "event" when values.Length is 1 or 2:
                 bool seen = values.Length == 1 || !values[1].Equals("off", StringComparison.OrdinalIgnoreCase);
                 if (seen) Game1.player.eventsSeen.Add(values[0]); else Game1.player.eventsSeen.Remove(values[0]);
-                return seen ? $"Event '{values[0]}' marked seen." : $"Event '{values[0]}' marked unseen.";
+                return I18n.Get(seen ? "set.event_seen" : "set.event_unseen", new { id = values[0] });
 
             default:
                 return SetUsage;
         }
     }
 
-    public const string SetUsage =
-        "voodew set time <600-2600>       Clock time, like 1830\n"
-        + "voodew set season <season>       spring, summer, fall, or winter\n"
-        + "voodew set day <1-28>            Day of the month\n"
-        + "voodew set weather <type>        sun, rain, storm, snow, or wind\n"
-        + "voodew set hearts <npc> <0-14>   Friendship with a villager\n"
-        + "voodew set mail <flag> [off]     Add or remove a mail flag\n"
-        + "voodew set event <id> [off]      Mark an event seen or unseen";
+    /// <summary>The commands stay in English because that's what gets typed; the explanations are translated.</summary>
+    public static string SetUsage => string.Join("\n",
+        $"voodew set time <600-2600>       {I18n.Get("set.time")}",
+        $"voodew set season <season>       {I18n.Get("set.season")}",
+        $"voodew set day <1-28>            {I18n.Get("set.day")}",
+        $"voodew set weather <type>        {I18n.Get("set.weather")}",
+        $"voodew set hearts <npc> <0-14>   {I18n.Get("set.hearts")}",
+        $"voodew set mail <flag> [off]     {I18n.Get("set.mail")}",
+        $"voodew set event <id> [off]      {I18n.Get("set.event")}");
 
     private static string SetWeather(string type)
     {
         LocationWeather weather = Game1.netWorldState.Value.GetWeatherForLocation("Default");
         if (type is not ("sun" or "rain" or "storm" or "snow" or "wind"))
-            return "Weather must be sun, rain, storm, snow, or wind.";
+            return I18n.Get("set.weather_bad");
         weather.IsRaining = Game1.isRaining = type is "rain" or "storm";
         weather.IsLightning = Game1.isLightning = type == "storm";
         weather.IsSnowing = Game1.isSnowing = type == "snow";
@@ -146,7 +146,7 @@ internal sealed class Sandbox
         if (Game1.isDebrisWeather)
             Game1.populateDebrisWeatherArray();
         Game1.updateWeatherIcon();
-        return $"Weather set to {type}.";
+        return I18n.Get("set.weather_done", new { weather = type });
     }
 
     /// <summary>A safety net in case anything tries to save the sandbox anyway.</summary>
@@ -173,12 +173,13 @@ internal sealed class Sandbox
         if (!ButtonVisible)
             return;
 
-        Vector2 size = Game1.dialogueFont.MeasureString(ButtonText);
+        string text = I18n.Get("sandbox.button");
+        Vector2 size = Game1.dialogueFont.MeasureString(text);
         ButtonBounds = new Rectangle(32, 32, (int)size.X + 48, (int)size.Y + 40);
         bool hovered = ButtonBounds.Contains(Game1.getMouseX(), Game1.getMouseY());
         IClickableMenu.drawTextureBox(e.SpriteBatch, Game1.mouseCursors, new Rectangle(384, 373, 18, 18),
             ButtonBounds.X, ButtonBounds.Y, ButtonBounds.Width, ButtonBounds.Height, hovered ? Color.Wheat : Color.White, 4f, drawShadow: true);
-        Utility.drawTextWithShadow(e.SpriteBatch, ButtonText, Game1.dialogueFont,
+        Utility.drawTextWithShadow(e.SpriteBatch, text, Game1.dialogueFont,
             new Vector2(ButtonBounds.X + 24, ButtonBounds.Y + 22), Game1.textColor);
         Game1.activeClickableMenu.drawMouse(e.SpriteBatch);
     }

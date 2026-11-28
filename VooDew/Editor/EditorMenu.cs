@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -31,7 +30,6 @@ internal sealed class EditorMenu : IClickableMenu
     private enum Tab { Drafts, Setup, Commands }
 
     private static readonly string[] Categories = { "Actor", "Item", "World", "Speech", "Event" };
-    private static readonly string[] FacingNames = { "up", "right", "down", "left" };
     private const int RowHeight = 40;
 
     private readonly IEditorHost Host;
@@ -84,7 +82,7 @@ internal sealed class EditorMenu : IClickableMenu
         MusicBox.Text = draft.Music;
         ViewportBox.Text = draft.Viewport;
         CurrentTab = Tab.Setup;
-        SetStatus($"Opened {draft.Name}.");
+        SetStatus(I18n.Get("menu.opened", new { name = draft.Name }));
     }
 
     /// <summary>Copies the setup fields into the draft.</summary>
@@ -115,7 +113,7 @@ internal sealed class EditorMenu : IClickableMenu
         {
             Host.SaveDraft(Draft);
             Dirty = false;
-            SetStatus($"Saved {Draft.Name}.");
+            SetStatus(I18n.Get("menu.saved", new { name = Draft.Name }));
             return true;
         }
         catch (Exception ex)
@@ -133,16 +131,15 @@ internal sealed class EditorMenu : IClickableMenu
         RowIssues = new Dictionary<int, IssueSeverity>();
         foreach (ValidationIssue issue in issues)
         {
-            Match m = Regex.Match(issue.Where, @"^command (\d+)");
-            if (m.Success)
+            if (issue.Command >= 0)
             {
-                int row = int.Parse(m.Groups[1].Value) - EventScript.HeaderLength;
+                int row = issue.Command - EventScript.HeaderLength;
                 if (!RowIssues.TryGetValue(row, out IssueSeverity existing) || issue.Severity > existing)
                     RowIssues[row] = issue.Severity;
             }
         }
         int errors = issues.Count(i => i.Severity == IssueSeverity.Error);
-        SetStatus(issues.Count == 0 ? "No problems found." : $"{errors} error(s), {issues.Count - errors} warning(s). Details are in the SMAPI console.",
+        SetStatus(issues.Count == 0 ? I18n.Get("menu.no_problems") : I18n.Get("menu.check_result", new { errors, warnings = issues.Count - errors }),
             error: errors > 0);
     }
 
@@ -206,9 +203,9 @@ internal sealed class EditorMenu : IClickableMenu
         }
 
         int x = xPositionOnScreen + 32, y = yPositionOnScreen + 24;
-        x = AddButton(x, y, "Drafts", () => SwitchTab(Tab.Drafts), selected: CurrentTab == Tab.Drafts) + 8;
-        x = AddButton(x, y, "Setup", () => SwitchTab(Tab.Setup), enabled: Draft != null, selected: CurrentTab == Tab.Setup) + 8;
-        AddButton(x, y, "Commands", () => SwitchTab(Tab.Commands), enabled: Draft != null, selected: CurrentTab == Tab.Commands);
+        x = AddButton(x, y, I18n.Get("tab.drafts"), () => SwitchTab(Tab.Drafts), selected: CurrentTab == Tab.Drafts) + 8;
+        x = AddButton(x, y, I18n.Get("tab.setup"), () => SwitchTab(Tab.Setup), enabled: Draft != null, selected: CurrentTab == Tab.Setup) + 8;
+        AddButton(x, y, I18n.Get("tab.commands"), () => SwitchTab(Tab.Commands), enabled: Draft != null, selected: CurrentTab == Tab.Commands);
         if (Draft != null)
             Label($"{Draft.Name}{(Dirty ? " *" : "")}  ({Draft.Location})", xPositionOnScreen + width - 420, y + 10);
 
@@ -224,11 +221,11 @@ internal sealed class EditorMenu : IClickableMenu
         int bx = xPositionOnScreen + 32;
         if (Draft != null)
         {
-            bx = AddButton(bx, by, "Save", () => Save()) + 8;
-            bx = AddButton(bx, by, "Check", Check) + 8;
-            bx = AddButton(bx, by, "Play", () => Play(0)) + 8;
+            bx = AddButton(bx, by, I18n.Get("button.save"), () => Save()) + 8;
+            bx = AddButton(bx, by, I18n.Get("button.check"), Check) + 8;
+            bx = AddButton(bx, by, I18n.Get("button.play"), () => Play(0)) + 8;
         }
-        AddButton(bx, by, "Close", () => exitThisMenu());
+        AddButton(bx, by, I18n.Get("button.close"), () => exitThisMenu());
     }
 
     private void SwitchTab(Tab tab)
@@ -241,14 +238,17 @@ internal sealed class EditorMenu : IClickableMenu
     private void LayoutDrafts(Rectangle area)
     {
         int y = area.Y;
-        Label("New draft here (name):", area.X, y + 10);
-        PlaceBox(NewDraftBox, area.X + 300, y, 360);
-        AddButton(area.X + 680, y, "Create", () =>
+        string newLabel = I18n.Get("drafts.new"), importLabel = I18n.Get("drafts.import");
+        int fieldX = area.X + Math.Max(TextWidth(newLabel), TextWidth(importLabel)) + 16;
+        int boxWidth = Math.Min(360, area.Right - fieldX - 200);
+        Label(newLabel, area.X, y + 10);
+        PlaceBox(NewDraftBox, fieldX, y, boxWidth);
+        AddButton(fieldX + boxWidth + 16, y, I18n.Get("button.create"), () =>
         {
             string name = NewDraftBox.Text.Trim();
             if (name.Length == 0)
             {
-                SetStatus("Type a name for the draft first.", error: true);
+                SetStatus(I18n.Get("drafts.need_name"), error: true);
                 return;
             }
             Point tile = Game1.player.TilePoint;
@@ -266,9 +266,9 @@ internal sealed class EditorMenu : IClickableMenu
             Layout();
         });
         y += 56;
-        Label("Open a game event (Location/EventId):", area.X, y + 10);
-        PlaceBox(ImportBox, area.X + 460, y, 300);
-        AddButton(area.X + 780, y, "Import", () =>
+        Label(importLabel, area.X, y + 10);
+        PlaceBox(ImportBox, fieldX, y, boxWidth);
+        AddButton(fieldX + boxWidth + 16, y, I18n.Get("button.import"), () =>
         {
             try
             {
@@ -282,7 +282,7 @@ internal sealed class EditorMenu : IClickableMenu
             Layout();
         });
         y += 72;
-        Label("Your drafts:", area.X, y);
+        Label(I18n.Get("drafts.yours"), area.X, y);
         y += 36;
         var names = Host.DraftNames().OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
         AddList(new Rectangle(area.X, y, area.Width, area.Bottom - y), names.Count, () => DraftScroll, v => DraftScroll = v,
@@ -303,59 +303,71 @@ internal sealed class EditorMenu : IClickableMenu
     private void LayoutSetup(Rectangle area)
     {
         Draft d = Draft!;
-        int y = area.Y, labelX = area.X, fieldX = area.X + 160;
-        Label("Location", labelX, y + 10);
+        // Columns follow the translated labels' widths: label, box and buttons, then a second label and box.
+        string location = I18n.Get("setup.location"), music = I18n.Get("setup.music");
+        string eventId = I18n.Get("setup.event_id"), camera = I18n.Get("setup.camera");
+        string here = I18n.Get("button.here"), listen = I18n.Get("button.listen"), stop = I18n.Get("button.stop"), pick = I18n.Get("button.pick");
+        int y = area.Y, labelX = area.X;
+        int fieldX = labelX + Math.Max(TextWidth(location), TextWidth(music)) + 16;
+        int buttonsX = fieldX + 300 + 16;
+        int rightLabelX = buttonsX + Math.Max(ButtonWidth(here), ButtonWidth(listen) + 8 + ButtonWidth(stop)) + 32;
+        int rightFieldX = rightLabelX + Math.Max(TextWidth(eventId), TextWidth(camera)) + 16;
+
+        Label(location, labelX, y + 10);
         PlaceBox(LocationBox, fieldX, y, 300);
-        AddButton(fieldX + 320, y, "Here", () => { LocationBox.Text = Game1.currentLocation.Name; ReadFields(); Layout(); });
-        Label("Event ID", fieldX + 480, y + 10);
-        PlaceBox(IdBox, fieldX + 620, y, Math.Max(200, area.Right - fieldX - 620));
+        AddButton(buttonsX, y, here, () => { LocationBox.Text = Game1.currentLocation.Name; ReadFields(); Layout(); });
+        Label(eventId, rightLabelX, y + 10);
+        PlaceBox(IdBox, rightFieldX, y, Math.Max(160, area.Right - rightFieldX));
         y += 56;
-        Label("Music", labelX, y + 10);
+        Label(music, labelX, y + 10);
         PlaceBox(MusicBox, fieldX, y, 300);
-        int bx = AddButton(fieldX + 320, y, "Listen", () =>
+        int bx = AddButton(buttonsX, y, listen, () =>
         {
             string track = MusicBox.Text.Trim();
             if (track is "" or "none" or "continue")
-                SetStatus("'none' and 'continue' have nothing to play.");
+                SetStatus(I18n.Get("setup.no_music"));
             else
                 Game1.changeMusicTrack(track);
         }) + 8;
-        AddButton(bx, y, "Stop", () => Game1.changeMusicTrack("none"));
-        Label("Camera", fieldX + 480, y + 10);
-        PlaceBox(ViewportBox, fieldX + 620, y, 180);
-        AddButton(fieldX + 820, y, "Pick", () => PickTile(null, 2, (x, ty, _) => ViewportBox.Text = $"{x} {ty}"));
+        AddButton(bx, y, stop, () => Game1.changeMusicTrack("none"));
+        Label(camera, rightLabelX, y + 10);
+        int cameraWidth = Math.Clamp(area.Right - rightFieldX - ButtonWidth(pick) - 16, 100, 180);
+        PlaceBox(ViewportBox, rightFieldX, y, cameraWidth);
+        AddButton(rightFieldX + cameraWidth + 16, y, pick, () => PickTile(null, 2, (x, ty, _) => ViewportBox.Text = $"{x} {ty}"));
         y += 72;
 
         // Actors and triggers side by side.
         int half = (area.Width - 32) / 2;
-        Label("Actors at the start", area.X, y);
-        Label("Triggers (all must be true)", area.X + half + 32, y);
+        Label(I18n.Get("setup.actors"), area.X, y);
+        Label(I18n.Get("setup.triggers"), area.X + half + 32, y);
         y += 36;
         int listBottom = area.Bottom - 56;
         Rectangle actorArea = new(area.X, y, half, listBottom - y);
         int rowsFit = actorArea.Height / RowHeight;
+        string turn = I18n.Get("button.turn"), remove = I18n.Get("button.remove"), edit = I18n.Get("button.edit");
+        int actorButtons = ButtonWidth(pick, small: true) + ButtonWidth(turn, small: true) + ButtonWidth(remove, small: true) + 8;
         for (int i = 0; i < d.Actors.Count && i < rowsFit; i++)
         {
             ActorPlacement actor = d.Actors[i];
             int ry = y + i * RowHeight;
-            Label($"{actor.Name} {actor.X} {actor.Y} ({FacingNames[actor.Facing & 3]})", area.X, ry + 8);
-            int ax = AddButton(area.X + half - 300, ry, "Pick", () => PickTile(actor.Name, actor.Facing, (x, ty, f) =>
+            Label(Fit($"{actor.Name} {actor.X} {actor.Y} ({I18n.Facing(actor.Facing)})", half - actorButtons - 16), area.X, ry + 8);
+            int ax = AddButton(area.X + half - actorButtons, ry, pick, () => PickTile(actor.Name, actor.Facing, (x, ty, f) =>
             {
                 actor.X = x;
                 actor.Y = ty;
                 actor.Facing = f;
             }), small: true) + 4;
-            ax = AddButton(ax, ry, "Turn", () => { actor.Facing = (actor.Facing + 1) % 4; Dirty = true; Layout(); }, small: true) + 4;
+            ax = AddButton(ax, ry, turn, () => { actor.Facing = (actor.Facing + 1) % 4; Dirty = true; Layout(); }, small: true) + 4;
             if (i > 0)
-                AddButton(ax, ry, "Remove", () => { d.Actors.Remove(actor); Dirty = true; Layout(); }, small: true);
+                AddButton(ax, ry, remove, () => { d.Actors.Remove(actor); Dirty = true; Layout(); }, small: true);
         }
         PlaceBox(ActorBox, area.X, listBottom + 8, 240);
-        AddButton(area.X + 256, listBottom + 8, "Add actor", () =>
+        AddButton(area.X + 256, listBottom + 8, I18n.Get("button.add_actor"), () =>
         {
             string name = ActorBox.Text.Trim();
             if (name.Length == 0)
             {
-                SetStatus("Type the actor's name first, like Lewis.", error: true);
+                SetStatus(I18n.Get("setup.need_actor_name"), error: true);
                 return;
             }
             ActorBox.Text = "";
@@ -365,11 +377,12 @@ internal sealed class EditorMenu : IClickableMenu
         Rectangle triggerArea = new(area.X + half + 32, y, half, listBottom - y);
         AddList(triggerArea, d.Conditions.Count, () => TriggerScroll, v => TriggerScroll = v, (i, row) =>
         {
-            Label(Shorten(d.Conditions[i], 34), row.X, row.Y + 8);
-            int tx = AddButton(row.Right - 196, row.Y, "Edit", () => OpenTriggerForm(i), small: true) + 4;
-            AddButton(tx, row.Y, "Remove", () => { d.Conditions.RemoveAt(i); Dirty = true; Layout(); }, small: true);
+            int buttons = ButtonWidth(edit, small: true) + 4 + ButtonWidth(remove, small: true);
+            Label(Fit(d.Conditions[i], row.Width - buttons - 16), row.X, row.Y + 8);
+            int tx = AddButton(row.Right - buttons, row.Y, edit, () => OpenTriggerForm(i), small: true) + 4;
+            AddButton(tx, row.Y, remove, () => { d.Conditions.RemoveAt(i); Dirty = true; Layout(); }, small: true);
         });
-        AddButton(triggerArea.X, listBottom + 8, "Add trigger", () => OpenTriggerForm(-1));
+        AddButton(triggerArea.X, listBottom + 8, I18n.Get("button.add_trigger"), () => OpenTriggerForm(-1));
     }
 
     private void LayoutCommands(Rectangle area)
@@ -381,7 +394,7 @@ internal sealed class EditorMenu : IClickableMenu
         // Left: the catalog by category.
         int cx = area.X;
         foreach (string category in Categories)
-            cx = AddButton(cx, y, category, () => { Category = category; CatalogScroll = 0; Layout(); }, small: true, selected: Category == category) + 4;
+            cx = AddButton(cx, y, I18n.Get("category." + category), () => { Category = category; CatalogScroll = 0; Layout(); }, small: true, selected: Category == category) + 4;
         var commands = Host.Catalog.Commands.Where(c => c.Category == Category).OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
         Rectangle catalogArea = new(area.X, y + 52, leftWidth, area.Bottom - y - 52);
         AddList(catalogArea, commands.Count, () => CatalogScroll, v => CatalogScroll = v,
@@ -395,20 +408,20 @@ internal sealed class EditorMenu : IClickableMenu
         {
             Color color = RowIssues.TryGetValue(i, out IssueSeverity s) ? (s == IssueSeverity.Error ? Color.DarkRed : Color.DarkOrange) : Game1.textColor;
             string number = (i + EventScript.HeaderLength).ToString().PadLeft(3);
-            AddRow(row, $"{number}  {Shorten(d.Commands[i], 70)}", () => { SelectedRow = i; Layout(); }, selected: i == SelectedRow, color: color,
+            AddRow(row, Fit($"{number}  {d.Commands[i]}", row.Width - 16), () => { SelectedRow = i; Layout(); }, selected: i == SelectedRow, color: color,
                 hover: Host.Catalog.FindCommand(FirstWord(d.Commands[i]))?.Description);
         });
 
         int by = area.Bottom - 48;
         int bx = rx;
         bool hasRow = SelectedRow >= 0 && SelectedRow < d.Commands.Count;
-        bx = AddButton(bx, by, "Edit", () => OpenCommandForm(Host.Catalog.FindCommand(FirstWord(d.Commands[SelectedRow])), SelectedRow), enabled: hasRow, small: true) + 4;
-        bx = AddButton(bx, by, "Delete", () => { d.Commands.RemoveAt(SelectedRow); SelectedRow = Math.Min(SelectedRow, d.Commands.Count - 1); Dirty = true; Layout(); }, enabled: hasRow, small: true) + 4;
-        bx = AddButton(bx, by, "Up", () => Swap(SelectedRow, SelectedRow - 1), enabled: hasRow && SelectedRow > 0, small: true) + 4;
-        bx = AddButton(bx, by, "Down", () => Swap(SelectedRow, SelectedRow + 1), enabled: hasRow && SelectedRow < d.Commands.Count - 1, small: true) + 4;
-        bx = AddButton(bx, by, "Prev", () => MoveSelection(-1), enabled: hasRow && SelectedRow > 0, small: true) + 4;
-        bx = AddButton(bx, by, "Next", () => MoveSelection(1), enabled: hasRow && SelectedRow < d.Commands.Count - 1, small: true) + 4;
-        AddButton(bx, by, "Play from here", () => Play(SelectedRow), enabled: hasRow, small: true);
+        bx = AddButton(bx, by, I18n.Get("button.edit"), () => OpenCommandForm(Host.Catalog.FindCommand(FirstWord(d.Commands[SelectedRow])), SelectedRow), enabled: hasRow, small: true) + 4;
+        bx = AddButton(bx, by, I18n.Get("button.delete"), () => { d.Commands.RemoveAt(SelectedRow); SelectedRow = Math.Min(SelectedRow, d.Commands.Count - 1); Dirty = true; Layout(); }, enabled: hasRow, small: true) + 4;
+        bx = AddButton(bx, by, I18n.Get("button.up"), () => Swap(SelectedRow, SelectedRow - 1), enabled: hasRow && SelectedRow > 0, small: true) + 4;
+        bx = AddButton(bx, by, I18n.Get("button.down"), () => Swap(SelectedRow, SelectedRow + 1), enabled: hasRow && SelectedRow < d.Commands.Count - 1, small: true) + 4;
+        bx = AddButton(bx, by, I18n.Get("button.prev"), () => MoveSelection(-1), enabled: hasRow && SelectedRow > 0, small: true) + 4;
+        bx = AddButton(bx, by, I18n.Get("button.next"), () => MoveSelection(1), enabled: hasRow && SelectedRow < d.Commands.Count - 1, small: true) + 4;
+        AddButton(bx, by, I18n.Get("button.play_from_here"), () => Play(SelectedRow), enabled: hasRow, small: true);
     }
 
     private void Swap(int a, int b)
@@ -495,8 +508,7 @@ internal sealed class EditorMenu : IClickableMenu
 
     internal int AddButton(int x, int y, string label, Action onClick, bool enabled = true, bool selected = false, bool small = false)
     {
-        Vector2 size = Game1.smallFont.MeasureString(label);
-        var bounds = new Rectangle(x, y, (int)size.X + (small ? 24 : 40), small ? 40 : 48);
+        var bounds = new Rectangle(x, y, ButtonWidth(label, small), small ? 40 : 48);
         Buttons.Add(new Button(bounds, label, onClick, enabled, selected, Flat: false, Game1.textColor, null));
         return bounds.Right;
     }
@@ -536,7 +548,26 @@ internal sealed class EditorMenu : IClickableMenu
         return space < 0 ? trimmed : trimmed[..space];
     }
 
-    internal static string Shorten(string text, int max) => text.Length <= max ? text : text[..(max - 3)] + "...";
+    internal static int TextWidth(string text) => (int)Game1.smallFont.MeasureString(text).X;
+
+    internal static int ButtonWidth(string label, bool small = false) => TextWidth(label) + (small ? 24 : 40);
+
+    /// <summary>Cuts text to fit a width in pixels, so longer translations don't run over the next column.</summary>
+    internal static string Fit(string text, int maxWidth)
+    {
+        if (TextWidth(text) <= maxWidth)
+            return text;
+        int low = 0, high = text.Length;
+        while (low < high)
+        {
+            int mid = (low + high + 1) / 2;
+            if (TextWidth(text[..mid] + "...") <= maxWidth)
+                low = mid;
+            else
+                high = mid - 1;
+        }
+        return text[..low] + "...";
+    }
 
     // ---------- input and drawing ----------
 
@@ -636,9 +667,9 @@ internal sealed class EditorMenu : IClickableMenu
         // The hovered command's description, or the status line.
         int footerY = yPositionOnScreen + height - 40;
         if (hover != null)
-            b.DrawString(Game1.smallFont, Shorten(hover, 110), new Vector2(xPositionOnScreen + 32, footerY - 4), Color.DarkSlateBlue);
+            b.DrawString(Game1.smallFont, Fit(hover, width - 64), new Vector2(xPositionOnScreen + 32, footerY - 4), Color.DarkSlateBlue);
         else if (Status.Length > 0)
-            b.DrawString(Game1.smallFont, Shorten(Status, 110), new Vector2(xPositionOnScreen + 32, footerY - 4), StatusColor);
+            b.DrawString(Game1.smallFont, Fit(Status, width - 64), new Vector2(xPositionOnScreen + 32, footerY - 4), StatusColor);
 
         upperRightCloseButton.draw(b);
         drawMouse(b);

@@ -92,7 +92,7 @@ public sealed class EventPlayer
         }
         catch (Exception ex)
         {
-            Monitor.Log($"The event failed to start: {ex.Message}", LogLevel.Error);
+            Monitor.Log(I18n.Get("log.start_failed", new { error = ex.Message }), LogLevel.Error);
             Monitor.Log(ex.ToString(), LogLevel.Trace);
             Finish();
         }
@@ -109,7 +109,7 @@ public sealed class EventPlayer
         Return = null;
         Active = null;
         ExitLocationSet = false;
-        Monitor.Log("Event test finished.", LogLevel.Info);
+        Monitor.Log(I18n.Get("log.test_finished"), LogLevel.Info);
     }
 
     private static Point StartTile(EventScript script)

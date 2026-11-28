@@ -8,8 +8,12 @@ with location, id, and conditions, then `---`, then the commands) kept in a VooD
 validates arguments against the 1.6.15 command code, `replay` re-runs a draft without restarting, and `export` writes a
 Content Patcher content.json. The "typed codes first" phase from the ideas below is done.
 Step 1 adds `voodew sandbox/set/pick/step/next` (see the README). Test events now only play in the sandbox.
-Step 2 adds the editor menu (F7 or `voodew edit`). `tools/build_catalog.py` adds descriptions, argument labels, and
-categories to `assets/catalog.json`; edit the descriptions and categories there, not in the json.
+Step 2 adds the editor menu (F7 or `voodew edit`). `tools/build_catalog.py` adds argument labels and categories to
+`assets/catalog.json` and writes the English descriptions and labels to `i18n/default/catalog.json`; edit the
+descriptions and categories in the script, not in the json.
+All text a player sees is translatable (2026-11-27): menus and messages in `i18n/default/ui.json`, the command and
+trigger descriptions in `i18n/default/catalog.json`. Console command names and event script syntax stay in English,
+since that's what gets typed. Core code reads text through `Core/I18n.cs`, which the mod connects to SMAPI at startup.
 
 ## Decisions (2026-11-27)
 - **VD1: an in-game SMAPI mod, not a separate program.** A separate program would have to rebuild maps, sprites,

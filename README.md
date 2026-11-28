@@ -106,3 +106,21 @@ The keys can be changed in `config.json`.
 - **Forks look in the location's game data.** A draft can't fork to another draft yet.
 - **Fork branches can't play alone.** They have no header, so play the event that leads to them.
 - **Validator warnings are advice.** Argument checks come from the game's 1.6.15 command code and cover most commands. A warning doesn't block playback.
+
+## Translating VooDew
+
+All of VooDew's menus, messages, and command descriptions can be translated. The English text is in two files:
+
+- `i18n/default/ui.json`: the menus, buttons, and messages.
+- `i18n/default/catalog.json`: what each event command and trigger does, and the labels for their fields.
+
+To translate, make a folder for your language inside `i18n` (like `i18n/de` for German, `i18n/fr` for French, or
+`i18n/zh` for Chinese), copy both files into it, and change the text on the right side of each line. Keep these as
+they are:
+
+- The keys on the left.
+- Words in `{{double braces}}`. The mod fills these in, but you can move them wherever your language needs them.
+- Anything that's typed in the game, like `voodew play`, `end`, or `---`.
+
+VooDew picks the file that matches the game's language. Any line you haven't translated shows in English. After
+editing a translation, type `reload_i18n` in the SMAPI console to see the change without restarting.

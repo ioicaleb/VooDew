@@ -86,7 +86,7 @@ public sealed class EventScript
                 }
                 int colon = line.IndexOf(':');
                 if (colon <= 0)
-                    errors.Add($"Line {i + 1}: expected 'setting: value' or '---'.");
+                    errors.Add(I18n.Get("draft.bad_line", new { line = i + 1 }));
                 else
                     settings[line[..colon].Trim()] = line[(colon + 1)..].Trim();
                 continue;
@@ -99,14 +99,14 @@ public sealed class EventScript
         }
 
         if (!inBody)
-            errors.Add("The draft has no '---' line separating settings from commands.");
+            errors.Add(I18n.Get("draft.no_separator"));
         settings.TryGetValue("location", out string? location);
         settings.TryGetValue("id", out string? id);
         settings.TryGetValue("conditions", out string? conditions);
         if (string.IsNullOrWhiteSpace(location))
-            errors.Add("The draft needs a 'location:' setting.");
+            errors.Add(I18n.Get("draft.no_location"));
         if (string.IsNullOrWhiteSpace(id))
-            errors.Add("The draft needs an 'id:' setting.");
+            errors.Add(I18n.Get("draft.no_id"));
 
         return new EventScript
         {
