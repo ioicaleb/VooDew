@@ -91,6 +91,12 @@ Press **F7** (or type `voodew edit`) to open the editor. It works on the same dr
 
 Saving from the editor rewrites the draft file, so `#` comments you added by hand are lost.
 
+### With Animator
+
+If Animator is also installed, the Commands tab has an **Animation** category. Pick an animation to add a
+`playAnimation` line, or choose **+ New animation...** to make one in Animator's tool from a villager's sprite sheet.
+The editor comes back when the tool closes, and the new animation is in the list.
+
 ## Staging tools
 
 - **Pick mode** (F8, or `voodew pick`): shows a tile grid. Left-click a tile to copy its coordinates. With `voodew pick Lewis`, a left-click moves Lewis there and copies his header line (`Lewis 64 18 2`), and a right-click turns him.

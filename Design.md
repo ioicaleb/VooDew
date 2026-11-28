@@ -49,9 +49,13 @@ The placement tools answer "how do I add and move characters with limited tools?
 - **Files:** reads and writes the same draft text files, so you can switch between the menu and a text editor freely.
 - **Existing events:** open any installed event (including ones other mods patched) and split it into commands to edit.
 
-### Step 3: Animator integration
-Animator stays its own mod. When both are installed, VooDew adds an animation picker, and Animator's in-game frame tool
-opens as a panel inside the editor. This waits until Animator's tool exists.
+### Step 3: Animator integration (built 2026-11-27, not yet tested in game)
+Animator stays its own mod. When both are installed, the editor's Commands tab gets an **Animation** category:
+- **+ New animation...** hands over to Animator's tool on the selected command's villager (or the first villager in
+  the lineup), then comes back to the editor when the tool closes. (A hand-off rather than a panel inside the editor,
+  so the two mods stay independent.)
+- **stopAnimation**, and a **playAnimation** row for every loaded animation, each opening the usual fill-in form.
+- Animations saved in the tool play right away in tests, before they're copied into a content pack.
 
 **Why this order:** step 1 is small and helps right away with staging the Singles Valley heart events, the Town Legacies
 events, and the All Ages replacement events. Step 2 is the big piece of work, and step 3 depends on Animator.

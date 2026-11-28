@@ -182,6 +182,7 @@
   "category.World": "World",
   "category.Speech": "Speech",
   "category.Event": "Event",
+  "category.Animation": "Animation",
 
   "menu.opened": "Opened {{name}}.",
   "menu.saved": "Saved {{name}}.",
@@ -201,6 +202,15 @@
   "setup.actors": "Actors at the start",
   "setup.triggers": "Triggers (all must be true)",
   "setup.need_actor_name": "Type the actor's name first, like Lewis.",
+
+  "anim.new": "+ New animation...",
+  "anim.new_hover": "Opens Animator's tool on the selected command's villager (or the first in the lineup). Saved animations show up here.",
+  "anim.draft_hover": "Saved by the tool, not yet in a content pack. It plays in tests; copy it from Animator's animations.json into your pack.",
+  "anim.need_actor": "Add a villager to the actors first. Animations are made from a villager's sprite sheet.",
+  "command.playAnimation": "Plays a named animation from Animator. Options after the name: loop, once, flip, or speed <number>.",
+  "command.stopAnimation": "Stops an Animator animation that's looping.",
+  "arg.actor": "actor",
+  "arg.animation": "animation",
 
   "form.command_not_in_catalog": "This command isn't in VooDew's catalog, so it's edited as text.",
   "form.trigger_not_in_catalog": "This trigger isn't in VooDew's catalog, so it's edited as text.",

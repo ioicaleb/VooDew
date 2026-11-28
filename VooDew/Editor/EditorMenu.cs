@@ -13,6 +13,9 @@ internal interface IEditorHost
 {
     Catalog Catalog { get; }
     PickMode Pick { get; }
+
+    /// <summary>Animator's API, or null when Animator isn't installed.</summary>
+    IAnimatorApi? Animator { get; }
     IEnumerable<string> DraftNames();
     Draft LoadDraft(string name);
     void SaveDraft(Draft draft);
@@ -30,6 +33,9 @@ internal sealed class EditorMenu : IClickableMenu
     private enum Tab { Drafts, Setup, Commands }
 
     private static readonly string[] Categories = { "Actor", "Item", "World", "Speech", "Event" };
+
+    /// <summary>The extra category shown when Animator is installed: its event commands and loaded animations.</summary>
+    private const string AnimationCategory = "Animation";
     private const int RowHeight = 40;
 
     private readonly IEditorHost Host;
@@ -393,12 +399,17 @@ internal sealed class EditorMenu : IClickableMenu
 
         // Left: the catalog by category.
         int cx = area.X;
-        foreach (string category in Categories)
+        foreach (string category in Host.Animator == null ? Categories : Categories.Append(AnimationCategory))
             cx = AddButton(cx, y, I18n.Get("category." + category), () => { Category = category; CatalogScroll = 0; Layout(); }, small: true, selected: Category == category) + 4;
-        var commands = Host.Catalog.Commands.Where(c => c.Category == Category).OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
         Rectangle catalogArea = new(area.X, y + 52, leftWidth, area.Bottom - y - 52);
-        AddList(catalogArea, commands.Count, () => CatalogScroll, v => CatalogScroll = v,
-            (i, row) => AddRow(row, commands[i].Name, () => OpenCommandForm(commands[i], -1), hover: commands[i].Description));
+        if (Category == AnimationCategory && Host.Animator != null)
+            LayoutAnimations(catalogArea);
+        else
+        {
+            var commands = Host.Catalog.Commands.Where(c => c.Category == Category).OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            AddList(catalogArea, commands.Count, () => CatalogScroll, v => CatalogScroll = v,
+                (i, row) => AddRow(row, commands[i].Name, () => OpenCommandForm(commands[i], -1), hover: commands[i].Description));
+        }
 
         // Right: the event's commands.
         int rx = area.X + leftWidth + 32;
@@ -409,13 +420,13 @@ internal sealed class EditorMenu : IClickableMenu
             Color color = RowIssues.TryGetValue(i, out IssueSeverity s) ? (s == IssueSeverity.Error ? Color.DarkRed : Color.DarkOrange) : Game1.textColor;
             string number = (i + EventScript.HeaderLength).ToString().PadLeft(3);
             AddRow(row, Fit($"{number}  {d.Commands[i]}", row.Width - 16), () => { SelectedRow = i; Layout(); }, selected: i == SelectedRow, color: color,
-                hover: Host.Catalog.FindCommand(FirstWord(d.Commands[i]))?.Description);
+                hover: FindCommand(FirstWord(d.Commands[i]))?.Description);
         });
 
         int by = area.Bottom - 48;
         int bx = rx;
         bool hasRow = SelectedRow >= 0 && SelectedRow < d.Commands.Count;
-        bx = AddButton(bx, by, I18n.Get("button.edit"), () => OpenCommandForm(Host.Catalog.FindCommand(FirstWord(d.Commands[SelectedRow])), SelectedRow), enabled: hasRow, small: true) + 4;
+        bx = AddButton(bx, by, I18n.Get("button.edit"), () => OpenCommandForm(FindCommand(FirstWord(d.Commands[SelectedRow])), SelectedRow), enabled: hasRow, small: true) + 4;
         bx = AddButton(bx, by, I18n.Get("button.delete"), () => { d.Commands.RemoveAt(SelectedRow); SelectedRow = Math.Min(SelectedRow, d.Commands.Count - 1); Dirty = true; Layout(); }, enabled: hasRow, small: true) + 4;
         bx = AddButton(bx, by, I18n.Get("button.up"), () => Swap(SelectedRow, SelectedRow - 1), enabled: hasRow && SelectedRow > 0, small: true) + 4;
         bx = AddButton(bx, by, I18n.Get("button.down"), () => Swap(SelectedRow, SelectedRow + 1), enabled: hasRow && SelectedRow < d.Commands.Count - 1, small: true) + 4;
@@ -454,9 +465,85 @@ internal sealed class EditorMenu : IClickableMenu
 
     // ---------- forms ----------
 
-    private void OpenCommandForm(CommandInfo? command, int editRow)
+    // ---------- Animator ----------
+
+    /// <summary>Animator's two event commands, which aren't in VooDew's catalog of game commands.</summary>
+    private static readonly CommandInfo PlayAnimation = new()
     {
-        string? existing = editRow >= 0 ? Draft!.Commands[editRow] : null;
+        Name = "playAnimation", Category = AnimationCategory, ArgNames = { "actor", "animation" }, Args = new() { "actor", "text" }, Rest = true
+    };
+
+    private static readonly CommandInfo StopAnimation = new()
+    {
+        Name = "stopAnimation", Category = AnimationCategory, ArgNames = { "actor" }, Args = new() { "actor" }
+    };
+
+    /// <summary>A catalog command, or one of Animator's when it's installed.</summary>
+    private CommandInfo? FindCommand(string name)
+    {
+        if (Host.Catalog.FindCommand(name) is { } command)
+            return command;
+        if (Host.Animator == null)
+            return null;
+        return name.Equals(PlayAnimation.Name, StringComparison.OrdinalIgnoreCase) ? PlayAnimation
+            : name.Equals(StopAnimation.Name, StringComparison.OrdinalIgnoreCase) ? StopAnimation
+            : null;
+    }
+
+    /// <summary>The Animation category: make a new animation, stop one, or play any loaded animation.</summary>
+    private void LayoutAnimations(Rectangle area)
+    {
+        var rows = new List<(string Label, Action OnClick, string? Hover)>
+        {
+            (I18n.Get("anim.new"), NewAnimation, I18n.Get("anim.new_hover")),
+            (StopAnimation.Name, () => OpenCommandForm(StopAnimation, -1, $"stopAnimation {DefaultActor() ?? ""}"), StopAnimation.Description),
+        };
+        foreach (string id in Host.Animator!.GetAnimationIds())
+        {
+            string name = id[(id.LastIndexOf('_') + 1)..];
+            rows.Add(($"{PlayAnimation.Name} {name}", () => OpenCommandForm(PlayAnimation, -1, $"playAnimation {DefaultActor() ?? "farmer"} {name}"),
+                id.StartsWith("AnimatorTool_") ? I18n.Get("anim.draft_hover") : id));
+        }
+        AddList(area, rows.Count, () => CatalogScroll, v => CatalogScroll = v, (i, row) => AddRow(row, rows[i].Label, rows[i].OnClick, hover: rows[i].Hover));
+    }
+
+    /// <summary>The villager an animation is probably for: the one in the selected command, or the first in the lineup.</summary>
+    private string? DefaultActor()
+    {
+        if (Draft == null)
+            return null;
+        var villagers = Draft.Actors.Where(a => !a.Name.StartsWith("farmer", StringComparison.OrdinalIgnoreCase)).Select(a => a.Name).ToList();
+        if (SelectedRow >= 0 && SelectedRow < Draft.Commands.Count)
+        {
+            IReadOnlyList<string> tokens = EventScript.Tokenize(Draft.Commands[SelectedRow]);
+            string? named = tokens.Skip(1).FirstOrDefault(t => villagers.Contains(t, StringComparer.OrdinalIgnoreCase));
+            if (named != null)
+                return named;
+        }
+        return villagers.FirstOrDefault();
+    }
+
+    /// <summary>Hands over to Animator's tool, then comes back to the editor.</summary>
+    private void NewAnimation()
+    {
+        if (DefaultActor() is not { } actor)
+        {
+            SetStatus(I18n.Get("anim.need_actor"), error: true);
+            return;
+        }
+        ReadFields();
+        string? error = Host.Animator!.OpenTool(actor, null, () =>
+        {
+            Game1.activeClickableMenu = this;
+            Layout();
+        });
+        if (error != null)
+            SetStatus(error, error: true);
+    }
+
+    private void OpenCommandForm(CommandInfo? command, int editRow, string? prefill = null)
+    {
+        string? existing = editRow >= 0 ? Draft!.Commands[editRow] : prefill;
         OpenForm = Form.ForCommand(command, existing, text =>
         {
             if (editRow >= 0)

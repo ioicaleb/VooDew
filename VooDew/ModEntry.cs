@@ -78,6 +78,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             ReplayQueued = false;
         };
         helper.Events.Input.ButtonPressed += OnButtonPressed;
+        helper.Events.GameLoop.GameLaunched += (_, _) => Animator = helper.ModRegistry.GetApi<IAnimatorApi>("ioicaleb.animator");
         if (Config.AutoReplay)
             WatchDrafts();
     }
@@ -312,6 +313,11 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     Catalog IEditorHost.Catalog => Catalog;
 
     PickMode IEditorHost.Pick => Pick;
+
+    IAnimatorApi? IEditorHost.Animator => Animator;
+
+    /// <summary>Animator's API, when it's installed (VooDew step 3).</summary>
+    private IAnimatorApi? Animator;
 
     public IEnumerable<string> DraftNames() => Directory.Exists(DraftFolder)
         ? Directory.GetFiles(DraftFolder, "*.event").Select(p => Path.GetFileNameWithoutExtension(p)!)
