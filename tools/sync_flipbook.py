@@ -5,7 +5,7 @@ With --check, it only reports whether the copies match (and exits 1 if not)."""
 import filecmp, os, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SOURCE = os.path.normpath(os.path.join(HERE, "..", "..", "Animator", "Animator"))
+SOURCE = os.path.normpath(os.path.join(HERE, "..", "..", "Flipbook", "Flipbook"))
 TARGET = os.path.normpath(os.path.join(HERE, "..", "VooDew", "Flipbook"))
 FILES = ["AnimationData.cs", "AnimationParser.cs", "AnimationPlayer.cs"]
 
