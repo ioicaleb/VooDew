@@ -524,11 +524,8 @@ internal sealed class EditorMenu : IClickableMenu
     /// <summary>Hands over to the animation tool, then comes back to the editor.</summary>
     private void NewAnimation()
     {
-        if (DefaultActor() is not { } actor)
-        {
-            SetStatus(I18n.Get("anim.need_actor"), error: true);
-            return;
-        }
+        // With no villagers in the lineup, animate the farmer.
+        string actor = DefaultActor() ?? "farmer";
         ReadFields();
         if (!Host.Animations.TryOpenTool(actor, null, () =>
             {

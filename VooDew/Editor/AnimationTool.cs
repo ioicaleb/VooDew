@@ -21,7 +21,9 @@ internal sealed class AnimationTool : IClickableMenu
     private const int TimeStep = 50;
 
     private readonly string actor;
-    private readonly Texture2D texture;
+    /// <summary>The villager's sprite sheet, or null for the farmer, who's drawn in layers by the game's renderer.</summary>
+    private readonly Texture2D? texture;
+    private int facing = 2;
     private readonly int frameWidth, frameHeight, columns, frameCount;
     private readonly Action<string, AnimationData> save;
 
@@ -36,12 +38,12 @@ internal sealed class AnimationTool : IClickableMenu
     private string status = "";
 
     /// <param name="actor">The character whose sheet is shown, as used in events.</param>
-    /// <param name="texture">Their sprite sheet.</param>
+    /// <param name="texture">Their sprite sheet, or null for the farmer.</param>
     /// <param name="frameWidth">Pixel width of one frame (16 for most villagers).</param>
     /// <param name="frameHeight">Pixel height of one frame (32 for most villagers).</param>
     /// <param name="start">An animation to edit, or null to start empty.</param>
     /// <param name="save">Writes the finished animation with its ID.</param>
-    public AnimationTool(string actor, Texture2D texture, int frameWidth, int frameHeight, string? name, AnimationData? start, Action<string, AnimationData> save)
+    public AnimationTool(string actor, Texture2D? texture, int frameWidth, int frameHeight, string? name, AnimationData? start, Action<string, AnimationData> save)
         : base(0, 0, 0, 0, showUpperRightCloseButton: true)
     {
         this.actor = actor;
@@ -49,8 +51,9 @@ internal sealed class AnimationTool : IClickableMenu
         this.frameWidth = frameWidth;
         this.frameHeight = frameHeight;
         this.save = save;
-        columns = Math.Max(1, texture.Width / frameWidth);
-        frameCount = columns * Math.Max(1, texture.Height / frameHeight);
+        // The farmer's frames are laid out six to a row, like the farmer base sheet.
+        columns = texture != null ? Math.Max(1, texture.Width / frameWidth) : 6;
+        frameCount = texture != null ? columns * Math.Max(1, texture.Height / frameHeight) : FarmerRenderer.featureXOffsetPerFrame.Length;
 
         nameBox = MakeBox(name ?? "MyAnimation");
         timeBox = MakeBox((start?.Duration ?? 150).ToString());
@@ -93,7 +96,10 @@ internal sealed class AnimationTool : IClickableMenu
         timeBox.X = nameBox.X; timeBox.Y = top + 56; timeBox.Width = 120;
         int bx = rx + previewSize + 24, by = top + 112;
         bx = Add(bx, by, I18n.Get(loop ? "tool.loops" : "tool.plays_once"), () => loop = !loop) + 8;
-        Add(bx, by, I18n.Get(playing ? "tool.pause" : "button.play"), () => { playing = !playing; previewIndex = 0; previewElapsed = 0; });
+        bx = Add(bx, by, I18n.Get(playing ? "tool.pause" : "button.play"), () => { playing = !playing; previewIndex = 0; previewElapsed = 0; }) + 8;
+        // The farmer's hair, hat, and arms depend on which way they face, so the preview can turn.
+        if (texture == null)
+            Add(bx, by, I18n.Get("tool.facing", new { direction = I18n.Facing(facing) }), () => facing = (facing + 1) % 4);
 
         // Buttons for the selected frame.
         bool has = selected >= 0 && selected < frames.Count;
@@ -262,6 +268,20 @@ internal sealed class AnimationTool : IClickableMenu
 
     private Rectangle Source(int frame) => new((frame % columns) * frameWidth, (frame / columns) * frameHeight, frameWidth, frameHeight);
 
+    /// <summary>Draws one frame: from the sprite sheet for a villager, or through the game's farmer renderer.</summary>
+    private void DrawFrame(SpriteBatch b, int frame, bool flip, Rectangle dest)
+    {
+        if (texture != null)
+        {
+            b.Draw(texture, dest, Source(frame), Color.White, 0f, Vector2.Zero, flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0f);
+            return;
+        }
+        Farmer who = Game1.player;
+        var source = new Rectangle(frame * 16 % 96, frame * 16 / 96 * 32, 16, 32);
+        who.FarmerRenderer.draw(b, new FarmerSprite.AnimationFrame(frame, 100, secondaryArm: false, flip), frame, source,
+            new Vector2(dest.X, dest.Y), Vector2.Zero, 0.8f, facing, Color.White, 0f, dest.Width / 64f, who);
+    }
+
     public override void draw(SpriteBatch b)
     {
         b.Draw(Game1.fadeToBlackRect, Game1.graphics.GraphicsDevice.Viewport.Bounds, Color.Black * 0.5f);
@@ -285,7 +305,7 @@ internal sealed class AnimationTool : IClickableMenu
                     b.Draw(Game1.staminaRect, dest, Color.Wheat);
                 else if (used.Contains(frame))
                     b.Draw(Game1.staminaRect, dest, Color.LightGreen * 0.5f);
-                b.Draw(texture, dest, Source(frame), Color.White);
+                DrawFrame(b, frame, flip: false, dest);
                 b.DrawString(Game1.tinyFont, frame.ToString(), new Vector2(dest.X + 2, dest.Y), Color.Black * 0.7f);
             }
         }
@@ -297,8 +317,7 @@ internal sealed class AnimationTool : IClickableMenu
             PlayableFrame current = frames[Math.Min(previewIndex, frames.Count - 1)];
             var dest = new Rectangle(previewArea.Center.X - frameWidth * PreviewScale / 2, previewArea.Center.Y - frameHeight * PreviewScale / 2,
                 frameWidth * PreviewScale, frameHeight * PreviewScale);
-            b.Draw(texture, dest, Source(current.Frame), Color.White, 0f, Vector2.Zero,
-                current.Flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0f);
+            DrawFrame(b, current.Frame, current.Flip, dest);
         }
 
         int labelX = previewArea.Right + 24;

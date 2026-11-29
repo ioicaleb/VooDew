@@ -76,3 +76,8 @@ events, and the All Ages replacement events. Step 2 is the big piece of work, an
   - Event commands (unlocks, settings, mail)
 - **Events are sequential:** handle the order of commands, and edit existing events by reading and splitting them.
 - The codeless version needs custom UI; Harmony may help.
+
+### The farmer in the tool (built 2026-11-28, not yet tested in game)
+The farmer has no single sprite sheet, so the tool draws each frame through the game's FarmerRenderer (the overload that
+takes a facing direction), using your own farmer's look. Frames are laid out six to a row like the farmer base sheet, and
+a Facing button turns the preview, since hair, hats, and arms depend on direction.

@@ -106,10 +106,24 @@ internal sealed class AnimationLibrary
             error = I18n.Get("tool.need_world");
             return false;
         }
+        string? name = null;
+        AnimationData? start = null;
+        if (animation != null)
+        {
+            if (!TryGet(animation, out string id, out start, out error))
+                return false;
+            name = ShortName(id);
+        }
+
+        // The farmer is drawn in layers, so the tool draws each frame through the game's farmer renderer.
         if (actorName.StartsWith("farmer", StringComparison.OrdinalIgnoreCase))
         {
-            error = I18n.Get("tool.no_farmer");
-            return false;
+            Game1.activeClickableMenu = new AnimationTool("farmer", null, 16, 32, name, start, SaveDraft)
+            {
+                exitFunction = onClosed == null ? null : () => onClosed()
+            };
+            error = "";
+            return true;
         }
 
         // A villager in the world gives the right frame size; otherwise assume the usual 16x32 sheet.
@@ -125,15 +139,6 @@ internal sealed class AnimationLibrary
         {
             error = I18n.Get("tool.no_sheet", new { name = actorName });
             return false;
-        }
-
-        string? name = null;
-        AnimationData? start = null;
-        if (animation != null)
-        {
-            if (!TryGet(animation, out string id, out start, out error))
-                return false;
-            name = ShortName(id);
         }
 
         Game1.activeClickableMenu = new AnimationTool(actor, texture, frameWidth, frameHeight, name, start, SaveDraft)

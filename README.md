@@ -102,7 +102,7 @@ new animation is in the list. You can also open the tool from the console: `vood
 In the tool, click frames on the sheet to add them, then select a frame in the list to change its time, flip it,
 copy it, move it, or remove it. The preview plays as you build. **Save** makes the animation playable right away
 (`playAnimation Abigail Wave`), stores it in `animations.json` in the VooDew data folder, and copies a ready-to-paste
-entry to your clipboard. The tool works with villager sprite sheets; the farmer isn't supported yet.
+entry to your clipboard. For the farmer (`voodew animate farmer`, or + New animation with no villagers in the lineup), the tool draws your own farmer frame by frame, and a Facing button turns them, since hair and arms change with direction.
 
 `playAnimation` comes from **Flipbook**, a small separate mod. You don't need it to make or test animations, because
 VooDew plays them itself. Your players do need it, so `voodew export` handles that for you:
