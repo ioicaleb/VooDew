@@ -33,13 +33,13 @@ public sealed class PlayOptions
                         || !float.TryParse(args[i], NumberStyles.Float, CultureInfo.InvariantCulture, out float speed)
                         || !float.IsFinite(speed) || speed <= 0)
                     {
-                        error = "'speed' must be followed by a number above 0, like 'speed 1.5'";
+                        error = Text.Get("options.speed", "'speed' must be followed by a number above 0, like 'speed 1.5'");
                         return false;
                     }
                     options.Speed = speed;
                     break;
                 default:
-                    error = $"unknown option '{args[i]}'. Use loop, once, flip, or speed <number>";
+                    error = Text.Get("options.unknown", "unknown option '{{option}}'. Use loop, once, flip, or speed <number>", new { option = args[i] });
                     return false;
             }
         }
@@ -59,14 +59,14 @@ public static class AnimationParser
         error = "";
         if (data.Duration <= 0)
         {
-            error = "Duration must be above 0";
+            error = Text.Get("frames.duration", "Duration must be above 0");
             return false;
         }
 
         string[] tokens = data.Frames.Split(new[] { ' ', ',', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
         if (tokens.Length == 0)
         {
-            error = "the animation has no frames";
+            error = Text.Get("frames.none", "the animation has no frames");
             return false;
         }
 
@@ -75,7 +75,7 @@ public static class AnimationParser
             string[] parts = token.Split(':');
             if (!TryParseRange(parts[0], out int first, out int last))
             {
-                error = $"'{token}' doesn't start with a frame number or range like 16-19";
+                error = Text.Get("frames.start", "'{{token}}' doesn't start with a frame number or range like 16-19", new { token });
                 return false;
             }
 
@@ -88,7 +88,7 @@ public static class AnimationParser
                 {
                     if (hasFlip)
                     {
-                        error = $"'{token}' sets flip more than once";
+                        error = Text.Get("frames.flip_twice", "'{{token}}' sets flip more than once", new { token });
                         return false;
                     }
                     flip = part.Equals("flip", StringComparison.OrdinalIgnoreCase);
@@ -101,7 +101,7 @@ public static class AnimationParser
                 }
                 else
                 {
-                    error = $"'{part}' in '{token}' isn't a duration above 0, 'flip', or 'noflip'";
+                    error = Text.Get("frames.bad_part", "'{{part}}' in '{{token}}' isn't a duration above 0, 'flip', or 'noflip'", new { part, token });
                     return false;
                 }
             }
@@ -111,7 +111,7 @@ public static class AnimationParser
             {
                 if (frames.Count >= MaxFrames)
                 {
-                    error = $"the animation is longer than {MaxFrames} frames";
+                    error = Text.Get("frames.too_long", "the animation is longer than {{max}} frames", new { max = MaxFrames });
                     return false;
                 }
                 frames.Add(new PlayableFrame(frame, duration, flip));
@@ -162,8 +162,8 @@ public static class AnimationParser
         id = name;
         data = null;
         error = matches.Count == 0
-            ? $"no animation named '{name}'"
-            : $"'{name}' matches more than one animation, so use its full ID: {string.Join(", ", matches)}";
+            ? Text.Get("find.none", "no animation named '{{name}}'", new { name })
+            : Text.Get("find.many", "'{{name}}' matches more than one animation, so use its full ID: {{matches}}", new { name, matches = string.Join(", ", matches) });
         return false;
     }
 
@@ -172,7 +172,7 @@ public static class AnimationParser
     {
         actor = "";
         data = new AnimationData();
-        error = "Usage: flipbook_convert [animate] <actor> <flip> <loop> <duration> <frames...>";
+        error = Text.Get("convert.usage", "Usage: flipbook_convert [animate] <actor> <flip> <loop> <duration> <frames...>");
         int start = args.Count > 0 && args[0].Equals("animate", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
         if (args.Count < start + 5
             || !bool.TryParse(args[start + 1], out bool flip)
@@ -187,7 +187,7 @@ public static class AnimationParser
         {
             if (!int.TryParse(args[i], NumberStyles.None, CultureInfo.InvariantCulture, out int frame))
             {
-                error = $"'{args[i]}' isn't a frame number";
+                error = Text.Get("convert.not_frame", "'{{value}}' isn't a frame number", new { value = args[i] });
                 return false;
             }
             frames.Add(frame);

@@ -48,7 +48,7 @@ public static class AnimationPlayer
             NPC? npc = @event.getActorByName(actor, out bool isOptionalNpc, legacyReplaceUnderscores: true);
             if (npc == null)
             {
-                context.LogErrorAndSkip($"no NPC found with name '{actor}'", isOptionalNpc);
+                context.LogErrorAndSkip(Text.Get("play.no_npc", "no NPC found with name '{{actor}}'", new { actor }), isOptionalNpc);
                 return;
             }
             npc.Sprite.setCurrentAnimation(animation);
@@ -72,7 +72,7 @@ public static class AnimationPlayer
         }
         if (!AnimationParser.TryParseFrames(data!, out List<PlayableFrame> parsed, out error))
         {
-            error = $"animation '{id}' is invalid: {error}";
+            error = Text.Get("play.invalid", "animation '{{id}}' is invalid: {{error}}", new { id, error });
             return false;
         }
 

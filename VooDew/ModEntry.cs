@@ -53,6 +53,8 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     public override void Entry(IModHelper helper)
     {
         I18n.Translator = (key, tokens) => helper.Translation.Get(key, tokens).ToString();
+        // The animation code shared with Flipbook has its own text, under "flipbook." in i18n/default/flipbook.json.
+        global::Flipbook.Text.Translator = (key, tokens) => helper.Translation.Get("flipbook." + key, tokens) is { } t && t.HasValue() ? t.ToString() : null;
         Config = helper.ReadConfig<ModConfig>();
         Catalog = helper.Data.ReadJsonFile<Catalog>("assets/catalog.json") ?? new Catalog();
         if (Catalog.Commands.Count == 0)

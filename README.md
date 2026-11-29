@@ -136,6 +136,7 @@ All of VooDew's menus, messages, and command descriptions can be translated. The
 
 - `i18n/default/ui.json`: the menus, buttons, and messages.
 - `i18n/default/catalog.json`: what each event command and trigger does, and the labels for their fields.
+- `i18n/default/flipbook.json`: animation errors from the animation code VooDew shares with Flipbook.
 
 To translate, make a folder for your language inside `i18n` (like `i18n/de` for German, `i18n/fr` for French, or
 `i18n/zh` for Chinese), copy both files into it, and change the text on the right side of each line. Keep these as

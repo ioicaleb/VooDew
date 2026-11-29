@@ -1,0 +1,18 @@
+// Animation errors from the code VooDew shares with Flipbook (copied by tools/sync_flipbook.py).
+// Translate the text on the right. Keep the keys, words in {{double braces}}, and typed words like loop or flip.
+{
+  "flipbook.convert.not_frame": "'{{value}}' isn't a frame number",
+  "flipbook.convert.usage": "Usage: flipbook_convert [animate] <actor> <flip> <loop> <duration> <frames...>",
+  "flipbook.find.many": "'{{name}}' matches more than one animation, so use its full ID: {{matches}}",
+  "flipbook.find.none": "no animation named '{{name}}'",
+  "flipbook.frames.bad_part": "'{{part}}' in '{{token}}' isn't a duration above 0, 'flip', or 'noflip'",
+  "flipbook.frames.duration": "Duration must be above 0",
+  "flipbook.frames.flip_twice": "'{{token}}' sets flip more than once",
+  "flipbook.frames.none": "the animation has no frames",
+  "flipbook.frames.start": "'{{token}}' doesn't start with a frame number or range like 16-19",
+  "flipbook.frames.too_long": "the animation is longer than {{max}} frames",
+  "flipbook.options.speed": "'speed' must be followed by a number above 0, like 'speed 1.5'",
+  "flipbook.options.unknown": "unknown option '{{option}}'. Use loop, once, flip, or speed <number>",
+  "flipbook.play.invalid": "animation '{{id}}' is invalid: {{error}}",
+  "flipbook.play.no_npc": "no NPC found with name '{{actor}}'"
+}
