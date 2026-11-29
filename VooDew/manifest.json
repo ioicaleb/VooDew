@@ -8,5 +8,11 @@
     "Nexus:CHANGE ME"
   ],
   "EntryDll": "VooDew.dll",
-  "MinimumApiVersion": "4.0.0"
+  "MinimumApiVersion": "4.0.0",
+  "Dependencies": [
+    {
+      "UniqueID": "ioicaleb.flipbook",
+      "IsRequired": false
+    }
+  ]
 }

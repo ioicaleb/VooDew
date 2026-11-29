@@ -49,16 +49,23 @@ The placement tools answer "how do I add and move characters with limited tools?
 - **Files:** reads and writes the same draft text files, so you can switch between the menu and a text editor freely.
 - **Existing events:** open any installed event (including ones other mods patched) and split it into commands to edit.
 
-### Step 3: Animator integration (built 2026-11-27, not yet tested in game)
-Animator stays its own mod. When both are installed, the editor's Commands tab gets an **Animation** category:
-- **+ New animation...** hands over to Animator's tool on the selected command's villager (or the first villager in
-  the lineup), then comes back to the editor when the tool closes. (A hand-off rather than a panel inside the editor,
-  so the two mods stay independent.)
-- **stopAnimation**, and a **playAnimation** row for every loaded animation, each opening the usual fill-in form.
-- Animations saved in the tool play right away in tests, before they're copied into a content pack.
+### Step 3: Animations (built 2026-11-27, reworked 2026-11-28, not yet tested in game)
+**The animation tool lives in VooDew; Flipbook is the runtime** (decided 2026-11-28). Creators only download VooDew.
+Players of the finished mod need Flipbook: exported packs list it as a requirement, so SMAPI tells players to download it.
+- **Without Flipbook installed,** VooDew stands in for it: it registers `playAnimation` and loads Flipbook's asset
+  using a copy of Flipbook's runtime code (`VooDew/Flipbook/`, kept identical by `tools/sync_flipbook.py`).
+- **With Flipbook installed,** Flipbook plays everything, and VooDew hands it the tool's unsaved animations
+  through its API.
+- **The editor's Animation category:** **+ New animation...** opens the tool on the selected command's villager (or
+  the first villager in the lineup) and comes back afterwards. Also `stopAnimation`, and a `playAnimation` row for
+  every loaded animation. `voodew animate <npc> [name]` opens the tool from the console.
+- **Check** flags a `playAnimation` whose animation can't be found.
+- **Export** writes `manifest.json` as well as `content.json`. When the event plays animations, it requires Flipbook,
+  copies the tool's animations into the pack as `{{ModId}}_<name>`, and requires any other mod whose animations it
+  uses. Re-exporting keeps the creator's edits to the manifest.
 
 **Why this order:** step 1 is small and helps right away with staging the Singles Valley heart events, the Town Legacies
-events, and the All Ages replacement events. Step 2 is the big piece of work, and step 3 depends on Animator.
+events, and the All Ages replacement events. Step 2 is the big piece of work, and step 3 depends on Flipbook.
 
 ## Ideas (kept from the original notes)
 - **Command categories:**

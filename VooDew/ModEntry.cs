@@ -23,6 +23,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         $"voodew replay                   {I18n.Get("help.replay")}",
         $"voodew stop                     {I18n.Get("help.stop")}",
         $"voodew export <draft>           {I18n.Get("help.export")}",
+        $"voodew animate <npc> [name]     {I18n.Get("help.animate")}",
         "",
         $"voodew edit [draft|target]      {I18n.Get("help.edit", new { key = Config.EditorKey })}",
         $"voodew sandbox                  {I18n.Get("help.sandbox")}",
@@ -78,7 +79,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             ReplayQueued = false;
         };
         helper.Events.Input.ButtonPressed += OnButtonPressed;
-        helper.Events.GameLoop.GameLaunched += (_, _) => Animator = helper.ModRegistry.GetApi<IAnimatorApi>("ioicaleb.animator");
+        Animations = new AnimationLibrary(helper, Monitor);
         if (Config.AutoReplay)
             WatchDrafts();
     }
@@ -181,6 +182,10 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
                 case "replay": Replay(); break;
                 case "stop": Player.Stop(); break;
                 case "export" when args.Length == 2: Export(args[1]); break;
+                case "animate" when args.Length is 2 or 3:
+                    if (!Animations.TryOpenTool(args[1], args.Length == 3 ? args[2] : null, null, out string toolError))
+                        throw new VooDewException(toolError);
+                    break;
                 case "edit":
                     RequireWorld();
                     Game1.activeClickableMenu = new EditorMenu(this, args.Length < 2 ? null
@@ -291,9 +296,42 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             throw new VooDewException(I18n.Get("error.fix_before_export"));
         string folder = Path.Combine(ExportFolder, name);
         Directory.CreateDirectory(folder);
+        string manifestPath = Path.Combine(folder, "manifest.json");
+        string? oldManifest = File.Exists(manifestPath) ? File.ReadAllText(manifestPath) : null;
+        string? packId = ContentPatcherExporter.ReadUniqueId(oldManifest);
+
+        // Animations from the tool (or from this pack's own earlier export) go into the pack. Ones from other mods
+        // stay there, and those mods become requirements.
+        var copied = new Dictionary<string, Flipbook.AnimationData>(StringComparer.OrdinalIgnoreCase);
+        var otherMods = new List<string>();
+        List<string> used = ContentPatcherExporter.AnimationsUsed(script);
+        foreach (string animation in used)
+        {
+            if (!Animations.TryGet(animation, out string id, out Flipbook.AnimationData? data, out _) || data == null)
+                continue;
+            int underscore = id.LastIndexOf('_');
+            string owner = underscore > 0 ? id[..underscore] : "";
+            if (AnimationLibrary.IsDraft(id) || owner.Equals(packId, StringComparison.OrdinalIgnoreCase))
+                copied[AnimationLibrary.ShortName(id)] = data;
+            else if (owner.Length > 0 && Helper.ModRegistry.IsLoaded(owner) && !owner.Equals(AnimationLibrary.FlipbookId, StringComparison.OrdinalIgnoreCase))
+            {
+                otherMods.Add(owner);
+                Monitor.Log(I18n.Get("warn.export_other_pack", new { name = animation, mod = owner }), LogLevel.Warn);
+            }
+            else
+                Monitor.Log(I18n.Get("warn.export_unknown_owner", new { name = animation, id }), LogLevel.Warn);
+        }
+
         string path = Path.Combine(folder, "content.json");
-        File.WriteAllText(path, ContentPatcherExporter.ToJson(script));
+        File.WriteAllText(path, ContentPatcherExporter.ToJson(script, copied));
+        File.WriteAllText(manifestPath, ContentPatcherExporter.ToManifest(oldManifest, name, used.Count > 0, otherMods.Distinct()));
         Monitor.Log(I18n.Get("log.exported", new { path }), LogLevel.Info);
+        if (oldManifest == null)
+            Monitor.Log(I18n.Get("log.manifest_created", new { path = manifestPath }), LogLevel.Info);
+        if (copied.Count > 0)
+            Monitor.Log(I18n.Get("log.export_animations", new { count = copied.Count, names = string.Join(", ", copied.Keys) }), LogLevel.Info);
+        if (used.Count > 0)
+            Monitor.Log(I18n.Get("log.export_needs_flipbook"), LogLevel.Info);
     }
 
     /// <summary>Logs validation results and returns whether the event has no errors.</summary>
@@ -314,10 +352,12 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
 
     PickMode IEditorHost.Pick => Pick;
 
-    IAnimatorApi? IEditorHost.Animator => Animator;
+    AnimationLibrary IEditorHost.Animations => Animations;
 
-    /// <summary>Animator's API, when it's installed (VooDew step 3).</summary>
-    private IAnimatorApi? Animator;
+    /// <summary>Named animations and the animation tool. Uses Flipbook when it's installed, or stands in for it.</summary>
+    private AnimationLibrary Animations = null!;
+
+    public string? AnimationError(string name) => Animations.TryGet(name, out _, out _, out string error) ? null : error;
 
     public IEnumerable<string> DraftNames() => Directory.Exists(DraftFolder)
         ? Directory.GetFiles(DraftFolder, "*.event").Select(p => Path.GetFileNameWithoutExtension(p)!)

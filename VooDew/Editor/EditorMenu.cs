@@ -14,8 +14,8 @@ internal interface IEditorHost
     Catalog Catalog { get; }
     PickMode Pick { get; }
 
-    /// <summary>Animator's API, or null when Animator isn't installed.</summary>
-    IAnimatorApi? Animator { get; }
+    /// <summary>Named animations and the animation tool.</summary>
+    AnimationLibrary Animations { get; }
     IEnumerable<string> DraftNames();
     Draft LoadDraft(string name);
     void SaveDraft(Draft draft);
@@ -34,7 +34,7 @@ internal sealed class EditorMenu : IClickableMenu
 
     private static readonly string[] Categories = { "Actor", "Item", "World", "Speech", "Event" };
 
-    /// <summary>The extra category shown when Animator is installed: its event commands and loaded animations.</summary>
+    /// <summary>The Animation category: the animation tool, playAnimation, and loaded animations.</summary>
     private const string AnimationCategory = "Animation";
     private const int RowHeight = 40;
 
@@ -399,10 +399,10 @@ internal sealed class EditorMenu : IClickableMenu
 
         // Left: the catalog by category.
         int cx = area.X;
-        foreach (string category in Host.Animator == null ? Categories : Categories.Append(AnimationCategory))
+        foreach (string category in Categories.Append(AnimationCategory))
             cx = AddButton(cx, y, I18n.Get("category." + category), () => { Category = category; CatalogScroll = 0; Layout(); }, small: true, selected: Category == category) + 4;
         Rectangle catalogArea = new(area.X, y + 52, leftWidth, area.Bottom - y - 52);
-        if (Category == AnimationCategory && Host.Animator != null)
+        if (Category == AnimationCategory)
             LayoutAnimations(catalogArea);
         else
         {
@@ -465,9 +465,9 @@ internal sealed class EditorMenu : IClickableMenu
 
     // ---------- forms ----------
 
-    // ---------- Animator ----------
+    // ---------- Animations ----------
 
-    /// <summary>Animator's two event commands, which aren't in VooDew's catalog of game commands.</summary>
+    /// <summary>The animation commands, which aren't in VooDew's catalog of game commands.</summary>
     private static readonly CommandInfo PlayAnimation = new()
     {
         Name = "playAnimation", Category = AnimationCategory, ArgNames = { "actor", "animation" }, Args = new() { "actor", "text" }, Rest = true
@@ -478,13 +478,11 @@ internal sealed class EditorMenu : IClickableMenu
         Name = "stopAnimation", Category = AnimationCategory, ArgNames = { "actor" }, Args = new() { "actor" }
     };
 
-    /// <summary>A catalog command, or one of Animator's when it's installed.</summary>
+    /// <summary>A catalog command, or one of the animation commands.</summary>
     private CommandInfo? FindCommand(string name)
     {
         if (Host.Catalog.FindCommand(name) is { } command)
             return command;
-        if (Host.Animator == null)
-            return null;
         return name.Equals(PlayAnimation.Name, StringComparison.OrdinalIgnoreCase) ? PlayAnimation
             : name.Equals(StopAnimation.Name, StringComparison.OrdinalIgnoreCase) ? StopAnimation
             : null;
@@ -498,11 +496,11 @@ internal sealed class EditorMenu : IClickableMenu
             (I18n.Get("anim.new"), NewAnimation, I18n.Get("anim.new_hover")),
             (StopAnimation.Name, () => OpenCommandForm(StopAnimation, -1, $"stopAnimation {DefaultActor() ?? ""}"), StopAnimation.Description),
         };
-        foreach (string id in Host.Animator!.GetAnimationIds())
+        foreach (string id in Host.Animations.Ids())
         {
             string name = id[(id.LastIndexOf('_') + 1)..];
             rows.Add(($"{PlayAnimation.Name} {name}", () => OpenCommandForm(PlayAnimation, -1, $"playAnimation {DefaultActor() ?? "farmer"} {name}"),
-                id.StartsWith("AnimatorTool_") ? I18n.Get("anim.draft_hover") : id));
+                AnimationLibrary.IsDraft(id) ? I18n.Get("anim.draft_hover") : id));
         }
         AddList(area, rows.Count, () => CatalogScroll, v => CatalogScroll = v, (i, row) => AddRow(row, rows[i].Label, rows[i].OnClick, hover: rows[i].Hover));
     }
@@ -523,7 +521,7 @@ internal sealed class EditorMenu : IClickableMenu
         return villagers.FirstOrDefault();
     }
 
-    /// <summary>Hands over to Animator's tool, then comes back to the editor.</summary>
+    /// <summary>Hands over to the animation tool, then comes back to the editor.</summary>
     private void NewAnimation()
     {
         if (DefaultActor() is not { } actor)
@@ -532,13 +530,14 @@ internal sealed class EditorMenu : IClickableMenu
             return;
         }
         ReadFields();
-        string? error = Host.Animator!.OpenTool(actor, null, () =>
+        if (!Host.Animations.TryOpenTool(actor, null, () =>
+            {
+                Game1.activeClickableMenu = this;
+                Layout();
+            }, out string error))
         {
-            Game1.activeClickableMenu = this;
-            Layout();
-        });
-        if (error != null)
             SetStatus(error, error: true);
+        }
     }
 
     private void OpenCommandForm(CommandInfo? command, int editRow, string? prefill = null)

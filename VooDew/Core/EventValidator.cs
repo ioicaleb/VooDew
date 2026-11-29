@@ -23,6 +23,9 @@ public interface IGameInfo
 
     /// <summary>Reads a location's tiles, or null when the location isn't loaded.</summary>
     Func<int, int, TileState>? TilesFor(string location);
+
+    /// <summary>Why playAnimation can't find this animation, or null if it can.</summary>
+    string? AnimationError(string name) => null;
 }
 
 /// <summary>Finds problems in an event script without running it.</summary>
@@ -133,6 +136,12 @@ public sealed class EventValidator
                 : I18n.Get("check.did_you_mean", new { name = command.Name, suggestion });
             issues.Add(ValidationIssue.At(command, IssueSeverity.Error, message));
             return;
+        }
+
+        if (command.Name.Equals("playAnimation", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 2
+            && Game.AnimationError(command.Tokens[2]) is { } animationError)
+        {
+            issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.animation", new { error = animationError })));
         }
 
         CommandInfo? info = Catalog.FindCommand(command.Name);
