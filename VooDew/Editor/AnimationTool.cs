@@ -18,6 +18,10 @@ internal sealed class AnimationTool : IClickableMenu
     private const int SheetScale = 2;
     private const int PreviewScale = 4;
     private const int RowHeight = 36;
+    /// <summary>Space left of the sheet for each row's first frame number.</summary>
+    private const int Gutter = 48;
+    /// <summary>Space above the frame list for the total.</summary>
+    private const int TotalHeight = 32;
     private const int TimeStep = 50;
 
     private readonly string actor;
@@ -87,13 +91,13 @@ internal sealed class AnimationTool : IClickableMenu
         buttons.Clear();
 
         int x = xPositionOnScreen + 32, top = yPositionOnScreen + 96, bottom = yPositionOnScreen + height - 100;
-        int sheetWidth = columns * frameWidth * SheetScale + 16;
+        int sheetWidth = columns * frameWidth * SheetScale + Gutter + 8;
         sheetArea = new Rectangle(x, top, sheetWidth, bottom - top);
 
         int rx = sheetArea.Right + 32;
         int previewSize = Math.Max(frameWidth, frameHeight) * PreviewScale + 16;
         previewArea = new Rectangle(rx, top, previewSize, previewSize);
-        listArea = new Rectangle(rx, previewArea.Bottom + 16, xPositionOnScreen + width - 32 - rx, bottom - previewArea.Bottom - 72);
+        listArea = new Rectangle(rx, previewArea.Bottom + 8 + TotalHeight, xPositionOnScreen + width - 32 - rx, bottom - previewArea.Bottom - 64 - TotalHeight);
 
         int labelWidth = (int)Math.Max(Game1.smallFont.MeasureString(I18n.Get("tool.name")).X, Game1.smallFont.MeasureString(I18n.Get("tool.frame_ms")).X);
         nameBox.X = rx + previewSize + 24 + labelWidth + 16; nameBox.Y = top; nameBox.Width = Math.Max(160, xPositionOnScreen + width - 32 - nameBox.X);
@@ -174,7 +178,7 @@ internal sealed class AnimationTool : IClickableMenu
         // A frame on the sheet: add it after the selected frame (or at the end).
         if (sheetArea.Contains(x, y))
         {
-            int col = (x - sheetArea.X - 8) / (frameWidth * SheetScale);
+            int col = x < sheetArea.X + Gutter ? -1 : (x - sheetArea.X - Gutter) / (frameWidth * SheetScale);
             int row = (y - sheetArea.Y - 8) / (frameHeight * SheetScale) + sheetScroll;
             int frame = row * columns + col;
             if (col >= 0 && col < columns && frame >= 0 && frame < frameCount && !blank.Contains(frame))
@@ -333,6 +337,7 @@ internal sealed class AnimationTool : IClickableMenu
         drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
         b.DrawString(Game1.dialogueFont, I18n.Get("tool.title", new { actor }), new Vector2(xPositionOnScreen + 32, yPositionOnScreen + 28), Game1.textColor);
         b.DrawString(Game1.smallFont, I18n.Get("tool.click_frames"), new Vector2(sheetArea.X, sheetArea.Y - 32), Game1.textColor * 0.8f);
+        string hoveredFrame = "";
 
         // The sheet, with frame numbers. Frames in the animation are tinted.
         var used = frames.Select(f => f.Frame).ToHashSet();
@@ -345,10 +350,13 @@ internal sealed class AnimationTool : IClickableMenu
                 int frame = (row + sheetScroll) * columns + col;
                 if (frame >= frameCount || blank.Contains(frame))
                     continue;
-                var dest = new Rectangle(sheetArea.X + 8 + col * frameWidth * SheetScale, sheetArea.Y + 8 + row * frameHeight * SheetScale,
+                var dest = new Rectangle(sheetArea.X + Gutter + col * frameWidth * SheetScale, sheetArea.Y + 8 + row * frameHeight * SheetScale,
                     frameWidth * SheetScale, frameHeight * SheetScale);
                 if (dest.Contains(mx, my))
+                {
                     b.Draw(Game1.staminaRect, dest, Color.Wheat);
+                    hoveredFrame = frame.ToString();
+                }
                 else if (used.Contains(frame))
                     b.Draw(Game1.staminaRect, dest, Color.LightGreen * 0.5f);
                 cells.Add((frame, dest));
@@ -361,8 +369,10 @@ internal sealed class AnimationTool : IClickableMenu
             DrawFrame(b, frame, flip: false, dest);
         if (texture == null)
             BeginScaled(b, 1f);
-        foreach ((int frame, Rectangle dest) in cells)
-            b.DrawString(Game1.tinyFont, frame.ToString(), new Vector2(dest.X + 2, dest.Y), Color.Black * 0.7f);
+        // Numbers go beside the rows, since they can't be read over the art. Hovering shows a frame's own number.
+        for (int row = 0; row < VisibleSheetRows && (row + sheetScroll) * columns < frameCount; row++)
+            b.DrawString(Game1.smallFont, ((row + sheetScroll) * columns).ToString(),
+                new Vector2(sheetArea.X, sheetArea.Y + 8 + row * frameHeight * SheetScale + frameHeight * SheetScale / 2 - 16), Game1.textColor * 0.8f, 0f, Vector2.Zero, 0.85f, SpriteEffects.None, 0f);
 
         // The preview, playing the animation.
         drawTextureBox(b, previewArea.X, previewArea.Y, previewArea.Width, previewArea.Height, Color.White);
@@ -386,7 +396,7 @@ internal sealed class AnimationTool : IClickableMenu
 
         // The frame list.
         int total = frames.Sum(f => f.Duration);
-        b.DrawString(Game1.smallFont, I18n.Get("tool.total", new { count = frames.Count, ms = total }), new Vector2(listArea.X, listArea.Y - 4 - 28), Game1.textColor * 0.8f);
+        b.DrawString(Game1.smallFont, I18n.Get("tool.total", new { count = frames.Count, ms = total }), new Vector2(listArea.X, listArea.Y - TotalHeight), Game1.textColor * 0.8f);
         for (int i = listScroll; i < frames.Count && i < listScroll + VisibleRows; i++)
         {
             var row = new Rectangle(listArea.X, listArea.Y + (i - listScroll) * RowHeight, listArea.Width, RowHeight - 4);
@@ -416,6 +426,8 @@ internal sealed class AnimationTool : IClickableMenu
         b.DrawString(Game1.smallFont, EditorMenu.Fit(summary, xPositionOnScreen + width - 32 - summaryX), new Vector2(summaryX, yPositionOnScreen + height - 66), Color.DarkSlateBlue);
 
         upperRightCloseButton.draw(b);
+        if (hoveredFrame.Length > 0)
+            drawHoverText(b, hoveredFrame, Game1.smallFont);
         drawMouse(b);
     }
 }
