@@ -58,6 +58,7 @@ internal sealed class EditorMenu : IClickableMenu
     private int ActorScroll, DraftScroll, CatalogScroll, CommandScroll, TriggerScroll;
     private Dictionary<int, IssueSeverity> RowIssues = new();
     private Form? OpenForm;
+    private SongPicker? Songs;
 
     public EditorMenu(IEditorHost host, Draft? draft = null)
         : base(0, 0, 0, 0, showUpperRightCloseButton: true)
@@ -203,6 +204,11 @@ internal sealed class EditorMenu : IClickableMenu
         Lists.Clear();
         VisibleBoxes.Clear();
 
+        if (Songs != null)
+        {
+            Songs.Layout(this);
+            return;
+        }
         if (OpenForm != null)
         {
             OpenForm.Layout(this);
@@ -318,11 +324,11 @@ internal sealed class EditorMenu : IClickableMenu
         // Columns follow the translated labels' widths: label, box and buttons, then a second label and box.
         string location = I18n.Get("setup.location"), music = I18n.Get("setup.music");
         string eventId = I18n.Get("setup.event_id"), camera = I18n.Get("setup.camera");
-        string here = I18n.Get("button.here"), listen = I18n.Get("button.listen"), stop = I18n.Get("button.stop"), pick = I18n.Get("button.pick");
+        string here = I18n.Get("button.here"), choose = I18n.Get("button.choose"), pick = I18n.Get("button.pick");
         int y = area.Y, labelX = area.X;
         int fieldX = labelX + Math.Max(TextWidth(location), TextWidth(music)) + 16;
         int buttonsX = fieldX + 300 + 16;
-        int rightLabelX = buttonsX + Math.Max(ButtonWidth(here), ButtonWidth(listen) + 8 + ButtonWidth(stop)) + 32;
+        int rightLabelX = buttonsX + Math.Max(ButtonWidth(here), ButtonWidth(choose)) + 32;
         int rightFieldX = rightLabelX + Math.Max(TextWidth(eventId), TextWidth(camera)) + 16;
 
         // On small screens (or with a large UI scale) the second column goes below the first.
@@ -342,15 +348,7 @@ internal sealed class EditorMenu : IClickableMenu
         y += 56;
         Label(music, labelX, y + 10);
         PlaceBox(MusicBox, fieldX, y, 300);
-        int bx = AddButton(buttonsX, y, listen, () =>
-        {
-            string track = MusicBox.Text.Trim();
-            if (track is "" or "none" or "continue")
-                SetStatus(I18n.Get("setup.no_music"));
-            else
-                Game1.changeMusicTrack(track);
-        }) + 8;
-        AddButton(bx, y, stop, () => Game1.changeMusicTrack("none"));
+        AddButton(buttonsX, y, choose, () => PickSong(MusicBox.Text.Trim(), forCommand: false, song => { MusicBox.Text = song; ReadFields(); }));
         if (stacked)
             y += 112;
         Label(camera, rightLabelX, y + 10);
@@ -606,6 +604,22 @@ internal sealed class EditorMenu : IClickableMenu
 
     internal void CloseFormLayout() => Layout();
 
+    /// <summary>Shows the song list in place of the editor until one is chosen.</summary>
+    internal void PickSong(string current, bool forCommand, Action<string> picked)
+    {
+        ReadFields();
+        Songs = new SongPicker(current, forCommand, picked);
+        Layout();
+    }
+
+    internal void ClosePicker() => Songs = null;
+
+    public override void update(GameTime time)
+    {
+        base.update(time);
+        Songs?.Update(this);
+    }
+
     internal void HidePick(string? actor, Action<int, int, int> done) => PickTile(actor, 2, done);
 
     // ---------- widgets ----------
@@ -743,12 +757,14 @@ internal sealed class EditorMenu : IClickableMenu
             return;
         if (key == Keys.Escape)
         {
-            if (OpenForm != null)
+            if (Songs != null)
+                Songs.Cancel(this);
+            else if (OpenForm != null)
                 CloseForm();
             else
                 exitThisMenu();
         }
-        else if (CurrentTab == Tab.Commands && OpenForm == null && key is Keys.Up or Keys.Down)
+        else if (CurrentTab == Tab.Commands && OpenForm == null && Songs == null && key is Keys.Up or Keys.Down)
         {
             MoveSelection(key == Keys.Up ? -1 : 1);
         }
@@ -760,6 +776,8 @@ internal sealed class EditorMenu : IClickableMenu
     {
         foreach (TextBox box in VisibleBoxes)
             box.Selected = false;
+        Songs?.Finish();
+        Songs = null;
         ReadFields();
         if (Dirty && Draft != null)
             Save();

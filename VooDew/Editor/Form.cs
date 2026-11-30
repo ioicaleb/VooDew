@@ -186,14 +186,21 @@ internal sealed class Form
         {
             // As wide as the longest label, within limits, so translated labels line up without crowding the boxes.
             int labelWidth = Math.Clamp(Fields.Max(f => EditorMenu.TextWidth(f.Display)) + 24, 160, width / 2);
-            string pick = I18n.Get("button.pick");
+            string pick = I18n.Get("button.pick"), choose = I18n.Get("button.choose");
             menu.AddList(new Rectangle(x, y, width, bottom - y), Fields.Count, () => Scroll, v => Scroll = v, (i, row) =>
             {
                 Field field = Fields[i];
                 menu.Label(EditorMenu.Fit(field.Display, labelWidth - 16), row.X, row.Y + 10);
                 bool tilePair = field.Label.EndsWith(" x") && i + 1 < Fields.Count && Fields[i + 1].Label.EndsWith(" y") && field.Label.Contains("tile");
-                int boxWidth = row.Width - labelWidth - (tilePair ? EditorMenu.ButtonWidth(pick, small: true) + 12 : 0);
+                bool song = Name == "playMusic" && field.Label == "music id";
+                int boxWidth = row.Width - labelWidth - (tilePair ? EditorMenu.ButtonWidth(pick, small: true) + 12
+                    : song ? EditorMenu.ButtonWidth(choose, small: true) + 12 : 0);
                 menu.PlaceBox(field.Box, row.X + labelWidth, row.Y, boxWidth);
+                if (song)
+                {
+                    menu.AddButton(row.X + labelWidth + boxWidth + 12, row.Y, choose,
+                        () => menu.PickSong(field.Box.Text.Trim(), forCommand: true, id => field.Box.Text = id), small: true);
+                }
                 if (tilePair)
                 {
                     Field yField = Fields[i + 1];
