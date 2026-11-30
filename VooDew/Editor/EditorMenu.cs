@@ -572,6 +572,7 @@ internal sealed class EditorMenu : IClickableMenu
 
     private void OpenCommandForm(CommandInfo? command, int editRow, string? prefill = null)
     {
+        SetStatus("");
         string? existing = editRow >= 0 ? Draft!.Commands[editRow] : prefill;
         OpenForm = Form.ForCommand(command, existing, text =>
         {
@@ -598,6 +599,7 @@ internal sealed class EditorMenu : IClickableMenu
 
     private void OpenTriggerForm(int editIndex)
     {
+        SetStatus("");
         string? existing = editIndex >= 0 ? Draft!.Conditions[editIndex] : null;
         OpenForm = Form.ForTrigger(Host.Catalog, existing, text =>
         {
