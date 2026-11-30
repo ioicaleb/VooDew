@@ -250,6 +250,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         {
             Dictionary<string, string> events = LoadEvents(location);
             Monitor.Log(I18n.Get("log.events_in", new { count = events.Count, location }) + "\n" + string.Join("\n", events.Keys), LogLevel.Info);
+            Monitor.Log(I18n.Get("log.list_drafts_hint"), LogLevel.Info);
             return;
         }
         IEnumerable<string> drafts = Directory.Exists(DraftFolder)
@@ -443,7 +444,8 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             if (key == id || key.Split('/')[0] == id)
                 return EventScript.FromCommands(location, key, Event.ParseCommands(value, Game1.player));
         }
-        throw new VooDewException(I18n.Get("error.no_event", new { id, location }));
+        // Drafts aren't part of the game's events, so a draft's name needs no location.
+        throw new VooDewException(I18n.Get(File.Exists(DraftPath(id)) ? "error.draft_not_event" : "error.no_event", new { id, location }));
     }
 
     private EventScript ReadDraft(string name)

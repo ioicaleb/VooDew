@@ -69,6 +69,8 @@
   "error.import_format": "Write the event as Location/EventId, like Town/191393.",
   "error.import_fragment": "That's a fork branch, which can't be edited on its own yet.",
   "error.no_draft_or_event": "No draft named '{{target}}'. For game events, use Location/EventId.",
+  "error.draft_not_event": "'{{id}}' is one of your drafts, so leave out the location: just {{id}}.",
+  "log.list_drafts_hint": "These are the game's events. Type 'voodew list' for your own drafts.",
   "error.no_event": "No event '{{id}}' in {{location}}. Try 'voodew list {{location}}'.",
   "error.no_draft": "No draft named '{{name}}'.",
   "error.need_world": "Load a save or start the sandbox first.",

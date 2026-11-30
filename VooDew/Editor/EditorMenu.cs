@@ -293,7 +293,22 @@ internal sealed class EditorMenu : IClickableMenu
         {
             try
             {
-                Open(Host.ImportEvent(ImportBox.Text.Trim()));
+                // A draft's name works here too, even written like a game event (Town/Test3).
+                string target = ImportBox.Text.Trim(), afterSlash = target[(target.IndexOf('/') + 1)..];
+                string? draft = Host.DraftNames().FirstOrDefault(n => n.Equals(target, StringComparison.OrdinalIgnoreCase));
+                if (draft != null)
+                    Open(Host.LoadDraft(draft));
+                else
+                {
+                    try
+                    {
+                        Open(Host.ImportEvent(target));
+                    }
+                    catch (Exception) when (Host.DraftNames().FirstOrDefault(n => n.Equals(afterSlash, StringComparison.OrdinalIgnoreCase)) is { } named)
+                    {
+                        Open(Host.LoadDraft(named));
+                    }
+                }
                 ImportBox.Text = "";
             }
             catch (Exception ex)
