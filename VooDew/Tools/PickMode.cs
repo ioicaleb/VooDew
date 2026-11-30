@@ -24,6 +24,9 @@ internal sealed class PickMode
     private Action<int, int, int>? OnPicked;
     private Action? OnCancel;
 
+    /// <summary>The prompt on screen, removed once a tile is picked so it doesn't show behind the menu.</summary>
+    private HUDMessage? Prompt;
+
     public PickMode(IModHelper helper, IMonitor monitor)
     {
         Helper = helper;
@@ -41,6 +44,9 @@ internal sealed class PickMode
         Facing = 2;
         OnPicked = null;
         OnCancel = null;
+        if (Prompt != null)
+            Game1.hudMessages.Remove(Prompt);
+        Prompt = null;
     }
 
     /// <summary>Picks one tile for the editor menu, then calls back with the tile and facing.</summary>
@@ -50,7 +56,8 @@ internal sealed class PickMode
         Facing = facing;
         OnPicked = onPicked;
         OnCancel = onCancel;
-        Game1.addHUDMessage(new HUDMessage(actor == null ? I18n.Get("pick.click_tile") : I18n.Get("pick.click_actor", new { actor })) { noIcon = true });
+        Prompt = new HUDMessage(actor == null ? I18n.Get("pick.click_tile") : I18n.Get("pick.click_actor", new { actor })) { noIcon = true };
+        Game1.addHUDMessage(Prompt);
     }
 
     public string Describe() => !IsOn ? I18n.Get("pick.off")

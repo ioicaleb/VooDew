@@ -226,7 +226,7 @@ internal sealed class EditorMenu : IClickableMenu
         {
             // Right-aligned in whatever room the tabs leave, clear of the close button.
             int right = xPositionOnScreen + width - 56;
-            string title = Fit($"{Draft.Name}{(Dirty ? " *" : "")}  ({Draft.Location})", right - x - 24);
+            string title = Fit($"{Draft.Name}{(Dirty ? " " + I18n.Get("menu.unsaved") : "")}  ({Draft.Location})", right - x - 24);
             Label(title, right - TextWidth(title), y + 10);
         }
 

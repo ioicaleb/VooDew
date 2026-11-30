@@ -196,6 +196,7 @@
   "category.Event": "Event",
   "category.Animation": "Animation",
 
+  "menu.unsaved": "(unsaved)",
   "menu.opened": "Opened {{name}}.",
   "menu.saved": "Saved {{name}}.",
   "menu.no_problems": "No problems found.",
