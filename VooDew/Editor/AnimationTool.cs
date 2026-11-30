@@ -423,9 +423,14 @@ internal sealed class AnimationTool : IClickableMenu
         string summary = status.Length > 0 ? status
             : frames.Count == 0 ? "" : I18n.Get("tool.frames", new { frames = AnimationParser.ToAnimation(frames, loop).Frames });
         int summaryX = buttons[^1].Bounds.Right + 16;
-        b.DrawString(Game1.smallFont, EditorMenu.Fit(summary, xPositionOnScreen + width - 32 - summaryX), new Vector2(summaryX, yPositionOnScreen + height - 66), Color.DarkSlateBlue);
+        int summaryWidth = xPositionOnScreen + width - 32 - summaryX;
+        string fitted = EditorMenu.Fit(summary, summaryWidth);
+        b.DrawString(Game1.smallFont, fitted, new Vector2(summaryX, yPositionOnScreen + height - 66), Color.DarkSlateBlue);
 
         upperRightCloseButton.draw(b);
+        // A line too long to fit shows in full on hover.
+        if (fitted != summary && new Rectangle(summaryX, yPositionOnScreen + height - 76, summaryWidth, 44).Contains(mx, my))
+            drawHoverText(b, Game1.parseText(summary, Game1.smallFont, 600), Game1.smallFont);
         if (hoveredFrame.Length > 0)
             drawHoverText(b, hoveredFrame, Game1.smallFont);
         drawMouse(b);
