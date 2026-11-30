@@ -166,6 +166,9 @@ internal sealed class EditorMenu : IClickableMenu
     {
         ReadFields();
         Game1.activeClickableMenu = null;
+        // Tiles are only right on the event's own map. It's still allowed, since events can change location.
+        if (Draft != null && !Draft.Location.Equals(Game1.currentLocation.Name, StringComparison.OrdinalIgnoreCase))
+            Game1.addHUDMessage(new HUDMessage(I18n.Get("pick.other_map", new { location = Draft.Location, here = Game1.currentLocation.Name }), HUDMessage.error_type));
         Host.Pick.PickFor(actor, facing, (x, y, f) =>
         {
             done(x, y, f);
@@ -389,6 +392,17 @@ internal sealed class EditorMenu : IClickableMenu
             {
                 SetStatus(I18n.Get("setup.need_actor_name"), error: true);
                 return;
+            }
+            // The game needs the exact name, so a match in other capitals is corrected.
+            if (!EventValidator.IsFarmer(name))
+            {
+                string? known = Game1.characterData.Keys.FirstOrDefault(k => k.Equals(name, StringComparison.OrdinalIgnoreCase));
+                if (known == null && !Game1.content.DoesAssetExist<Texture2D>($"Characters\\{name}"))
+                {
+                    SetStatus(I18n.Get("setup.unknown_actor", new { name }), error: true);
+                    return;
+                }
+                name = known ?? name;
             }
             ActorBox.Text = "";
             PickTile(name, 2, (x, ty, f) => d.Actors.Add(new ActorPlacement { Name = name, X = x, Y = ty, Facing = f }));

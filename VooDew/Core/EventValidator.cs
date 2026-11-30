@@ -217,6 +217,6 @@ public sealed class EventValidator
         (int.TryParse(value, out int direction) && direction is >= 0 and <= 3)
         || new[] { "up", "right", "down", "left" }.Contains(value, StringComparer.OrdinalIgnoreCase);
 
-    private static bool IsFarmer(string name) =>
+    internal static bool IsFarmer(string name) =>
         name.StartsWith("farmer", StringComparison.OrdinalIgnoreCase) || name.Equals("otherFarmers", StringComparison.OrdinalIgnoreCase);
 }
