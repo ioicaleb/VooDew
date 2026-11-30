@@ -214,6 +214,7 @@
   "setup.event_id": "Event ID",
   "setup.music": "Music",
   "songs.heading": "Click a song to hear it.",
+  "songs.selected": "Selected: {{song}}",
   "songs.search": "Search",
   "songs.none_found": "No songs match.",
   "songs.use": "Use this song",

@@ -637,6 +637,7 @@ internal sealed class EditorMenu : IClickableMenu
     internal void PickSong(string current, bool forCommand, Action<string> picked)
     {
         ReadFields();
+        SetStatus("");
         Songs = new SongPicker(current, forCommand, picked);
         Layout();
     }

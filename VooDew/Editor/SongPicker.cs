@@ -27,6 +27,8 @@ internal sealed class SongPicker
     private readonly List<Song> Songs;
     private readonly Action<string> OnPicked;
     private readonly string MusicBefore = Game1.getMusicTrackName();
+    /// <summary>Whether the day's song was still waiting to start. Playing anything else cancels it.</summary>
+    private readonly bool MorningSongWaiting = Game1.morningSongPlayAction != null;
     private readonly TextBox SearchBox = EditorMenu.MakeBox();
     private string Searched = "";
     private string Selected;
@@ -113,8 +115,10 @@ internal sealed class SongPicker
             OnPicked(Selected);
             menu.CloseFormLayout();
         }, enabled: Selected.Length > 0) + 8;
-        bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.stop"), () => Preview("none")) + 8;
-        menu.AddButton(bx, bottom + 16, I18n.Get("button.cancel"), () => Cancel(menu));
+        bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.stop"), Finish) + 8;
+        bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.cancel"), () => Cancel(menu)) + 16;
+        if (Songs.FirstOrDefault(s => s.Id == Selected) is { } chosen)
+            menu.Label(EditorMenu.Fit(I18n.Get("songs.selected", new { song = chosen.Label }), x + width - bx), bx, bottom + 26);
     }
 
     /// <summary>Filters the list as the player types.</summary>
@@ -140,6 +144,11 @@ internal sealed class SongPicker
     {
         if (id is "continue" or "samBand")
             return;
+        if (id == "none")
+        {
+            Finish();
+            return;
+        }
         Previewed = true;
         Game1.changeMusicTrack(id);
     }
@@ -147,8 +156,14 @@ internal sealed class SongPicker
     /// <summary>Puts back what was playing before the previews.</summary>
     public void Finish()
     {
-        if (Previewed)
-            Game1.changeMusicTrack(MusicBefore.Length > 0 ? MusicBefore : "none");
+        if (!Previewed)
+            return;
         Previewed = false;
+        if (MusicBefore is not ("" or "none"))
+            Game1.changeMusicTrack(MusicBefore, track_interruptable: true);
+        else if (MorningSongWaiting)
+            Game1.playMorningSong(ignoreDelay: true);
+        else
+            Game1.changeMusicTrack("none", track_interruptable: true);
     }
 }
