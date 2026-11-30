@@ -214,7 +214,6 @@
   "anim.new_hover": "Opens the animation tool on the selected command's villager (or the first in the lineup, or the farmer). Saved animations show up here.",
   "anim.draft_hover": "Made in the animation tool. It plays in tests, and 'voodew export' copies it into your pack.",
   "command.playAnimation": "Plays a named animation. Options after the name: loop, once, flip, or speed <number>.",
-  "command.stopAnimation": "Stops a looping animation.",
   "arg.actor": "actor",
   "arg.animation": "animation",
 
