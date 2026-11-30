@@ -339,6 +339,8 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             Monitor.Log(I18n.Get("log.export_animations", new { count = copied.Count, names = string.Join(", ", copied.Keys) }), LogLevel.Info);
         if (used.Count > 0)
             Monitor.Log(I18n.Get("log.export_needs_flipbook"), LogLevel.Info);
+        if (string.IsNullOrWhiteSpace(script.Conditions))
+            Monitor.Log(I18n.Get("warn.export_no_triggers", new { location = script.Location }), LogLevel.Warn);
     }
 
     /// <summary>Logs validation results and returns whether the event has no errors.</summary>

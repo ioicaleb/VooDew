@@ -30,14 +30,15 @@ public static class ContentPatcherExporter
     /// <param name="animations">Animations to define in the pack, by short name.</param>
     public static string ToJson(EventScript script, IReadOnlyDictionary<string, AnimationData>? animations = null)
     {
-        string key = string.IsNullOrWhiteSpace(script.Conditions) ? script.Id : $"{script.Id}/{script.Conditions}";
+        // The slash stays even without triggers: the game never starts an event whose key has none.
+        string key = $"{script.Id}/{script.Conditions}".TrimEnd();
         var changes = new List<object>
         {
             new
             {
                 Action = "EditData",
                 Target = $"Data/Events/{script.Location}",
-                Entries = new Dictionary<string, string> { [key] = script.ToGameScript() }
+                Entries = new Dictionary<string, string> { [key] = string.Join("/", script.Commands.Select(c => WithFullAnimationId(c, animations))) }
             }
         };
         if (animations?.Count > 0)
@@ -50,6 +51,19 @@ public static class ContentPatcherExporter
             });
         }
         return JsonSerializer.Serialize(new { Format, Changes = changes }, Options);
+    }
+
+    /// <summary>Uses the full ID for an animation this pack defines. Its short name could match another mod's animation too.</summary>
+    private static string WithFullAnimationId(ScriptCommand command, IReadOnlyDictionary<string, AnimationData>? animations)
+    {
+        if (animations == null || command.Tokens.Count < 3 || !command.Name.Equals("playAnimation", StringComparison.OrdinalIgnoreCase))
+            return command.Raw;
+        string? name = animations.Keys.FirstOrDefault(k => command.Tokens[2].Equals(k, StringComparison.OrdinalIgnoreCase)
+            || (command.Tokens[2].StartsWith(AnimationParser.DraftPrefix, StringComparison.Ordinal)
+                && command.Tokens[2].Equals(AnimationParser.DraftPrefix + k, StringComparison.OrdinalIgnoreCase)));
+        if (name == null)
+            return command.Raw;
+        return string.Join(" ", command.Tokens.Select((t, i) => i == 2 ? "{{ModId}}_" + name : t.Any(char.IsWhiteSpace) ? $"\"{t}\"" : t));
     }
 
     /// <summary>The pack's UniqueID from an existing manifest, if there is one.</summary>

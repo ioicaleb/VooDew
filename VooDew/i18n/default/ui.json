@@ -40,6 +40,7 @@
   "log.exported": "Exported {{path}}",
   "log.manifest_created": "Wrote {{path}}. Fill in your name and the mod's details before you share it.",
   "log.export_animations": "Copied {{count}} animation(s) from the tool into the pack: {{names}}.",
+  "warn.export_no_triggers": "This event has no triggers, so it plays the first time a player enters {{location}}.",
   "log.export_needs_flipbook": "This event uses playAnimation, so the pack now requires Flipbook (ioicaleb.flipbook). List Flipbook as a requirement on your mod page too.",
   "warn.export_other_pack": "The animation '{{name}}' comes from another mod ({{mod}}), which the pack now requires.",
   "warn.export_unknown_owner": "The animation '{{name}}' ({{id}}) comes from another mod. Make sure your players have it.",
