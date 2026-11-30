@@ -783,8 +783,16 @@ internal sealed class EditorMenu : IClickableMenu
 
     public override void receiveKeyPress(Keys key)
     {
-        if (Typing)
+        // Esc leaves a list or form even while typing in it. On the main tabs, it first leaves the box being typed in.
+        if (Typing && (key != Keys.Escape || (Songs == null && OpenForm == null)))
+        {
+            if (key == Keys.Escape)
+            {
+                foreach (TextBox box in VisibleBoxes)
+                    box.Selected = false;
+            }
             return;
+        }
         if (key == Keys.Escape)
         {
             if (Songs != null)
