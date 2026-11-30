@@ -23,8 +23,8 @@ internal sealed class AnimationTool : IClickableMenu
     private readonly string actor;
     /// <summary>The villager's sprite sheet, or null for the farmer, who's drawn in layers by the game's renderer.</summary>
     private readonly Texture2D? texture;
-    /// <summary>The way the farmer faces, or -1 to choose by frame.</summary>
-    private int facing = -1;
+    /// <summary>Farmer frames with nothing drawn on them, which can't be picked.</summary>
+    private readonly HashSet<int> blank = new();
     private readonly int frameWidth, frameHeight, columns, frameCount;
     private readonly Action<string, AnimationData> save;
 
@@ -55,6 +55,9 @@ internal sealed class AnimationTool : IClickableMenu
         // The farmer's frames are laid out six to a row, like the farmer base sheet.
         columns = texture != null ? Math.Max(1, texture.Width / frameWidth) : 6;
         frameCount = texture != null ? columns * Math.Max(1, texture.Height / frameHeight) : FarmerRenderer.featureXOffsetPerFrame.Length;
+
+        if (texture == null)
+            FindBlankFrames();
 
         nameBox = MakeBox(name ?? "MyAnimation");
         timeBox = MakeBox((start?.Duration ?? 150).ToString());
@@ -97,10 +100,7 @@ internal sealed class AnimationTool : IClickableMenu
         timeBox.X = nameBox.X; timeBox.Y = top + 56; timeBox.Width = 120;
         int bx = rx + previewSize + 24, by = top + 112;
         bx = Add(bx, by, I18n.Get(loop ? "tool.loops" : "tool.plays_once"), () => loop = !loop) + 8;
-        bx = Add(bx, by, I18n.Get(playing ? "tool.pause" : "button.play"), () => { playing = !playing; previewIndex = 0; previewElapsed = 0; }) + 8;
-        // The farmer's hair, hat, and arms depend on which way they face, so the preview can turn.
-        if (texture == null)
-            Add(bx, by, facing < 0 ? I18n.Get("tool.facing_auto") : I18n.Get("tool.facing", new { direction = I18n.Facing(facing) }), () => facing = facing == 3 ? -1 : facing + 1);
+        Add(bx, by, I18n.Get(playing ? "tool.pause" : "button.play"), () => { playing = !playing; previewIndex = 0; previewElapsed = 0; });
 
         // Buttons for the selected frame.
         bool has = selected >= 0 && selected < frames.Count;
@@ -177,8 +177,10 @@ internal sealed class AnimationTool : IClickableMenu
             int col = (x - sheetArea.X - 8) / (frameWidth * SheetScale);
             int row = (y - sheetArea.Y - 8) / (frameHeight * SheetScale) + sheetScroll;
             int frame = row * columns + col;
-            if (col >= 0 && col < columns && frame >= 0 && frame < frameCount)
+            if (col >= 0 && col < columns && frame >= 0 && frame < frameCount && !blank.Contains(frame))
             {
+                // Events only show swim clothes while the farmer is swimming.
+                status = texture == null && FarmerFrames.IsSwimsuit(frame) ? I18n.Get("tool.swimsuit") : "";
                 int at = selected >= 0 ? selected + 1 : frames.Count;
                 frames.Insert(at, new PlayableFrame(frame, NewFrameTime, false));
                 selected = at;
@@ -281,25 +283,47 @@ internal sealed class AnimationTool : IClickableMenu
         // smaller frames are drawn at full size under a transform (see BeginScaled).
         Farmer who = Game1.player;
         float scale = dest.Width / 64f;
-        int direction = facing >= 0 ? facing : FacingOf(frame);
+        bool swimsuit = FarmerFrames.IsSwimsuit(frame), wasBathing = who.bathingClothes.Value;
+        if (swimsuit && !wasBathing)
+            who.bathingClothes.Value = true;
         var source = new Rectangle(frame * 16 % 96, frame * 16 / 96 * 32, 16, 32);
-        who.FarmerRenderer.draw(b, new FarmerSprite.AnimationFrame(frame, 100, secondaryArm: false, flip), frame, source,
-            new Vector2(dest.X / scale, dest.Y / scale), Vector2.Zero, 0.8f, direction, Color.White, 0f, 1f, who);
+        who.FarmerRenderer.draw(b, FarmerFrames.Create(frame, 100, flip), frame, source,
+            new Vector2(dest.X / scale, dest.Y / scale), Vector2.Zero, 0.8f, FarmerFrames.Facing(frame, flip), Color.White, 0f, 1f, who);
+        if (swimsuit && !wasBathing)
+            who.bathingClothes.Value = false;
     }
 
-    /// <summary>Which way the farmer faces in a frame, going by the rows of the base sheet. The Facing button overrides it.</summary>
-    private static int FacingOf(int frame) => frame switch
+    /// <summary>Finds the frames with no art, going by the sheet itself since other mods can fill them in.</summary>
+    private void FindBlankFrames()
     {
-        (>= 6 and <= 11) or 17 or 20 or 21 or (>= 30 and <= 35) or (>= 48 and <= 53) or (>= 58 and <= 61) => Game1.right,
-        (>= 12 and <= 16) or 22 or 23 or (>= 36 and <= 41) or (>= 62 and <= 65) => Game1.up,
-        _ => Game1.down
-    };
+        try
+        {
+            Texture2D sheet = Game1.content.Load<Texture2D>(Game1.player.FarmerRenderer.textureName.Value);
+            var pixels = new Color[sheet.Width * sheet.Height];
+            sheet.GetData(pixels);
+            for (int frame = 0; frame < frameCount; frame++)
+            {
+                Rectangle area = Source(frame);
+                bool empty = true;
+                for (int y = area.Top; empty && y < area.Bottom && y < sheet.Height; y++)
+                    for (int x = area.Left; empty && x < area.Right && x < sheet.Width; x++)
+                        empty = pixels[y * sheet.Width + x].A == 0;
+                if (empty)
+                    blank.Add(frame);
+            }
+        }
+        catch (Exception)
+        {
+            blank.Clear(); // An unreadable sheet only means empty frames can be picked.
+        }
+    }
 
     /// <summary>Scales what's drawn next. Menus draw without a transform, so ending restores the usual settings.</summary>
-    private static void BeginScaled(SpriteBatch b, float scale)
+    /// <summary>The farmer's layers are sorted by depth, like in the world, so arms go behind the head when facing up.</summary>
+    private static void BeginScaled(SpriteBatch b, float scale, SpriteSortMode sort = SpriteSortMode.Deferred)
     {
         b.End();
-        b.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null,
+        b.Begin(sort, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null,
             scale == 1f ? null : Matrix.CreateScale(scale, scale, 1f));
     }
 
@@ -319,7 +343,7 @@ internal sealed class AnimationTool : IClickableMenu
             for (int col = 0; col < columns; col++)
             {
                 int frame = (row + sheetScroll) * columns + col;
-                if (frame >= frameCount)
+                if (frame >= frameCount || blank.Contains(frame))
                     continue;
                 var dest = new Rectangle(sheetArea.X + 8 + col * frameWidth * SheetScale, sheetArea.Y + 8 + row * frameHeight * SheetScale,
                     frameWidth * SheetScale, frameHeight * SheetScale);
@@ -332,7 +356,7 @@ internal sealed class AnimationTool : IClickableMenu
         }
         // All at once, so the farmer's frames need only one change of scale.
         if (texture == null)
-            BeginScaled(b, SheetScale / 4f);
+            BeginScaled(b, SheetScale / 4f, SpriteSortMode.FrontToBack);
         foreach ((int frame, Rectangle dest) in cells)
             DrawFrame(b, frame, flip: false, dest);
         if (texture == null)
@@ -347,7 +371,11 @@ internal sealed class AnimationTool : IClickableMenu
             PlayableFrame current = frames[Math.Min(previewIndex, frames.Count - 1)];
             var dest = new Rectangle(previewArea.Center.X - frameWidth * PreviewScale / 2, previewArea.Center.Y - frameHeight * PreviewScale / 2,
                 frameWidth * PreviewScale, frameHeight * PreviewScale);
+            if (texture == null)
+                BeginScaled(b, 1f, SpriteSortMode.FrontToBack);
             DrawFrame(b, current.Frame, current.Flip, dest);
+            if (texture == null)
+                BeginScaled(b, 1f);
         }
 
         int labelX = previewArea.Right + 24;

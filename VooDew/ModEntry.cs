@@ -100,7 +100,8 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             if (Player.IsBusy)
                 Player.Stop();
         }
-        if (ReplayQueued && !Player.IsBusy && Context.IsPlayerFree)
+        // The last test's exit warp has to finish first, or the new test's warp gets lost.
+        if (ReplayQueued && !Player.IsBusy && Context.IsPlayerFree && !EventPlayer.IsChangingScreens)
         {
             ReplayQueued = false;
             Monitor.Log(I18n.Get("log.replaying"), LogLevel.Info);
@@ -239,7 +240,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         Directory.CreateDirectory(DraftFolder);
         File.WriteAllText(path,
             Draft.Comment() + $"location: {location}\nid: {{{{ModId}}}}_{name}\nconditions:\n---\n"
-            + "continue\n64 15\nfarmer 64 16 2 Lewis 64 18 0\nskippable\nspeak Lewis \"Hello, @!\"\npause 500\nend\n");
+            + "continue\n64 15\nfarmer 64 16 2 Lewis 64 18 0\nskippable\npause 1000\nspeak Lewis \"Hello, @!\"\npause 500\nend\n");
         Monitor.Log(I18n.Get("log.created", new { path }), LogLevel.Info);
     }
 

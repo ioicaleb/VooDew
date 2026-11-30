@@ -18,6 +18,9 @@ public sealed class EventPlayer
     /// <summary>The game leaves isWarping on after a warp to a location that doesn't exist, so a request must be pending too.</summary>
     private static bool IsWarping => Game1.isWarping && Game1.locationRequest != null;
 
+    /// <summary>Whether the screen is fading or the player is still warping.</summary>
+    public static bool IsChangingScreens => IsWarping || Game1.fadeToBlack || Game1.globalFade;
+
     private readonly IMonitor Monitor;
     private int WaitedTicks;
     private PendingPlay? Pending;
@@ -91,7 +94,8 @@ public sealed class EventPlayer
         if (!arrived || !Context.IsPlayerFree || IsWarping || Game1.eventUp || Game1.eventOver)
         {
             // Never wait forever: a stuck test would block every later one.
-            if (++WaitedTicks > StartTimeout)
+            // The game stands still while its window isn't active, so that time doesn't count.
+            if (Game1.game1.IsActiveNoOverlay && ++WaitedTicks > StartTimeout)
             {
                 Monitor.Log(I18n.Get(arrived ? "error.start_timeout" : "error.never_arrived", new { location = Pending.Location }), LogLevel.Error);
                 Stop();

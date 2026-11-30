@@ -9,7 +9,7 @@ import filecmp, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.normpath(os.path.join(HERE, "..", "..", "Flipbook", "Flipbook"))
 TARGET = os.path.normpath(os.path.join(HERE, "..", "VooDew", "Flipbook"))
-FILES = ["AnimationData.cs", "AnimationParser.cs", "AnimationPlayer.cs", "Text.cs"]
+FILES = ["AnimationData.cs", "AnimationParser.cs", "AnimationPlayer.cs", "FarmerFrames.cs", "Text.cs"]
 
 
 SHARED_KEYS = ("play.", "options.", "frames.", "find.", "convert.usage", "convert.not_frame")

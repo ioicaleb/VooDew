@@ -110,9 +110,8 @@ internal sealed class AnimationLibrary
         AnimationData? start = null;
         if (animation != null)
         {
-            if (!TryGet(animation, out string id, out start, out error))
-                return false;
-            name = ShortName(id);
+            // A name that isn't taken starts a new animation.
+            name = TryGet(animation, out string id, out start, out _) ? ShortName(id) : animation;
         }
 
         // The farmer is drawn in layers, so the tool draws each frame through the game's farmer renderer.

@@ -57,6 +57,7 @@ continue
 64 15
 farmer 64 16 2 Lewis 64 18 0
 skippable
+pause 1000
 speak Lewis "Hello, @!"
 pause 500
 end
@@ -97,12 +98,12 @@ Saving from the editor rewrites the draft file, so `#` comments you added by han
 The Commands tab has an **Animation** category. Pick an animation to add a `playAnimation` line, or choose
 **+ New animation...** to make one from a villager's sprite sheet. The editor comes back when the tool closes, and the
 new animation is in the list. You can also open the tool from the console: `voodew animate Abigail`, or
-`voodew animate Abigail Wave` to edit one.
+`voodew animate Abigail Wave` to edit one (or start a new one with that name).
 
 In the tool, click frames on the sheet to add them, then select a frame in the list to change its time, flip it,
 copy it, move it, or remove it. The preview plays as you build. **Save** makes the animation playable right away
 (`playAnimation Abigail Wave`), stores it in `animations.json` in the VooDew data folder, and copies a ready-to-paste
-entry to your clipboard. For the farmer (`voodew animate farmer`, or + New animation with no villagers in the lineup), the tool draws your own farmer frame by frame, and a Facing button turns them, since hair and arms change with direction.
+entry to your clipboard. For the farmer (`voodew animate farmer`, or + New animation with no villagers in the lineup), the tool draws your own farmer frame by frame. Hair and arms follow the way each frame faces, here and in events. Empty frames are hidden. Swimsuit frames only look right in events while the farmer is swimming.
 
 `playAnimation` comes from **Flipbook**, a small separate mod. You don't need it to make or test animations, because
 VooDew plays them itself. Your players do need it, so `voodew export` handles that for you:

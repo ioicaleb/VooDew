@@ -37,7 +37,12 @@ public static class AnimationPlayer
             Farmer? farmer = @event.GetFarmerActor(farmerNumber);
             if (farmer != null)
             {
+                // The game's own sheet also needs the hair and arms that fit each frame.
+                if (FarmerFrames.UsesGameSheet(farmer))
+                    animation = frames.Select(f => FarmerFrames.CreateTurning(f.Frame, f.Duration, f.Flip)).ToList();
                 farmer.FarmerSprite.setCurrentAnimation(animation.ToArray());
+                // The game only runs the first frame's action once the animation comes back around.
+                animation[0].frameStartBehavior?.Invoke(farmer);
                 farmer.FarmerSprite.loop = true;
                 farmer.FarmerSprite.loopThisAnimation = loop;
                 farmer.FarmerSprite.PauseForSingleAnimation = true;
