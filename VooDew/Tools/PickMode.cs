@@ -24,8 +24,9 @@ internal sealed class PickMode
     private Action<int, int, int>? OnPicked;
     private Action? OnCancel;
 
-    /// <summary>The prompt on screen, removed once a tile is picked so it doesn't show behind the menu.</summary>
-    private HUDMessage? Prompt;
+    /// <summary>The messages on screen, removed once a tile is picked. They'd stay behind the menu, since the game only
+    /// fades messages while no menu is open.</summary>
+    private readonly List<HUDMessage> Prompts = new();
 
     public PickMode(IModHelper helper, IMonitor monitor)
     {
@@ -44,20 +45,24 @@ internal sealed class PickMode
         Facing = 2;
         OnPicked = null;
         OnCancel = null;
-        if (Prompt != null)
-            Game1.hudMessages.Remove(Prompt);
-        Prompt = null;
+        foreach (HUDMessage prompt in Prompts)
+            Game1.hudMessages.Remove(prompt);
+        Prompts.Clear();
     }
 
     /// <summary>Picks one tile for the editor menu, then calls back with the tile and facing.</summary>
-    public void PickFor(string? actor, int facing, Action<int, int, int> onPicked, Action onCancel)
+    public void PickFor(string? actor, int facing, Action<int, int, int> onPicked, Action onCancel, string? warning = null)
     {
         Turn(true, actor);
         Facing = facing;
         OnPicked = onPicked;
         OnCancel = onCancel;
-        Prompt = new HUDMessage(actor == null ? I18n.Get("pick.click_tile") : I18n.Get("pick.click_actor", new { actor })) { noIcon = true };
-        Game1.addHUDMessage(Prompt);
+        // No type or icon, or the game merges repeats into an older message that couldn't be removed here.
+        if (warning != null)
+            Prompts.Add(new HUDMessage(warning) { noIcon = true });
+        Prompts.Add(new HUDMessage(actor == null ? I18n.Get("pick.click_tile") : I18n.Get("pick.click_actor", new { actor })) { noIcon = true });
+        foreach (HUDMessage prompt in Prompts)
+            Game1.addHUDMessage(prompt);
     }
 
     public string Describe() => !IsOn ? I18n.Get("pick.off")
@@ -139,6 +144,6 @@ internal sealed class PickMode
         Vector2 pixel = Game1.GlobalToLocal(view, tile * Game1.tileSize);
         b.Draw(Game1.staminaRect, new Rectangle((int)pixel.X, (int)pixel.Y, Game1.tileSize, Game1.tileSize), Color.Yellow * 0.35f);
         string label = Actor == null ? $"{tile.X} {tile.Y}" : $"{Actor} {tile.X} {tile.Y} ({I18n.Facing(Facing)})";
-        Utility.drawTextWithShadow(b, label, Game1.smallFont, pixel + new Vector2(Game1.tileSize + 4, 0), Color.White);
+        Utility.drawTextWithShadow(b, label, Editor.EditorFont.Small, pixel + new Vector2(Game1.tileSize + 4, 0), Color.White);
     }
 }

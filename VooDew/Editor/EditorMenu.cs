@@ -167,8 +167,8 @@ internal sealed class EditorMenu : IClickableMenu
         ReadFields();
         Game1.activeClickableMenu = null;
         // Tiles are only right on the event's own map. It's still allowed, since events can change location.
-        if (Draft != null && !Draft.Location.Equals(Game1.currentLocation.Name, StringComparison.OrdinalIgnoreCase))
-            Game1.addHUDMessage(new HUDMessage(I18n.Get("pick.other_map", new { location = Draft.Location, here = Game1.currentLocation.Name }), HUDMessage.error_type));
+        string? warning = Draft != null && !Draft.Location.Equals(Game1.currentLocation.Name, StringComparison.OrdinalIgnoreCase)
+            ? I18n.Get("pick.other_map", new { location = Draft.Location, here = Game1.currentLocation.Name }) : null;
         Host.Pick.PickFor(actor, facing, (x, y, f) =>
         {
             done(x, y, f);
@@ -179,7 +179,7 @@ internal sealed class EditorMenu : IClickableMenu
         {
             Game1.activeClickableMenu = this;
             Layout();
-        });
+        }, warning);
     }
 
     private void SetStatus(string text, bool error = false)
@@ -714,7 +714,7 @@ internal sealed class EditorMenu : IClickableMenu
     }
 
     internal static TextBox MakeBox() =>
-        new(Game1.content.Load<Texture2D>("LooseSprites\\textBox"), null, Game1.smallFont, Game1.textColor) { limitWidth = false };
+        new(Game1.content.Load<Texture2D>("LooseSprites\\textBox"), null, EditorFont.Small, Game1.textColor) { limitWidth = false };
 
     internal static string FirstWord(string command)
     {
@@ -723,7 +723,7 @@ internal sealed class EditorMenu : IClickableMenu
         return space < 0 ? trimmed : trimmed[..space];
     }
 
-    internal static int TextWidth(string text) => (int)Game1.smallFont.MeasureString(text).X;
+    internal static int TextWidth(string text) => (int)EditorFont.Small.MeasureString(text).X;
 
     internal static int ButtonWidth(string label, bool small = false) => TextWidth(label) + (small ? 24 : 40);
 
@@ -837,26 +837,26 @@ internal sealed class EditorMenu : IClickableMenu
             {
                 if (button.Selected || hovered)
                     b.Draw(Game1.staminaRect, button.Bounds, (button.Selected ? Color.Wheat : Color.Wheat * 0.5f));
-                b.DrawString(Game1.smallFont, button.Label, new Vector2(button.Bounds.X + 8, button.Bounds.Y + 6), button.Color);
+                b.DrawString(EditorFont.Small, button.Label, new Vector2(button.Bounds.X + 8, button.Bounds.Y + 6), button.Color);
                 continue;
             }
             Color tint = !button.Enabled ? Color.Gray : button.Selected ? Color.Wheat : hovered ? Color.LightGoldenrodYellow : Color.White;
             drawTextureBox(b, Game1.mouseCursors, new Rectangle(432, 439, 9, 9), button.Bounds.X, button.Bounds.Y, button.Bounds.Width, button.Bounds.Height, tint, 4f, drawShadow: false);
-            Vector2 size = Game1.smallFont.MeasureString(button.Label);
-            b.DrawString(Game1.smallFont, button.Label, new Vector2(button.Bounds.Center.X - size.X / 2, button.Bounds.Center.Y - size.Y / 2 + 2),
+            Vector2 size = EditorFont.Small.MeasureString(button.Label);
+            b.DrawString(EditorFont.Small, button.Label, new Vector2(button.Bounds.Center.X - size.X / 2, button.Bounds.Center.Y - size.Y / 2 + 2),
                 button.Enabled ? Game1.textColor : Game1.textColor * 0.5f);
         }
         foreach ((string text, Vector2 position, Color color) in Labels)
-            b.DrawString(Game1.smallFont, text, position, color);
+            b.DrawString(EditorFont.Small, text, position, color);
         foreach (TextBox box in VisibleBoxes)
             box.Draw(b, drawShadow: false);
 
         if (Status.Length > 0)
-            b.DrawString(Game1.smallFont, Fit(Status, width - 64), new Vector2(xPositionOnScreen + 32, yPositionOnScreen + height - 44), StatusColor);
+            b.DrawString(EditorFont.Small, Fit(Status, width - 64), new Vector2(xPositionOnScreen + 32, yPositionOnScreen + height - 44), StatusColor);
 
         upperRightCloseButton.draw(b);
         if (hover != null)
-            drawHoverText(b, Game1.parseText(hover, Game1.smallFont, Math.Min(480, width / 2)), Game1.smallFont);
+            drawHoverText(b, Game1.parseText(hover, EditorFont.Small, Math.Min(480, width / 2)), EditorFont.Small);
         drawMouse(b);
     }
 

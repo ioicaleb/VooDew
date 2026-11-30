@@ -57,9 +57,9 @@ internal sealed class StepMode
         if (next.Length > 80)
             next = next[..77] + "...";
         string text = I18n.Get("step.overlay", new { command = next, key = Key });
-        Vector2 size = Game1.smallFont.MeasureString(text);
+        Vector2 size = Editor.EditorFont.Small.MeasureString(text);
         IClickableMenu.drawTextureBox(e.SpriteBatch, Game1.menuTexture, new Rectangle(0, 256, 60, 60),
             16, 16, (int)size.X + 40, (int)size.Y + 36, Color.White, drawShadow: false);
-        Utility.drawTextWithShadow(e.SpriteBatch, text, Game1.smallFont, new Vector2(36, 34), Game1.textColor);
+        Utility.drawTextWithShadow(e.SpriteBatch, text, Editor.EditorFont.Small, new Vector2(36, 34), Game1.textColor);
     }
 }

@@ -74,7 +74,7 @@ internal sealed class AnimationTool : IClickableMenu
     }
 
     private static TextBox MakeBox(string text) =>
-        new(Game1.content.Load<Texture2D>("LooseSprites\\textBox"), null, Game1.smallFont, Game1.textColor) { Text = text, limitWidth = false };
+        new(Game1.content.Load<Texture2D>("LooseSprites\\textBox"), null, EditorFont.Small, Game1.textColor) { Text = text, limitWidth = false };
 
     private int NewFrameTime => int.TryParse(timeBox.Text, out int ms) && ms > 0 ? ms : 150;
 
@@ -99,7 +99,7 @@ internal sealed class AnimationTool : IClickableMenu
         previewArea = new Rectangle(rx, top, previewSize, previewSize);
         listArea = new Rectangle(rx, previewArea.Bottom + 8 + TotalHeight, xPositionOnScreen + width - 32 - rx, bottom - previewArea.Bottom - 64 - TotalHeight);
 
-        int labelWidth = (int)Math.Max(Game1.smallFont.MeasureString(I18n.Get("tool.name")).X, Game1.smallFont.MeasureString(I18n.Get("tool.frame_ms")).X);
+        int labelWidth = (int)Math.Max(EditorFont.Small.MeasureString(I18n.Get("tool.name")).X, EditorFont.Small.MeasureString(I18n.Get("tool.frame_ms")).X);
         nameBox.X = rx + previewSize + 24 + labelWidth + 16; nameBox.Y = top; nameBox.Width = Math.Max(160, xPositionOnScreen + width - 32 - nameBox.X);
         timeBox.X = nameBox.X; timeBox.Y = top + 56; timeBox.Width = 120;
         int bx = rx + previewSize + 24, by = top + 112;
@@ -125,7 +125,7 @@ internal sealed class AnimationTool : IClickableMenu
 
     private int Add(int x, int y, string label, Action onClick, bool enabled = true)
     {
-        var bounds = new Rectangle(x, y, (int)Game1.smallFont.MeasureString(label).X + 32, 44);
+        var bounds = new Rectangle(x, y, (int)EditorFont.Small.MeasureString(label).X + 32, 44);
         buttons.Add((bounds, label, onClick, enabled));
         return bounds.Right;
     }
@@ -336,7 +336,7 @@ internal sealed class AnimationTool : IClickableMenu
         b.Draw(Game1.fadeToBlackRect, Game1.graphics.GraphicsDevice.Viewport.Bounds, Color.Black * 0.5f);
         drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
         b.DrawString(Game1.dialogueFont, I18n.Get("tool.title", new { actor }), new Vector2(xPositionOnScreen + 32, yPositionOnScreen + 28), Game1.textColor);
-        b.DrawString(Game1.smallFont, I18n.Get("tool.click_frames"), new Vector2(sheetArea.X, sheetArea.Y - 32), Game1.textColor * 0.8f);
+        b.DrawString(EditorFont.Small, I18n.Get("tool.click_frames"), new Vector2(sheetArea.X, sheetArea.Y - 32), Game1.textColor * 0.8f);
         string hoveredFrame = "";
 
         // The sheet, with frame numbers. Frames in the animation are tinted.
@@ -371,7 +371,7 @@ internal sealed class AnimationTool : IClickableMenu
             BeginScaled(b, 1f);
         // Numbers go beside the rows, since they can't be read over the art. Hovering shows a frame's own number.
         for (int row = 0; row < VisibleSheetRows && (row + sheetScroll) * columns < frameCount; row++)
-            b.DrawString(Game1.smallFont, ((row + sheetScroll) * columns).ToString(),
+            b.DrawString(EditorFont.Small, ((row + sheetScroll) * columns).ToString(),
                 new Vector2(sheetArea.X, sheetArea.Y + 8 + row * frameHeight * SheetScale + frameHeight * SheetScale / 2 - 16), Game1.textColor * 0.8f, 0f, Vector2.Zero, 0.85f, SpriteEffects.None, 0f);
 
         // The preview, playing the animation.
@@ -389,14 +389,14 @@ internal sealed class AnimationTool : IClickableMenu
         }
 
         int labelX = previewArea.Right + 24;
-        b.DrawString(Game1.smallFont, I18n.Get("tool.name"), new Vector2(labelX, nameBox.Y + 8), Game1.textColor);
-        b.DrawString(Game1.smallFont, I18n.Get("tool.frame_ms"), new Vector2(labelX, timeBox.Y + 8), Game1.textColor);
+        b.DrawString(EditorFont.Small, I18n.Get("tool.name"), new Vector2(labelX, nameBox.Y + 8), Game1.textColor);
+        b.DrawString(EditorFont.Small, I18n.Get("tool.frame_ms"), new Vector2(labelX, timeBox.Y + 8), Game1.textColor);
         nameBox.Draw(b, drawShadow: false);
         timeBox.Draw(b, drawShadow: false);
 
         // The frame list.
         int total = frames.Sum(f => f.Duration);
-        b.DrawString(Game1.smallFont, I18n.Get("tool.total", new { count = frames.Count, ms = total }), new Vector2(listArea.X, listArea.Y - TotalHeight), Game1.textColor * 0.8f);
+        b.DrawString(EditorFont.Small, I18n.Get("tool.total", new { count = frames.Count, ms = total }), new Vector2(listArea.X, listArea.Y - TotalHeight), Game1.textColor * 0.8f);
         for (int i = listScroll; i < frames.Count && i < listScroll + VisibleRows; i++)
         {
             var row = new Rectangle(listArea.X, listArea.Y + (i - listScroll) * RowHeight, listArea.Width, RowHeight - 4);
@@ -405,7 +405,7 @@ internal sealed class AnimationTool : IClickableMenu
             else if (i == previewIndex && playing)
                 b.Draw(Game1.staminaRect, row, Color.LightGreen * 0.4f);
             PlayableFrame f = frames[i];
-            b.DrawString(Game1.smallFont, $"{i + 1,3}.  " + I18n.Get(f.Flip ? "tool.frame_flipped" : "tool.frame", new { frame = f.Frame, ms = f.Duration }),
+            b.DrawString(EditorFont.Small, $"{i + 1,3}.  " + I18n.Get(f.Flip ? "tool.frame_flipped" : "tool.frame", new { frame = f.Frame, ms = f.Duration }),
                 new Vector2(row.X + 8, row.Y + 4), Game1.textColor);
         }
 
@@ -414,8 +414,8 @@ internal sealed class AnimationTool : IClickableMenu
             bool hovered = enabled && bounds.Contains(mx, my);
             drawTextureBox(b, Game1.mouseCursors, new Rectangle(432, 439, 9, 9), bounds.X, bounds.Y, bounds.Width, bounds.Height,
                 !enabled ? Color.Gray : hovered ? Color.LightGoldenrodYellow : Color.White, 4f, drawShadow: false);
-            Vector2 size = Game1.smallFont.MeasureString(label);
-            b.DrawString(Game1.smallFont, label, new Vector2(bounds.Center.X - size.X / 2, bounds.Center.Y - size.Y / 2 + 2),
+            Vector2 size = EditorFont.Small.MeasureString(label);
+            b.DrawString(EditorFont.Small, label, new Vector2(bounds.Center.X - size.X / 2, bounds.Center.Y - size.Y / 2 + 2),
                 enabled ? Game1.textColor : Game1.textColor * 0.5f);
         }
 
@@ -425,14 +425,14 @@ internal sealed class AnimationTool : IClickableMenu
         int summaryX = buttons[^1].Bounds.Right + 16;
         int summaryWidth = xPositionOnScreen + width - 32 - summaryX;
         string fitted = EditorMenu.Fit(summary, summaryWidth);
-        b.DrawString(Game1.smallFont, fitted, new Vector2(summaryX, yPositionOnScreen + height - 66), Color.DarkSlateBlue);
+        b.DrawString(EditorFont.Small, fitted, new Vector2(summaryX, yPositionOnScreen + height - 66), Color.DarkSlateBlue);
 
         upperRightCloseButton.draw(b);
         // A line too long to fit shows in full on hover.
         if (fitted != summary && new Rectangle(summaryX, yPositionOnScreen + height - 76, summaryWidth, 44).Contains(mx, my))
-            drawHoverText(b, Game1.parseText(summary, Game1.smallFont, 600), Game1.smallFont);
+            drawHoverText(b, Game1.parseText(summary, EditorFont.Small, 600), EditorFont.Small);
         if (hoveredFrame.Length > 0)
-            drawHoverText(b, hoveredFrame, Game1.smallFont);
+            drawHoverText(b, hoveredFrame, EditorFont.Small);
         drawMouse(b);
     }
 }

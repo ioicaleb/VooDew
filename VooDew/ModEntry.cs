@@ -91,6 +91,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         if (!Context.IsWorldReady)
             return;
         Player.Update();
+        EditorFont.Prepare(Monitor);
 
         // Auto-replay: wait until the editor has finished writing, stop the running test, then play again.
         if (DraftChanged && DateTime.UtcNow - DraftChangedAt > TimeSpan.FromMilliseconds(300))
