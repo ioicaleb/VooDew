@@ -39,6 +39,11 @@ internal sealed class Sandbox
             if (IsActive && Context.IsWorldReady)
                 Game1.gameTimeInterval = 0;
         };
+        helper.Events.GameLoop.DayStarted += (_, _) =>
+        {
+            if (IsActive)
+                Game1.addHUDMessage(new HUDMessage(I18n.Get("sandbox.reminder")) { noIcon = true });
+        };
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => IsActive = false;
     }
 

@@ -80,6 +80,7 @@
   "error.player_busy": "Close menus and finish any cutscene first.",
 
   // ---------- sandbox ----------
+  "sandbox.reminder": "VooDew sandbox: nothing here is saved",
   "sandbox.button": "VooDew Sandbox",
   "sandbox.player_name": "Sandbox",
   "set.sandbox_only": "World settings only work in the sandbox.",
