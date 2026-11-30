@@ -4,7 +4,6 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
-using StardewValley.ItemTypeDefinitions;
 using StardewValley.Menus;
 using StardewValley.Network;
 using VooDew.Core;
@@ -21,9 +20,6 @@ internal sealed class Sandbox
 
     private readonly IModHelper Helper;
     private readonly IMonitor Monitor;
-    /// <summary>The item shown on the title screen button, until it gets its own art.</summary>
-    private const string IconItem = "(F)Cauldron";
-
     private Rectangle ButtonBounds;
     private bool ButtonVisible;
 
@@ -183,18 +179,24 @@ internal sealed class Sandbox
             return;
 
         // Beside the title screen's music note. The button is the game's cauldron, and its name shows on hover.
-        ButtonBounds = new Rectangle(72, 12, 96, 96);
+        ButtonBounds = new Rectangle(72, 12, 120, 120);
         bool hovered = ButtonBounds.Contains(Game1.getMouseX(), Game1.getMouseY());
         IClickableMenu.drawTextureBox(e.SpriteBatch, Game1.mouseCursors, new Rectangle(384, 373, 18, 18),
             ButtonBounds.X, ButtonBounds.Y, ButtonBounds.Width, ButtonBounds.Height, hovered ? Color.Wheat : Color.White, 4f, drawShadow: true);
-        ParsedItemData icon = ItemRegistry.GetDataOrErrorItem(IconItem);
-        Rectangle source = icon.GetSourceRect();
-        float scale = 64f / Math.Max(source.Width, source.Height) * (hovered ? 1.1f : 1f);
-        e.SpriteBatch.Draw(icon.GetTexture(), ButtonBounds.Center.ToVector2(), source, Color.White, 0f,
-            new Vector2(source.Width / 2f, source.Height / 2f), scale, SpriteEffects.None, 1f);
+        DrawCauldron(e.SpriteBatch, ButtonBounds.Center.ToVector2(), hovered ? 2.2f : 2f);
         if (hovered)
             IClickableMenu.drawHoverText(e.SpriteBatch, I18n.Get("sandbox.button"), Game1.smallFont);
         Game1.activeClickableMenu.drawMouse(e.SpriteBatch);
+    }
+
+    /// <summary>Draws the Wizard's cauldron, from the town interior tiles. The brew is a separate row over the middle.</summary>
+    private static void DrawCauldron(SpriteBatch b, Vector2 center, float scale)
+    {
+        Texture2D tiles = Game1.content.Load<Texture2D>("Maps\\townInterior");
+        Vector2 corner = center - new Vector2(24f, 25f) * scale;
+        b.Draw(tiles, corner, new Rectangle(416, 592, 48, 48), Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 1f);
+        for (int i = 0; i < 3; i++)
+            b.Draw(tiles, corner + new Vector2(i * 16, 16) * scale, new Rectangle(464, 592 + i * 16, 16, 16), Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 1f);
     }
 
     private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
