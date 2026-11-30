@@ -12,7 +12,7 @@
   "flipbook.frames.start": "'{{token}}' doesn't start with a frame number or range like 16-19",
   "flipbook.frames.too_long": "the animation is longer than {{max}} frames",
   "flipbook.options.speed": "'speed' must be followed by a number above 0, like 'speed 1.5'",
-  "flipbook.options.unknown": "unknown option '{{option}}'. Use loop, once, flip, or speed <number>",
+  "flipbook.options.unknown": "unknown option '{{option}}'. Use loop, once, flip, or speed and a number",
   "flipbook.play.invalid": "animation '{{id}}' is invalid: {{error}}",
   "flipbook.play.no_npc": "no NPC found with name '{{actor}}'"
 }

@@ -39,7 +39,7 @@ public sealed class PlayOptions
                     options.Speed = speed;
                     break;
                 default:
-                    error = Text.Get("options.unknown", "unknown option '{{option}}'. Use loop, once, flip, or speed <number>", new { option = args[i] });
+                    error = Text.Get("options.unknown", "unknown option '{{option}}'. Use loop, once, flip, or speed and a number", new { option = args[i] });
                     return false;
             }
         }
