@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.ItemTypeDefinitions;
 using StardewValley.Menus;
 using StardewValley.Network;
 using VooDew.Core;
@@ -20,6 +21,9 @@ internal sealed class Sandbox
 
     private readonly IModHelper Helper;
     private readonly IMonitor Monitor;
+    /// <summary>The item shown on the title screen button, until it gets its own art.</summary>
+    private const string IconItem = "(F)Cauldron";
+
     private Rectangle ButtonBounds;
     private bool ButtonVisible;
 
@@ -173,14 +177,18 @@ internal sealed class Sandbox
         if (!ButtonVisible)
             return;
 
-        string text = I18n.Get("sandbox.button");
-        Vector2 size = Game1.dialogueFont.MeasureString(text);
-        ButtonBounds = new Rectangle(32, 32, (int)size.X + 48, (int)size.Y + 40);
+        // Beside the title screen's music note. The button is the game's cauldron, and its name shows on hover.
+        ButtonBounds = new Rectangle(72, 12, 96, 96);
         bool hovered = ButtonBounds.Contains(Game1.getMouseX(), Game1.getMouseY());
         IClickableMenu.drawTextureBox(e.SpriteBatch, Game1.mouseCursors, new Rectangle(384, 373, 18, 18),
             ButtonBounds.X, ButtonBounds.Y, ButtonBounds.Width, ButtonBounds.Height, hovered ? Color.Wheat : Color.White, 4f, drawShadow: true);
-        Utility.drawTextWithShadow(e.SpriteBatch, text, Game1.dialogueFont,
-            new Vector2(ButtonBounds.X + 24, ButtonBounds.Y + 22), Game1.textColor);
+        ParsedItemData icon = ItemRegistry.GetDataOrErrorItem(IconItem);
+        Rectangle source = icon.GetSourceRect();
+        float scale = 64f / Math.Max(source.Width, source.Height) * (hovered ? 1.1f : 1f);
+        e.SpriteBatch.Draw(icon.GetTexture(), ButtonBounds.Center.ToVector2(), source, Color.White, 0f,
+            new Vector2(source.Width / 2f, source.Height / 2f), scale, SpriteEffects.None, 1f);
+        if (hovered)
+            IClickableMenu.drawHoverText(e.SpriteBatch, I18n.Get("sandbox.button"), Game1.smallFont);
         Game1.activeClickableMenu.drawMouse(e.SpriteBatch);
     }
 

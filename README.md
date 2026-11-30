@@ -6,7 +6,7 @@ VooDew helps Stardew Valley mod creators write, check, and replay events without
 
 ## Quick start
 
-On the title screen, click **VooDew Sandbox** (or type `voodew sandbox` in the SMAPI console). Then type:
+On the title screen, click the cauldron (**VooDew Sandbox**, or type `voodew sandbox` in the SMAPI console). Then type:
 
 ```text
 voodew new MyEvent Town

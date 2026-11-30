@@ -527,31 +527,29 @@ internal sealed class EditorMenu : IClickableMenu
         var rows = new List<(string Label, Action OnClick, string? Hover)>
         {
             (I18n.Get("anim.new"), NewAnimation, I18n.Get("anim.new_hover")),
-            (StopAnimation.Name, () => OpenCommandForm(StopAnimation, -1, $"stopAnimation {DefaultActor() ?? ""}"), StopAnimation.Description),
+            (StopAnimation.Name, () => OpenCommandForm(StopAnimation, -1, $"stopAnimation {SelectedActor() ?? "farmer"}"), StopAnimation.Description),
         };
         foreach (string id in Host.Animations.Ids())
         {
             string name = id[(id.LastIndexOf('_') + 1)..];
-            rows.Add(($"{PlayAnimation.Name} {name}", () => OpenCommandForm(PlayAnimation, -1, $"playAnimation {DefaultActor() ?? "farmer"} {name}"),
+            rows.Add(($"{PlayAnimation.Name} {name}", () => OpenCommandForm(PlayAnimation, -1, $"playAnimation {SelectedActor() ?? "farmer"} {name}"),
                 AnimationLibrary.IsDraft(id) ? I18n.Get("anim.draft_hover") : id));
         }
         AddList(area, rows.Count, () => CatalogScroll, v => CatalogScroll = v, (i, row) => AddRow(row, Fit(rows[i].Label, row.Width - 16), rows[i].OnClick, hover: rows[i].Hover));
     }
 
     /// <summary>The villager an animation is probably for: the one in the selected command, or the first in the lineup.</summary>
-    private string? DefaultActor()
+    private string? DefaultActor() =>
+        SelectedActor() ?? Draft?.Actors.Select(a => a.Name).FirstOrDefault(n => !n.StartsWith("farmer", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The villager the selected command is about, if any.</summary>
+    private string? SelectedActor()
     {
-        if (Draft == null)
+        if (Draft == null || SelectedRow < 0 || SelectedRow >= Draft.Commands.Count)
             return null;
-        var villagers = Draft.Actors.Where(a => !a.Name.StartsWith("farmer", StringComparison.OrdinalIgnoreCase)).Select(a => a.Name).ToList();
-        if (SelectedRow >= 0 && SelectedRow < Draft.Commands.Count)
-        {
-            IReadOnlyList<string> tokens = EventScript.Tokenize(Draft.Commands[SelectedRow]);
-            string? named = tokens.Skip(1).FirstOrDefault(t => villagers.Contains(t, StringComparer.OrdinalIgnoreCase));
-            if (named != null)
-                return named;
-        }
-        return villagers.FirstOrDefault();
+        IReadOnlyList<string> tokens = EventScript.Tokenize(Draft.Commands[SelectedRow]);
+        return tokens.Skip(1).FirstOrDefault(t => !t.StartsWith("farmer", StringComparison.OrdinalIgnoreCase)
+            && Draft.Actors.Any(a => a.Name.Equals(t, StringComparison.OrdinalIgnoreCase)));
     }
 
     /// <summary>Hands over to the animation tool, then comes back to the editor.</summary>
