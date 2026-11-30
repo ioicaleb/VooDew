@@ -23,7 +23,8 @@ internal sealed class AnimationTool : IClickableMenu
     private readonly string actor;
     /// <summary>The villager's sprite sheet, or null for the farmer, who's drawn in layers by the game's renderer.</summary>
     private readonly Texture2D? texture;
-    private int facing = 2;
+    /// <summary>The way the farmer faces, or -1 to choose by frame.</summary>
+    private int facing = -1;
     private readonly int frameWidth, frameHeight, columns, frameCount;
     private readonly Action<string, AnimationData> save;
 
@@ -99,7 +100,7 @@ internal sealed class AnimationTool : IClickableMenu
         bx = Add(bx, by, I18n.Get(playing ? "tool.pause" : "button.play"), () => { playing = !playing; previewIndex = 0; previewElapsed = 0; }) + 8;
         // The farmer's hair, hat, and arms depend on which way they face, so the preview can turn.
         if (texture == null)
-            Add(bx, by, I18n.Get("tool.facing", new { direction = I18n.Facing(facing) }), () => facing = (facing + 1) % 4);
+            Add(bx, by, facing < 0 ? I18n.Get("tool.facing_auto") : I18n.Get("tool.facing", new { direction = I18n.Facing(facing) }), () => facing = facing == 3 ? -1 : facing + 1);
 
         // Buttons for the selected frame.
         bool has = selected >= 0 && selected < frames.Count;
@@ -276,10 +277,30 @@ internal sealed class AnimationTool : IClickableMenu
             b.Draw(texture, dest, Source(frame), Color.White, 0f, Vector2.Zero, flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0f);
             return;
         }
+        // The game's renderer places hair and shirts for full size only (its offsets don't shrink with the scale), so
+        // smaller frames are drawn at full size under a transform (see BeginScaled).
         Farmer who = Game1.player;
+        float scale = dest.Width / 64f;
+        int direction = facing >= 0 ? facing : FacingOf(frame);
         var source = new Rectangle(frame * 16 % 96, frame * 16 / 96 * 32, 16, 32);
         who.FarmerRenderer.draw(b, new FarmerSprite.AnimationFrame(frame, 100, secondaryArm: false, flip), frame, source,
-            new Vector2(dest.X, dest.Y), Vector2.Zero, 0.8f, facing, Color.White, 0f, dest.Width / 64f, who);
+            new Vector2(dest.X / scale, dest.Y / scale), Vector2.Zero, 0.8f, direction, Color.White, 0f, 1f, who);
+    }
+
+    /// <summary>Which way the farmer faces in a frame, going by the rows of the base sheet. The Facing button overrides it.</summary>
+    private static int FacingOf(int frame) => frame switch
+    {
+        (>= 6 and <= 11) or 17 or 20 or 21 or (>= 30 and <= 35) or (>= 48 and <= 53) or (>= 58 and <= 61) => Game1.right,
+        (>= 12 and <= 16) or 22 or 23 or (>= 36 and <= 41) or (>= 62 and <= 65) => Game1.up,
+        _ => Game1.down
+    };
+
+    /// <summary>Scales what's drawn next. Menus draw without a transform, so ending restores the usual settings.</summary>
+    private static void BeginScaled(SpriteBatch b, float scale)
+    {
+        b.End();
+        b.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null,
+            scale == 1f ? null : Matrix.CreateScale(scale, scale, 1f));
     }
 
     public override void draw(SpriteBatch b)
@@ -292,6 +313,7 @@ internal sealed class AnimationTool : IClickableMenu
         // The sheet, with frame numbers. Frames in the animation are tinted.
         var used = frames.Select(f => f.Frame).ToHashSet();
         int mx = Game1.getMouseX(), my = Game1.getMouseY();
+        var cells = new List<(int Frame, Rectangle Dest)>();
         for (int row = 0; row < VisibleSheetRows; row++)
         {
             for (int col = 0; col < columns; col++)
@@ -305,10 +327,18 @@ internal sealed class AnimationTool : IClickableMenu
                     b.Draw(Game1.staminaRect, dest, Color.Wheat);
                 else if (used.Contains(frame))
                     b.Draw(Game1.staminaRect, dest, Color.LightGreen * 0.5f);
-                DrawFrame(b, frame, flip: false, dest);
-                b.DrawString(Game1.tinyFont, frame.ToString(), new Vector2(dest.X + 2, dest.Y), Color.Black * 0.7f);
+                cells.Add((frame, dest));
             }
         }
+        // All at once, so the farmer's frames need only one change of scale.
+        if (texture == null)
+            BeginScaled(b, SheetScale / 4f);
+        foreach ((int frame, Rectangle dest) in cells)
+            DrawFrame(b, frame, flip: false, dest);
+        if (texture == null)
+            BeginScaled(b, 1f);
+        foreach ((int frame, Rectangle dest) in cells)
+            b.DrawString(Game1.tinyFont, frame.ToString(), new Vector2(dest.X + 2, dest.Y), Color.Black * 0.7f);
 
         // The preview, playing the animation.
         drawTextureBox(b, previewArea.X, previewArea.Y, previewArea.Width, previewArea.Height, Color.White);
@@ -351,10 +381,11 @@ internal sealed class AnimationTool : IClickableMenu
                 enabled ? Game1.textColor : Game1.textColor * 0.5f);
         }
 
-        // What will be saved.
+        // What will be saved, beside the Close button (the last one added).
         string summary = status.Length > 0 ? status
             : frames.Count == 0 ? "" : I18n.Get("tool.frames", new { frames = AnimationParser.ToAnimation(frames, loop).Frames });
-        b.DrawString(Game1.smallFont, summary, new Vector2(xPositionOnScreen + 340, yPositionOnScreen + height - 66), Color.DarkSlateBlue);
+        int summaryX = buttons[^1].Bounds.Right + 16;
+        b.DrawString(Game1.smallFont, EditorMenu.Fit(summary, xPositionOnScreen + width - 32 - summaryX), new Vector2(summaryX, yPositionOnScreen + height - 66), Color.DarkSlateBlue);
 
         upperRightCloseButton.draw(b);
         drawMouse(b);

@@ -12,7 +12,14 @@ public sealed class EventPlayer
     /// <summary>The game finishes its header setup by moving to this command.</summary>
     private const int FirstCommandAfterSetup = 3;
 
+    /// <summary>How long a test may wait to start, in ticks (about ten seconds), before it's cancelled.</summary>
+    private const int StartTimeout = 600;
+
+    /// <summary>The game leaves isWarping on after a warp to a location that doesn't exist, so a request must be pending too.</summary>
+    private static bool IsWarping => Game1.isWarping && Game1.locationRequest != null;
+
     private readonly IMonitor Monitor;
+    private int WaitedTicks;
     private PendingPlay? Pending;
     private ReturnPoint? Return;
     private Event? Active;
@@ -29,6 +36,7 @@ public sealed class EventPlayer
     {
         Return ??= new ReturnPoint(Game1.currentLocation.NameOrUniqueName, Game1.player.TilePoint, Game1.player.FacingDirection);
         Pending = new PendingPlay(script.Location, script.ToGameScript(fromCommand));
+        WaitedTicks = 0;
 
         if (!Game1.currentLocation.Name.Equals(script.Location, StringComparison.OrdinalIgnoreCase))
         {
@@ -77,10 +85,19 @@ public sealed class EventPlayer
             return;
         }
 
-        if (Pending == null || !Context.IsPlayerFree || Game1.isWarping || Game1.eventUp || Game1.eventOver)
+        if (Pending == null)
             return;
-        if (!Game1.currentLocation.Name.Equals(Pending.Location, StringComparison.OrdinalIgnoreCase))
+        bool arrived = Game1.currentLocation?.Name.Equals(Pending.Location, StringComparison.OrdinalIgnoreCase) == true;
+        if (!arrived || !Context.IsPlayerFree || IsWarping || Game1.eventUp || Game1.eventOver)
+        {
+            // Never wait forever: a stuck test would block every later one.
+            if (++WaitedTicks > StartTimeout)
+            {
+                Monitor.Log(I18n.Get(arrived ? "error.start_timeout" : "error.never_arrived", new { location = Pending.Location }), LogLevel.Error);
+                Stop();
+            }
             return;
+        }
 
         string script = Pending.Script;
         string asset = $"Data/Events/{Pending.Location}";
@@ -88,7 +105,7 @@ public sealed class EventPlayer
         try
         {
             Active = new Event(script, asset, TestEventId, Game1.player) { markEventSeen = false };
-            Game1.currentLocation.startEvent(Active);
+            Game1.currentLocation!.startEvent(Active);
         }
         catch (Exception ex)
         {

@@ -158,6 +158,8 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
 
     public bool IsNpc(string name) => Game1.characterData?.ContainsKey(name) == true;
 
+    public bool IsLocation(string name) => !Context.IsWorldReady || (name.Length > 0 && Game1.getLocationFromName(name) != null);
+
     public Func<int, int, TileState>? TilesFor(string location)
     {
         if (!Context.IsWorldReady || Game1.getLocationFromName(location) is not { Map: not null } loc)
@@ -232,6 +234,8 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         string path = DraftPath(name);
         if (File.Exists(path))
             throw new VooDewException(I18n.Get("error.draft_exists", new { name, path }));
+        if (!IsLocation(location))
+            throw new VooDewException(I18n.Get("check.unknown_location", new { name = location }));
         Directory.CreateDirectory(DraftFolder);
         File.WriteAllText(path,
             Draft.Comment() + $"location: {location}\nid: {{{{ModId}}}}_{name}\nconditions:\n---\n"

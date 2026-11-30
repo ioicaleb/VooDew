@@ -74,6 +74,8 @@
   "error.no_event_data": "No event data found for '{{location}}'.",
   "error.single_player": "Event testing only works in single-player.",
   "error.test_running": "A test event is already running. Use 'voodew stop' first.",
+  "error.start_timeout": "The test couldn't start because the game stayed busy, so it was cancelled.",
+  "error.never_arrived": "The test couldn't start because the player never reached {{location}}, so it was cancelled.",
   "error.player_busy": "Close menus and finish any cutscene first.",
 
   // ---------- sandbox ----------
@@ -122,6 +124,7 @@
   "where.command": "command {{index}}",
   "where.command_line": "command {{index}} (line {{line}})",
 
+  "check.unknown_location": "There's no location named '{{name}}'. Check the spelling, like Town or SeedShop.",
   "check.unclosed_quote": "This command has an unclosed quote.",
   "check.short_header": "An event must start with music, viewport, and actor commands.",
   "check.no_end": "The event doesn't finish with 'end' or 'switchEvent', so it may never exit.",
@@ -238,6 +241,7 @@
   "tool.saved": "Saved {{name}}. In events: {{command}}",
   "tool.need_world": "Load a save or start the sandbox first.",
   "tool.facing": "Facing {{direction}}",
+  "tool.facing_auto": "Facing: auto",
   "tool.no_sheet": "No sprite sheet found for '{{name}}'. Use a villager's name, like Abigail.",
   "log.tool_saved": "Saved {{id}} to {{path}} and copied it to the clipboard:\n{{entry}}",
   "log.tool_file_bad": "{{path}} couldn't be read, so it was started over. The old file is kept as animations.json.bak.",

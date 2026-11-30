@@ -21,6 +21,9 @@ public interface IGameInfo
     bool IsCommand(string name);
     bool IsNpc(string name);
 
+    /// <summary>Whether an event can play in this location. True when that can't be known yet (no game loaded).</summary>
+    bool IsLocation(string name) => true;
+
     /// <summary>Reads a location's tiles, or null when the location isn't loaded.</summary>
     Func<int, int, TileState>? TilesFor(string location);
 
@@ -46,6 +49,9 @@ public sealed class EventValidator
         var issues = new List<ValidationIssue>();
         foreach (string error in script.FormatErrors)
             issues.Add(new(IssueSeverity.Error, I18n.Get("where.draft"), error));
+
+        if (!Game.IsLocation(script.Location))
+            issues.Add(new(IssueSeverity.Error, I18n.Get("where.draft"), I18n.Get("check.unknown_location", new { name = script.Location })));
 
         CheckConditions(script, issues);
         foreach (ScriptCommand command in script.Commands.Where(c => c.HasUnbalancedQuote))
