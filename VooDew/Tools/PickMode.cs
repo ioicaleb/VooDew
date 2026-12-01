@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.Menus;
 using VooDew.Core;
 
 namespace VooDew.Tools;
@@ -24,6 +25,12 @@ internal sealed class PickMode
     private Action<int, int, int>? OnPicked;
     private Action? OnCancel;
 
+    /// <summary>The event's maps, when there are several to move between, and which one the scene is on.</summary>
+    private List<string> Maps = new();
+    private string? SceneMap;
+    private Action<string>? GoTo;
+    private Rectangle PreviousArrow, NextArrow;
+
     /// <summary>The messages on screen, removed once a tile is picked. They'd stay behind the menu, since the game only
     /// fades messages while no menu is open.</summary>
     private readonly List<HUDMessage> Prompts = new();
@@ -33,6 +40,7 @@ internal sealed class PickMode
         Helper = helper;
         Monitor = monitor;
         helper.Events.Display.RenderedWorld += OnRenderedWorld;
+        helper.Events.Display.RenderedHud += OnRenderedHud;
         helper.Events.Input.ButtonPressed += OnButtonPressed;
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => Turn(false, null);
     }
@@ -45,6 +53,9 @@ internal sealed class PickMode
         Facing = 2;
         OnPicked = null;
         OnCancel = null;
+        Maps = new();
+        GoTo = null;
+        PreviousArrow = NextArrow = Rectangle.Empty;
         foreach (HUDMessage prompt in Prompts)
             Game1.hudMessages.Remove(prompt);
         Prompts.Clear();
@@ -65,6 +76,27 @@ internal sealed class PickMode
             Game1.addHUDMessage(prompt);
     }
 
+    /// <summary>Adds arrows for moving between the event's maps, if it has more than one.</summary>
+    public void OfferMaps(List<string> maps, string? sceneMap, Action<string> goTo)
+    {
+        if (maps.Count < 2)
+            return;
+        Maps = maps;
+        SceneMap = sceneMap;
+        GoTo = goTo;
+    }
+
+    private int MapIndex => Maps.FindIndex(m => m.Equals(Game1.currentLocation.Name, StringComparison.OrdinalIgnoreCase));
+
+    private void ChangeMap(int by)
+    {
+        if (EventPlayer.IsChangingScreens)
+            return;
+        int at = MapIndex;
+        Game1.playSound("shwip");
+        GoTo?.Invoke(Maps[at < 0 ? 0 : (at + by + Maps.Count) % Maps.Count]);
+    }
+
     public string Describe() => !IsOn ? I18n.Get("pick.off")
         : Actor == null ? I18n.Get("pick.on")
         : I18n.Get("pick.on_actor", new { actor = Actor });
@@ -79,6 +111,19 @@ internal sealed class PickMode
             Turn(false, null);
             cancel();
             return;
+        }
+        if (Maps.Count > 1)
+        {
+            Point mouse = new(Game1.getMouseX(true), Game1.getMouseY(true));
+            bool click = e.Button == SButton.MouseLeft;
+            int by = e.Button == SButton.Left || (click && PreviousArrow.Contains(mouse)) ? -1
+                : e.Button == SButton.Right || (click && NextArrow.Contains(mouse)) ? 1 : 0;
+            if (by != 0)
+            {
+                Helper.Input.Suppress(e.Button);
+                ChangeMap(by);
+                return;
+            }
         }
         if (e.Button == SButton.MouseRight && Actor != null)
         {
@@ -130,6 +175,32 @@ internal sealed class PickMode
             Game1.warpCharacter(npc, Game1.currentLocation, new Vector2(x, y));
             npc.faceDirection(Facing);
         }
+    }
+
+    /// <summary>The map's name between two arrows, at the top of the screen. It's red on a map other than the scene's.</summary>
+    private void OnRenderedHud(object? sender, RenderedHudEventArgs e)
+    {
+        if (!IsOn || Maps.Count < 2 || Game1.activeClickableMenu != null)
+            return;
+        SpriteBatch b = e.SpriteBatch;
+        string here = Game1.currentLocation.Name;
+        bool elsewhere = SceneMap != null && !SceneMap.Equals(here, StringComparison.OrdinalIgnoreCase);
+        int at = MapIndex;
+        string label = at < 0 ? here : $"{here} ({at + 1}/{Maps.Count})";
+        string note = elsewhere ? I18n.Get("pick.other_map", new { location = SceneMap, here }) : "";
+        Vector2 size = Editor.EditorFont.Small.MeasureString(label);
+        int width = Math.Max((int)size.X + 160, (int)Editor.EditorFont.Small.MeasureString(note).X + 48);
+        int height = elsewhere ? 112 : 76;
+        Rectangle box = new((Game1.uiViewport.Width - width) / 2, 112, width, height);
+        IClickableMenu.drawTextureBox(b, box.X, box.Y, box.Width, box.Height, Color.White);
+        Color color = elsewhere ? Color.DarkRed : Game1.textColor;
+        b.DrawString(Editor.EditorFont.Small, label, new Vector2(box.Center.X - size.X / 2, box.Y + 22), color);
+        if (elsewhere)
+            b.DrawString(Editor.EditorFont.Small, note, new Vector2(box.X + 24, box.Y + 62), color);
+        PreviousArrow = new Rectangle(box.X + 16, box.Y + 16, 48, 44);
+        NextArrow = new Rectangle(box.Right - 64, box.Y + 16, 48, 44);
+        b.Draw(Game1.mouseCursors, PreviousArrow, new Rectangle(352, 495, 12, 11), Color.White);
+        b.Draw(Game1.mouseCursors, NextArrow, new Rectangle(365, 495, 12, 11), Color.White);
     }
 
     private void OnRenderedWorld(object? sender, RenderedWorldEventArgs e)

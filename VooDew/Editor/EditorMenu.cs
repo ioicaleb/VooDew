@@ -171,10 +171,7 @@ internal sealed class EditorMenu : IClickableMenu
         bool elsewhere = location != null && !location.Equals(Game1.currentLocation.Name, StringComparison.OrdinalIgnoreCase);
         if (elsewhere && Sandbox.IsActive && !Game1.eventUp && Game1.getLocationFromName(location) != null)
         {
-            Point tile = ArrivalTile(location!);
-            LocationRequest request = Game1.getLocationRequest(location);
-            request.OnWarp += () => StartPick(actor, facing, done, null);
-            Game1.warpFarmer(request, tile.X, tile.Y, 2);
+            GoTo(location!, () => StartPick(actor, facing, done, null));
             return;
         }
         StartPick(actor, facing, done, elsewhere ? I18n.Get("pick.other_map", new { location, here = Game1.currentLocation.Name }) : null);
@@ -200,6 +197,26 @@ internal sealed class EditorMenu : IClickableMenu
         }
         return location;
     }
+
+    private void GoTo(string location, Action? arrived)
+    {
+        Point tile = ArrivalTile(location);
+        LocationRequest request = Game1.getLocationRequest(location);
+        if (arrived != null)
+            request.OnWarp += () => arrived();
+        Game1.warpFarmer(request, tile.X, tile.Y, 2);
+    }
+
+    /// <summary>Every map the event visits, in order, leaving out any that don't exist.</summary>
+    private List<string> SceneMaps() => Draft == null ? new() : Draft.Commands
+        .Select(c => EventScript.Tokenize(c))
+        .Where(t => t.Count > 1 && t[0].Equals("changeLocation", StringComparison.OrdinalIgnoreCase))
+        .Select(t => t[1])
+        .Prepend(Draft.Location)
+        .Select(name => Game1.getLocationFromName(name)?.Name)
+        .OfType<string>()
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToList();
 
     /// <summary>Where the player arrives to pick a tile: the camera's starting spot, or the map's usual entrance.</summary>
     private Point ArrivalTile(string location)
@@ -228,6 +245,9 @@ internal sealed class EditorMenu : IClickableMenu
             Game1.activeClickableMenu = this;
             Layout();
         }, warning);
+        // Moving between maps is only for the sandbox, like going to the scene's map.
+        if (Sandbox.IsActive && !Game1.eventUp)
+            Host.Pick.OfferMaps(SceneMaps(), SceneLocation(), map => GoTo(map, null));
     }
 
     private void SetStatus(string text, bool error = false)
