@@ -246,8 +246,9 @@ internal sealed class EditorMenu : IClickableMenu
             Game1.activeClickableMenu = this;
             Layout();
         }, warning);
-        // Moving between maps is only for the sandbox, like going to the scene's map.
-        if (Sandbox.IsActive && !Game1.eventUp)
+        // Moving between maps is only for the sandbox, like going to the scene's map. Setup has one map: everything
+        // there is where the event starts, and a spot picked on a later map would replace it.
+        if (Sandbox.IsActive && !Game1.eventUp && OpenForm != null && CurrentTab == Tab.Commands)
             Host.Pick.OfferMaps(SceneMaps(), SceneLocation(), map => GoTo(map, null));
     }
 
