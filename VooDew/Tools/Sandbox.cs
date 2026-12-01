@@ -138,6 +138,14 @@ internal sealed class Sandbox
         Vector2 titleSize = Game1.dialogueFont.MeasureString(title), noteSize = Game1.smallFont.MeasureString(note);
         b.DrawString(Game1.dialogueFont, title, new Vector2((int)((screen.Width - titleSize.X) / 2), screen.Height / 2 + 10), Color.White);
         b.DrawString(Game1.smallFont, note, new Vector2((int)((screen.Width - noteSize.X) / 2), screen.Height / 2 + 70), Color.LightGray);
+
+        // The game stands still while its window isn't in front, like after typing the command in the console.
+        if (Begun && !Game1.game1.IsActive && Game1.options.pauseWhenOutOfFocus)
+        {
+            string click = I18n.Get("sandbox.loading_click");
+            Vector2 clickSize = Game1.dialogueFont.MeasureString(click);
+            b.DrawString(Game1.dialogueFont, click, new Vector2((int)((screen.Width - clickSize.X) / 2), screen.Height / 2 + 130), Color.Gold);
+        }
     }
 
     /// <summary>Changes the world state that events check. Returns a message for the console.</summary>
