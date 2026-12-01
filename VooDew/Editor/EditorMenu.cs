@@ -345,8 +345,8 @@ internal sealed class EditorMenu : IClickableMenu
         int bx = xPositionOnScreen + 32;
         if (Draft != null)
         {
-            bx = AddButton(bx, by, I18n.Get("button.save"), () => Save()) + 8;
-            bx = AddButton(bx, by, I18n.Get("button.check"), Check) + 8;
+            bx = AddButton(bx, by, I18n.Get("button.save"), () => { Save(); Layout(); }) + 8;
+            bx = AddButton(bx, by, I18n.Get("button.check"), () => { Check(); Layout(); }) + 8;
             bx = AddButton(bx, by, I18n.Get("button.play"), () => Play(0)) + 8;
         }
         AddButton(bx, by, I18n.Get("button.close"), () => exitThisMenu());
