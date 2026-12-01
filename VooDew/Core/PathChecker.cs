@@ -9,7 +9,8 @@ public enum TileState { Open, Blocked, OffMap }
 /// </summary>
 public static class PathChecker
 {
-    public static void Check(EventScript script, Func<int, int, TileState> tileAt, List<ValidationIssue> issues)
+    public static void Check(EventScript script, Func<int, int, TileState> tileAt,
+        Func<string, Func<int, int, TileState>?> tilesFor, List<ValidationIssue> issues)
     {
         if (script.IsFragment || script.Commands.Count < EventScript.HeaderLength)
             return;
@@ -35,6 +36,13 @@ public static class PathChecker
                             Move(command, t[i], dx, dy, tileAt, positions, issues);
                     }
                     break;
+                // The scene's on another map now. Temporary maps and unknown ones can't be checked.
+                case "changelocation" when t.Count >= 2:
+                    tileAt = tilesFor(t[1]) ?? Unchecked;
+                    break;
+                case "changetotemporarymap":
+                    tileAt = Unchecked;
+                    break;
                 case "warp" when t.Count >= 4 && TryPoint(t, 2, out int wx, out int wy):
                     Place(command, t[1], wx, wy, tileAt, positions, issues, "warped");
                     break;
@@ -44,6 +52,8 @@ public static class PathChecker
             }
         }
     }
+
+    private static TileState Unchecked(int x, int y) => TileState.Open;
 
     private static void Place(ScriptCommand command, string actor, int x, int y, Func<int, int, TileState> tileAt,
         Dictionary<string, (int X, int Y)> positions, List<ValidationIssue> issues, string how)

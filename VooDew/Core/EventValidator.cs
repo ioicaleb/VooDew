@@ -75,7 +75,7 @@ public sealed class EventValidator
         foreach (ScriptCommand command in script.Commands.Skip(EventScript.HeaderLength))
             CheckCommand(command, actors, addsActors, issues);
         if (Game.TilesFor(script.Location) is { } tileAt)
-            PathChecker.Check(script, tileAt, issues);
+            PathChecker.Check(script, tileAt, Game.TilesFor, issues);
 
         string last = script.Commands[^1].Name;
         if (script.Commands.Count == EventScript.HeaderLength
@@ -149,6 +149,10 @@ public sealed class EventValidator
         {
             issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.animation", new { error = animationError })));
         }
+
+        // A location that doesn't exist breaks the event.
+        if (command.Name.Equals("changeLocation", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 1 && !Game.IsLocation(command.Tokens[1]))
+            issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.unknown_location", new { name = command.Tokens[1] })));
 
         CommandInfo? info = Catalog.FindCommand(command.Name);
         if (info?.Args == null)
