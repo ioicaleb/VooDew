@@ -334,7 +334,7 @@ internal sealed class AnimationTool : IClickableMenu
     {
         b.Draw(Game1.fadeToBlackRect, Game1.graphics.GraphicsDevice.Viewport.Bounds, Color.Black * 0.5f);
         drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
-        b.DrawString(Game1.dialogueFont, I18n.Get("tool.title", new { actor }), new Vector2(xPositionOnScreen + 32, yPositionOnScreen + 28), Game1.textColor);
+        b.DrawString(Game1.dialogueFont, I18n.Get("tool.title", new { actor }), new Vector2(xPositionOnScreen + 32, yPositionOnScreen + 16), Game1.textColor);
         b.DrawString(EditorFont.Small, I18n.Get("tool.click_frames"), new Vector2(sheetArea.X, sheetArea.Y - 32), Game1.textColor * 0.8f);
         string hoveredFrame = "";
 
