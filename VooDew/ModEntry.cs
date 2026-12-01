@@ -81,6 +81,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             Player.Reset();
             StepMode.IsOn = false;
             ReplayQueued = false;
+            Waiting.Clear();
         };
         helper.Events.Input.ButtonPressed += OnButtonPressed;
         Animations = new AnimationLibrary(helper, Monitor);
@@ -88,12 +89,23 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             WatchDrafts();
     }
 
+    /// <summary>Commands entered while the sandbox was still loading.</summary>
+    private readonly Queue<string[]> Waiting = new();
+    private bool RunningWaiting;
+
     private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
     {
         if (!Context.IsWorldReady)
             return;
         Player.Update();
         EditorFont.Prepare(Monitor);
+
+        if (Waiting.Count > 0 && Context.IsPlayerFree && !EventPlayer.IsChangingScreens)
+        {
+            RunningWaiting = true;
+            OnCommand("voodew", Waiting.Dequeue());
+            RunningWaiting = false;
+        }
 
         // Auto-replay: wait until the editor has finished writing, stop the running test, then play again.
         if (DraftChanged && DateTime.UtcNow - DraftChangedAt > TimeSpan.FromMilliseconds(300))
@@ -176,6 +188,12 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         try
         {
             string action = args.Length > 0 ? args[0].ToLowerInvariant() : "help";
+            // The sandbox takes a few seconds to load. Commands pasted along with it wait for its maps and villagers.
+            if (Sandbox.IsActive && (!Context.IsWorldReady || Waiting.Count > 0) && action is not ("sandbox" or "help") && !RunningWaiting)
+            {
+                Waiting.Enqueue(args);
+                return;
+            }
             switch (action)
             {
                 case "new" when args.Length == 3: CreateDraft(args[1], args[2]); break;
