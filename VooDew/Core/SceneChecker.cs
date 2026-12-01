@@ -3,7 +3,7 @@ namespace VooDew.Core;
 /// <summary>
 /// Follows the camera through changes of map. An event should fade out and move the camera away before changeLocation,
 /// place everyone, then bring the camera back. Otherwise the player watches everyone jump, or is left on a black screen.
-/// These rules were tried on every event in the game and in Stardew Valley Expanded, which all follow them.
+/// Every changeLocation in the game's events and Stardew Valley Expanded's follows the two rules about fading.
 /// </summary>
 public static class SceneChecker
 {
