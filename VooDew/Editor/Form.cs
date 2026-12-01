@@ -20,7 +20,7 @@ internal sealed class Form
 
         /// <summary>The label in the player's language.</summary>
         public string Display = "";
-        public TextBox Box = EditorMenu.MakeBox();
+        public EditBox Box = new();
         public bool Quote;
     }
 
@@ -29,7 +29,7 @@ internal sealed class Form
     private string Name = "";
     private string Description = "";
     private List<Field> Fields = new();
-    private readonly TextBox RawBox = EditorMenu.MakeBox();
+    private readonly EditBox RawBox = new();
     private bool RawMode;
     private bool Choosing;
     private int Scroll;

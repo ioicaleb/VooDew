@@ -29,7 +29,7 @@ internal sealed class SongPicker
     private readonly string MusicBefore = Game1.getMusicTrackName();
     /// <summary>Whether the day's song was still waiting to start. Playing anything else cancels it.</summary>
     private readonly bool MorningSongWaiting = Game1.morningSongPlayAction != null;
-    private readonly TextBox SearchBox = EditorMenu.MakeBox();
+    private readonly EditBox SearchBox = new();
     private string Searched = "";
     private string Selected;
     private bool Previewed;

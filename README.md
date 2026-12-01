@@ -85,6 +85,8 @@ voodew set event 1234         mark an event seen (add 'off' to unmark it)
 
 Press **F7** (or type `voodew edit`) to open the editor. It works on the same draft files as the console tools, so you can switch between the editor and a text editor at any time.
 
+Text boxes work like the ones in other programs: click or use the arrow keys to edit anywhere, drag or hold Shift to select, and copy, cut, and paste.
+
 - **Drafts:** create a draft where you're standing, open one of yours, or copy a game event (`Location/EventId`) into a new draft to edit.
 - **Setup:** the location, event ID, music (**Choose...** opens a searchable list by song name that plays each one, including songs from other mods), camera position, the actors at the start, and the triggers. **Pick** hides the editor so you can click the spot on the map, and Escape cancels. Add an actor by typing their name and clicking where they stand. Triggers are chosen from a list with a description of each one.
 - **Commands:** every event command, grouped as Actor, Item, World, Speech, and Event. Hover over a command to see what it does, and click it to fill in its form and add it after the selected line. Select a line to edit, delete, or move it, and use Play from here to test from that line. The arrow keys move the selection.

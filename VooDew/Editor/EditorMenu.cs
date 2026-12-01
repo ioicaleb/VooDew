@@ -42,10 +42,10 @@ internal sealed class EditorMenu : IClickableMenu
     private readonly List<Button> Buttons = new();
     private readonly List<(string Text, Vector2 Position, Color Color)> Labels = new();
     private readonly List<ScrollList> Lists = new();
-    private readonly List<TextBox> VisibleBoxes = new();
+    private readonly List<EditBox> VisibleBoxes = new();
 
     // Persistent text fields, so typing survives a layout rebuild.
-    private readonly TextBox NewDraftBox, ImportBox, LocationBox, IdBox, MusicBox, ViewportBox, ActorBox;
+    private readonly EditBox NewDraftBox, ImportBox, LocationBox, IdBox, MusicBox, ViewportBox, ActorBox;
 
     private Tab CurrentTab = Tab.Drafts;
     private Draft? Draft;
@@ -64,13 +64,13 @@ internal sealed class EditorMenu : IClickableMenu
         : base(0, 0, 0, 0, showUpperRightCloseButton: true)
     {
         Host = host;
-        NewDraftBox = MakeBox();
-        ImportBox = MakeBox();
-        LocationBox = MakeBox();
-        IdBox = MakeBox();
-        MusicBox = MakeBox();
-        ViewportBox = MakeBox();
-        ActorBox = MakeBox();
+        NewDraftBox = new EditBox();
+        ImportBox = new EditBox();
+        LocationBox = new EditBox();
+        IdBox = new EditBox();
+        MusicBox = new EditBox();
+        ViewportBox = new EditBox();
+        ActorBox = new EditBox();
         if (draft != null)
             Open(draft);
         Layout();
@@ -200,7 +200,7 @@ internal sealed class EditorMenu : IClickableMenu
             Game1.mouseCursors, new Rectangle(337, 494, 12, 12), 4f);
 
         // A box that scrolls away or leaves the screen mustn't keep taking key presses.
-        foreach (TextBox box in VisibleBoxes)
+        foreach (EditBox box in VisibleBoxes)
             box.Selected = false;
         Buttons.Clear();
         Labels.Clear();
@@ -647,6 +647,8 @@ internal sealed class EditorMenu : IClickableMenu
     public override void update(GameTime time)
     {
         base.update(time);
+        foreach (EditBox box in VisibleBoxes)
+            box.Tick();
         Songs?.Update(this);
     }
 
@@ -694,7 +696,7 @@ internal sealed class EditorMenu : IClickableMenu
     internal void Label(string text, int x, int y, Color? color = null) =>
         Labels.Add((text, new Vector2(x, y), color ?? Game1.textColor));
 
-    internal void PlaceBox(TextBox box, int x, int y, int boxWidth)
+    internal void PlaceBox(EditBox box, int x, int y, int boxWidth)
     {
         box.X = x;
         box.Y = y;
@@ -712,9 +714,6 @@ internal sealed class EditorMenu : IClickableMenu
             addRow(i, new Rectangle(area.X, area.Y + (i - scroll) * rowHeight, area.Width, rowHeight - 4));
         Lists.Add(new ScrollList(area, max, getScroll, setScroll));
     }
-
-    internal static TextBox MakeBox() =>
-        new(Game1.content.Load<Texture2D>("LooseSprites\\textBox"), null, EditorFont.Small, Game1.textColor) { limitWidth = false };
 
     internal static string FirstWord(string command)
     {
@@ -750,8 +749,8 @@ internal sealed class EditorMenu : IClickableMenu
 
     public override void receiveLeftClick(int x, int y, bool playSound = true)
     {
-        foreach (TextBox box in VisibleBoxes)
-            box.Update();
+        foreach (EditBox box in VisibleBoxes)
+            box.Click(x, y);
         if (upperRightCloseButton.containsPoint(x, y))
         {
             exitThisMenu();
@@ -788,7 +787,7 @@ internal sealed class EditorMenu : IClickableMenu
         {
             if (key == Keys.Escape)
             {
-                foreach (TextBox box in VisibleBoxes)
+                foreach (EditBox box in VisibleBoxes)
                     box.Selected = false;
             }
             return;
@@ -812,7 +811,7 @@ internal sealed class EditorMenu : IClickableMenu
 
     protected override void cleanupBeforeExit()
     {
-        foreach (TextBox box in VisibleBoxes)
+        foreach (EditBox box in VisibleBoxes)
             box.Selected = false;
         Songs?.Finish();
         Songs = null;
@@ -848,7 +847,7 @@ internal sealed class EditorMenu : IClickableMenu
         }
         foreach ((string text, Vector2 position, Color color) in Labels)
             b.DrawString(EditorFont.Small, text, position, color);
-        foreach (TextBox box in VisibleBoxes)
+        foreach (EditBox box in VisibleBoxes)
             box.Draw(b, drawShadow: false);
 
         if (Status.Length > 0)

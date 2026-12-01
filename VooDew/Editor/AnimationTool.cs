@@ -33,7 +33,7 @@ internal sealed class AnimationTool : IClickableMenu
     private readonly Action<string, AnimationData> save;
 
     private readonly List<PlayableFrame> frames = new();
-    private readonly TextBox nameBox, timeBox;
+    private readonly EditBox nameBox, timeBox;
     private readonly List<(Rectangle Bounds, string Label, Action OnClick, bool Enabled)> buttons = new();
     private Rectangle sheetArea, listArea, previewArea;
     private int sheetScroll, listScroll, selected = -1;
@@ -63,8 +63,8 @@ internal sealed class AnimationTool : IClickableMenu
         if (texture == null)
             FindBlankFrames();
 
-        nameBox = MakeBox(name ?? "MyAnimation");
-        timeBox = MakeBox((start?.Duration ?? 150).ToString());
+        nameBox = new EditBox(name ?? "MyAnimation");
+        timeBox = new EditBox((start?.Duration ?? 150).ToString());
         if (start != null && AnimationParser.TryParseFrames(start, out List<PlayableFrame> parsed, out _))
         {
             frames.AddRange(parsed);
@@ -72,9 +72,6 @@ internal sealed class AnimationTool : IClickableMenu
         }
         Layout();
     }
-
-    private static TextBox MakeBox(string text) =>
-        new(Game1.content.Load<Texture2D>("LooseSprites\\textBox"), null, EditorFont.Small, Game1.textColor) { Text = text, limitWidth = false };
 
     private int NewFrameTime => int.TryParse(timeBox.Text, out int ms) && ms > 0 ? ms : 150;
 
@@ -157,8 +154,8 @@ internal sealed class AnimationTool : IClickableMenu
 
     public override void receiveLeftClick(int x, int y, bool playSound = true)
     {
-        nameBox.Update();
-        timeBox.Update();
+        nameBox.Click(x, y);
+        timeBox.Click(x, y);
         if (upperRightCloseButton.containsPoint(x, y))
         {
             exitThisMenu();
@@ -252,6 +249,8 @@ internal sealed class AnimationTool : IClickableMenu
 
     public override void update(GameTime time)
     {
+        nameBox.Tick();
+        timeBox.Tick();
         if (!playing || frames.Count == 0)
             return;
         previewElapsed += time.ElapsedGameTime.TotalMilliseconds;
