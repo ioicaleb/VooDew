@@ -210,7 +210,7 @@
   "menu.saved": "Saved {{name}}.",
   "menu.no_problems": "No problems found.",
   "menu.fix_before_play": "Saved, but can't play yet: {{error}}",
-  "menu.check_result": "{{errors}} error(s), {{warnings}} warning(s). Details are in the SMAPI console.",
+  "menu.check_result": "{{errors}} error(s), {{warnings}} warning(s). Point at a marked line to see why. Everything is in the SMAPI console.",
 
   "drafts.new": "New draft here (name):",
   "drafts.need_name": "Type a name for the draft first.",

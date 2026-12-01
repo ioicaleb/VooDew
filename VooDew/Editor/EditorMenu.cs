@@ -41,6 +41,9 @@ internal sealed class EditorMenu : IClickableMenu
     private const string AnimationCategory = "Animation";
     private const int RowHeight = 40;
 
+    /// <summary>Dark enough to read on the menu's cream, and apart from the red of an error.</summary>
+    private static readonly Color WarningColor = new(168, 84, 0);
+
     private readonly IEditorHost Host;
     private readonly List<Button> Buttons = new();
     private readonly List<(string Text, Vector2 Position, Color Color)> Labels = new();
@@ -605,7 +608,7 @@ internal sealed class EditorMenu : IClickableMenu
         VisibleCommands = Math.Max(1, listArea.Height / RowHeight);
         AddList(listArea, d.Commands.Count, () => CommandScroll, v => CommandScroll = v, (i, row) =>
         {
-            Color color = RowIssues.TryGetValue(i, out ValidationIssue? issue) ? (issue.Severity == IssueSeverity.Error ? Color.DarkRed : Color.DarkOrange) : Game1.textColor;
+            Color color = RowIssues.TryGetValue(i, out ValidationIssue? issue) ? (issue.Severity == IssueSeverity.Error ? Color.DarkRed : WarningColor) : Game1.textColor;
             string number = (i + EventScript.HeaderLength).ToString().PadLeft(3);
             AddRow(row, Fit($"{number}  {d.Commands[i]}", row.Width - 16), () => { SelectedRow = i; Layout(); }, selected: i == SelectedRow, color: color,
                 hover: issue?.Message ?? FindCommand(FirstWord(d.Commands[i]))?.Description);
