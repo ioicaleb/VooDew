@@ -152,6 +152,14 @@ public sealed class EventValidator
             issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.animation", new { error = animationError })));
         }
 
+        // Choice boxes don't replace @ with the player's name; their font draws it as an arrow. What each answer does comes
+        // after (break), and @ works in the dialogue there.
+        if (command.Name.Equals("quickQuestion", StringComparison.OrdinalIgnoreCase) || command.Name.Equals("question", StringComparison.OrdinalIgnoreCase))
+        {
+            if (command.Raw.Split("(break)")[0].Contains('@'))
+                issues.Add(ValidationIssue.At(command, IssueSeverity.Warning, I18n.Get("check.at_in_question")));
+        }
+
         // A location that doesn't exist breaks the event.
         if (command.Name.Equals("changeLocation", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 1 && !Game.IsLocation(command.Tokens[1]))
             issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.unknown_location", new { name = command.Tokens[1] })));

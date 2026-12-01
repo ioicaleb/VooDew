@@ -139,6 +139,7 @@
   "scene.not_hidden": "The player will see everyone jump to {{map}}. Before this, add globalFade and viewport -1000 -1000. After placing everyone, add viewport x y true to fade back in.",
   "scene.stays_dark": "The screen stays black in {{map}}. After placing everyone, add viewport x y true to fade back in.",
   "scene.off_map": "{{actor}} is still at ({{x}}, {{y}}), which isn't on the map in {{map}}, and can be seen from here. Add a warp before this.",
+  "check.at_in_question": "Questions and their answers can't show the player's name: @ appears as an arrow. Leave it out, or use the name in a speak before this.",
   "check.unknown_location": "There's no location named '{{name}}'. Check the spelling, like Town or SeedShop.",
   "check.unclosed_quote": "This command has an unclosed quote.",
   "check.short_header": "An event must start with music, viewport, and actor commands.",
