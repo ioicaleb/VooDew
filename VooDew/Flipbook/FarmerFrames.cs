@@ -1,6 +1,13 @@
+using StardewModdingAPI;
 using StardewValley;
 
 namespace Flipbook;
+
+/// <summary>The part of Free Yoga for Farmers' API used here.</summary>
+public interface IFarmerYogaApi
+{
+    bool IsPosing(Farmer farmer);
+}
 
 /// <summary>
 /// What each frame of the game's farmer sheet shows. The game draws the farmer's hair, hat, and arms separately, so
@@ -10,9 +17,16 @@ public static class FarmerFrames
 {
     private const int NoArms = -1, NormalArms = 6, SecondaryArms = 12;
 
+    private static IFarmerYogaApi? farmerYoga;
+
+    /// <summary>Connects to Free Yoga for Farmers if it's installed. Call once the game has launched.</summary>
+    public static void Connect(IModRegistry registry) => farmerYoga = registry.GetApi<IFarmerYogaApi>("ioicaleb.farmeryoga");
+
     /// <summary>Whether a farmer has the game's own sheet. Other sheets (like Free Yoga for Farmers') number frames their own way.</summary>
     public static bool UsesGameSheet(Farmer who) =>
-        who.FarmerRenderer.textureName.Value is { } name
+        // Its HD poses are drawn over the game's sheet, so the sheet's name alone doesn't show them.
+        farmerYoga?.IsPosing(who) != true
+        && who.FarmerRenderer.textureName.Value is { } name
         && (name.Contains("farmer_base", StringComparison.OrdinalIgnoreCase) || name.Contains("farmer_girl_base", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Which way the farmer faces in a frame: up, right, or down (a flipped right frame faces left).</summary>
