@@ -2,7 +2,7 @@
 
 VooDew helps Stardew Valley mod creators write, check, and replay events without restarting the game. It runs from the SMAPI console, inside a sandbox game that never touches your saves.
 
-**Requirements:** Stardew Valley 1.6.15 or later and SMAPI 4.0 or later.
+**Requirements:** Stardew Valley 1.6.15 or later and SMAPI 4.1.10 or later.
 
 ## Quick start
 
@@ -91,7 +91,7 @@ Text boxes work like the ones in other programs: click or use the arrow keys to 
 - **Setup:** the location, event ID, music (**Choose...** opens a searchable list by song name that plays each one, including songs from other mods), camera position, the actors at the start, and the triggers. **Pick** hides the editor so you can click the spot on the map, and Escape cancels. In the sandbox, it takes you to the scene's map first, and for a command, if the event visits several maps, arrows at the top of the screen (or the left and right arrow keys) move between them. Add an actor by typing their name and clicking where they stand. Triggers are chosen from a list with a description of each one.
 - **Commands:** search every event command by its name or what it does, or use the button beside the search to list one category (Actor, Item, World, Speech, Event, or Animation). Commands are checked as you add or change them. Hover over a command to see what it does, and click it to fill in its form and add it after the selected line. Select a line to edit, delete, or move it, and use Play from here to test from that line. The arrow keys move the selection.
 - **Forms:** one labeled box per argument. Text with spaces is quoted for you. Tile fields have a Pick button. **As text** switches to editing the whole line, for anything the form doesn't cover.
-- **Save, Check, and Play** are at the bottom. Check marks problem lines in red (errors) or orange (warnings), and the details go to the SMAPI console. Closing the editor saves your changes.
+- **Save, Check, and Play** are at the bottom. Check marks problem lines in red (errors) or orange (warnings). Hover over a marked line to see why. An event with errors saves, but doesn't play until they're fixed. Your changes are also saved when you close the editor, press Pick, open another draft, or close the game.
 
 Saving from the editor rewrites the draft file, so `#` comments you added by hand are lost.
 
@@ -111,8 +111,8 @@ entry to your clipboard. For the farmer (`voodew animate farmer`, or + New anima
 VooDew plays them itself. Your players do need it, so `voodew export` handles that for you:
 
 - The animations your event uses go into the exported `content.json`, named after your mod.
-- Flipbook (`ioicaleb.flipbook`) is added to `manifest.json` as a requirement. If you use an animation from another
-  mod, that mod is added too.
+- Flipbook (`ioicaleb.flipbook`) is added to `manifest.json` as a requirement. Mods whose
+  villagers, locations, music, items, or animations you use are added too, when VooDew can tell which mod they're from.
 - If you edit the exported `manifest.json` (your name, the mod's ID), exporting again keeps your changes.
 
 List Flipbook as a requirement on your mod page too. Players who don't have it get a message from SMAPI telling them to download it.
@@ -135,14 +135,14 @@ The keys can be changed in `config.json`.
 
 ## Translating VooDew
 
-All of VooDew's menus, messages, and command descriptions can be translated. The English text is in two files:
+All of VooDew's menus, messages, and command descriptions can be translated. The English text is in three files:
 
 - `i18n/default/ui.json`: the menus, buttons, and messages.
 - `i18n/default/catalog.json`: what each event command and trigger does, and the labels for their fields.
 - `i18n/default/flipbook.json`: animation errors from the animation code VooDew shares with Flipbook.
 
 To translate, make a folder for your language inside `i18n` (like `i18n/de` for German, `i18n/fr` for French, or
-`i18n/zh` for Chinese), copy both files into it, and change the text on the right side of each line. Keep these as
+`i18n/zh` for Chinese), copy all three files into it, and change the text on the right side of each line. Keep these as
 they are:
 
 - The keys on the left.

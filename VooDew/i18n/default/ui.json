@@ -218,6 +218,7 @@
   "menu.check_result": "{{errors}} error(s), {{warnings}} warning(s). Point at a marked line to see why. Everything is in the SMAPI console.",
 
   "drafts.new": "New draft here (name):",
+  "drafts.name_taken": "There's already a draft named '{{name}}'. Choose another name, or open it from the list.",
   "drafts.need_name": "Type a name for the draft first.",
   "drafts.import": "Open a game event (Location/EventId):",
   "drafts.yours": "Your drafts:",

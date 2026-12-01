@@ -1,14 +1,15 @@
 {
   "Name": "VooDew",
   "Author": "ioicaleb",
-  "Version": "0.2.0",
+  "Version": "0.2.0-beta.1",
   "Description": "In-game utility to create and adjust events",
   "UniqueID": "ioicaleb.voodew",
   "UpdateKeys": [
     "Nexus:CHANGE ME"
   ],
   "EntryDll": "VooDew.dll",
-  "MinimumApiVersion": "4.0.0",
+  "MinimumApiVersion": "4.1.10",
+  "MinimumGameVersion": "1.6.15",
   "Dependencies": [
     {
       "UniqueID": "ioicaleb.flipbook",

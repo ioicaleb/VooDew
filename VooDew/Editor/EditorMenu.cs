@@ -91,6 +91,7 @@ internal sealed class EditorMenu : IClickableMenu
 
     private void Open(Draft draft)
     {
+        LastOpened = new WeakReference<EditorMenu>(this);
         Draft = draft;
         Dirty = false;
         SelectedRow = draft.Commands.Count > 0 ? 0 : -1;
@@ -121,6 +122,23 @@ internal sealed class EditorMenu : IClickableMenu
         Apply(IdBox.Text.Trim(), Draft.Id, v => Draft.Id = v);
         Apply(MusicBox.Text.Trim().Length == 0 ? "none" : MusicBox.Text.Trim(), Draft.Music, v => Draft.Music = v);
         Apply(ViewportBox.Text.Trim(), Draft.Viewport, v => Draft.Viewport = v);
+    }
+
+    /// <summary>The editor used last, which may be hidden while a tile is picked or an animation is made.</summary>
+    private static WeakReference<EditorMenu>? LastOpened;
+
+    /// <summary>Saves any changes when the game closes, since menus aren't told about that.</summary>
+    internal static void SaveBeforeClosing()
+    {
+        if (LastOpened?.TryGetTarget(out EditorMenu? menu) == true)
+            menu.SaveChanges();
+    }
+
+    /// <summary>Saves if there's anything to save. Returns false if it couldn't be.</summary>
+    private bool SaveChanges()
+    {
+        ReadFields();
+        return !Dirty || Draft == null || Save();
     }
 
     private bool Save()
@@ -205,7 +223,8 @@ internal sealed class EditorMenu : IClickableMenu
     /// <summary>Hides the menu while the player clicks on the map, then brings it back.</summary>
     private void PickTile(string? actor, int facing, Action<int, int, int> done)
     {
-        ReadFields();
+        // If it can't be saved, the reason is in the status line when the editor comes back.
+        SaveChanges();
         Game1.activeClickableMenu = null;
         // Tiles are only right on the scene's own map. The sandbox goes there first, but a real save isn't moved around.
         string? location = SceneLocation();
@@ -383,6 +402,14 @@ internal sealed class EditorMenu : IClickableMenu
                 SetStatus(I18n.Get("drafts.need_name"), error: true);
                 return;
             }
+            if (Host.DraftNames().Contains(name, StringComparer.OrdinalIgnoreCase))
+            {
+                SetStatus(I18n.Get("drafts.name_taken", new { name }), error: true);
+                return;
+            }
+            // Opening a draft replaces the one that's open, so its changes are saved first.
+            if (!SaveChanges())
+                return;
             Point tile = Game1.player.TilePoint;
             Draft draft = Core.Draft.New(name, Game1.currentLocation.Name, tile.X, tile.Y);
             try
@@ -402,6 +429,8 @@ internal sealed class EditorMenu : IClickableMenu
         PlaceBox(ImportBox, fieldX, y, boxWidth);
         AddButton(fieldX + boxWidth + 16, y, I18n.Get("button.import"), () =>
         {
+            if (!SaveChanges())
+                return;
             try
             {
                 // A draft's name works here too, even written like a game event (Town/Test3).
@@ -435,6 +464,9 @@ internal sealed class EditorMenu : IClickableMenu
         AddList(new Rectangle(area.X, y, area.Width, area.Bottom - y), names.Count, () => DraftScroll, v => DraftScroll = v,
             (i, row) => AddRow(row, Fit(names[i], row.Width - 16), () =>
             {
+                // Before loading, in case it's the draft that's already open.
+                if (!SaveChanges())
+                    return;
                 try
                 {
                     Open(Host.LoadDraft(names[i]));
@@ -736,7 +768,7 @@ internal sealed class EditorMenu : IClickableMenu
     {
         // With no villagers in the lineup, animate the farmer.
         string actor = DefaultActor() ?? "farmer";
-        ReadFields();
+        SaveChanges();
         if (!Host.Animations.TryOpenTool(actor, null, () =>
             {
                 Game1.activeClickableMenu = this;
@@ -988,9 +1020,7 @@ internal sealed class EditorMenu : IClickableMenu
             box.Selected = false;
         Songs?.Finish();
         Songs = null;
-        ReadFields();
-        if (Dirty && Draft != null)
-            Save();
+        SaveChanges();
     }
 
     public override void draw(SpriteBatch b)

@@ -51,6 +51,14 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     /// <summary>Saves from the editor menu shouldn't trigger auto-replay; it has its own Play button.</summary>
     private DateTime IgnoreDraftChangesUntil;
 
+    /// <summary>SMAPI disposes each mod as the game closes. The game's own Exiting event isn't raised.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            EditorMenu.SaveBeforeClosing();
+        base.Dispose(disposing);
+    }
+
     public override void Entry(IModHelper helper)
     {
         helper.Events.GameLoop.GameLaunched += (_, _) => Flipbook.FarmerFrames.Connect(helper.ModRegistry);
@@ -430,7 +438,9 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             throw new VooDewException(I18n.Get("error.bad_file_name", new { name = draft.Name }));
         Directory.CreateDirectory(DraftFolder);
         IgnoreDraftChangesUntil = DateTime.UtcNow.AddSeconds(1);
-        File.WriteAllText(path, draft.ToText());
+        // Written beside it first, so a crash partway can't leave half a draft.
+        File.WriteAllText(path + ".tmp", draft.ToText());
+        File.Move(path + ".tmp", path, overwrite: true);
     }
 
     /// <summary>Copies a game event into a new draft so it can be edited.</summary>
