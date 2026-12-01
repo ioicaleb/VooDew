@@ -26,6 +26,9 @@ internal sealed class EditBox : TextBox
     /// <summary>The text after the last edit made here. If it's different now, a menu has replaced it.</summary>
     private string known = "";
 
+    /// <summary>Shown faintly while the box is empty and isn't being typed in.</summary>
+    public string Placeholder = "";
+
     private readonly HashSet<Keys> wasDown = new();
     private Keys held;
     private double nextRepeat;
@@ -312,6 +315,9 @@ internal sealed class EditBox : TextBox
             b.Draw(Game1.staminaRect, new Rectangle(x, Y + 8, (int)TextWidth(from, to), 32), Color.CornflowerBlue * 0.5f);
         }
         b.DrawString(Font, Text[firstShown..last], new Vector2(left, Y + 12), TextColor);
+
+        if (Text.Length == 0 && !Selected && Placeholder.Length > 0)
+            b.DrawString(Font, EditorMenu.Fit(Placeholder, RoomForText), new Vector2(left, Y + 12), TextColor * 0.5f);
 
         // Steady just after it moves, so it can be followed.
         if (Selected && (Now - movedAt) % 1000 < 500)

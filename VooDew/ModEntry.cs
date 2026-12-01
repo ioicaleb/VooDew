@@ -442,6 +442,8 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         return Log(Validator.Validate(script), script);
     }
 
+    public List<ValidationIssue> CheckQuietly(Draft draft) => Validator.Validate(EventScript.FromDraft(draft.ToText()));
+
     public void PlayDraft(string name, int fromCommand)
     {
         try

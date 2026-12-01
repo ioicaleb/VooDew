@@ -21,6 +21,9 @@ internal interface IEditorHost
     void SaveDraft(Draft draft);
     Draft ImportEvent(string target);
     List<ValidationIssue> CheckDraft(string name);
+
+    /// <summary>Checks a draft as it is now, without saving it or writing to the console.</summary>
+    List<ValidationIssue> CheckQuietly(Draft draft);
     void PlayDraft(string name, int fromCommand);
 }
 
@@ -45,18 +48,22 @@ internal sealed class EditorMenu : IClickableMenu
     private readonly List<EditBox> VisibleBoxes = new();
 
     // Persistent text fields, so typing survives a layout rebuild.
-    private readonly EditBox NewDraftBox, ImportBox, LocationBox, IdBox, MusicBox, ViewportBox, ActorBox;
+    private readonly EditBox NewDraftBox, ImportBox, LocationBox, IdBox, MusicBox, ViewportBox, ActorBox, CommandSearchBox;
 
     private Tab CurrentTab = Tab.Drafts;
     private Draft? Draft;
     private bool Dirty;
     private string Status = "";
     private Color StatusColor = Game1.textColor;
-    private string Category = "Actor";
+
+    /// <summary>The category shown, or empty for every command.</summary>
+    private string Category = "";
+    private bool ChoosingCategory;
+    private string CommandSearched = "";
     private int SelectedRow = -1;
     private int VisibleCommands = 1;
     private int ActorScroll, DraftScroll, CatalogScroll, CommandScroll, TriggerScroll;
-    private Dictionary<int, IssueSeverity> RowIssues = new();
+    private readonly Dictionary<int, ValidationIssue> RowIssues = new();
     private Form? OpenForm;
     private SongPicker? Songs;
 
@@ -71,6 +78,7 @@ internal sealed class EditorMenu : IClickableMenu
         MusicBox = new EditBox();
         ViewportBox = new EditBox();
         ActorBox = new EditBox();
+        CommandSearchBox = new EditBox { Placeholder = I18n.Get("commands.search") };
         if (draft != null)
             Open(draft);
         Layout();
@@ -136,19 +144,29 @@ internal sealed class EditorMenu : IClickableMenu
         if (Draft == null || !Save())
             return;
         List<ValidationIssue> issues = Host.CheckDraft(Draft.Name);
-        RowIssues = new Dictionary<int, IssueSeverity>();
-        foreach (ValidationIssue issue in issues)
-        {
-            if (issue.Command >= 0)
-            {
-                int row = issue.Command - EventScript.HeaderLength;
-                if (!RowIssues.TryGetValue(row, out IssueSeverity existing) || issue.Severity > existing)
-                    RowIssues[row] = issue.Severity;
-            }
-        }
+        MarkRows(issues);
         int errors = issues.Count(i => i.Severity == IssueSeverity.Error);
         SetStatus(issues.Count == 0 ? I18n.Get("menu.no_problems") : I18n.Get("menu.check_result", new { errors, warnings = issues.Count - errors }),
             error: errors > 0);
+    }
+
+    private void MarkRows(List<ValidationIssue> issues)
+    {
+        RowIssues.Clear();
+        foreach (ValidationIssue issue in issues.Where(i => i.Command >= EventScript.HeaderLength))
+        {
+            int row = issue.Command - EventScript.HeaderLength;
+            if (!RowIssues.TryGetValue(row, out ValidationIssue? existing) || issue.Severity > existing.Severity)
+                RowIssues[row] = issue;
+        }
+    }
+
+    /// <summary>Updates the marked commands after a change, and says what's wrong with one that was just added or edited.</summary>
+    private void Recheck(int changedRow = -1)
+    {
+        MarkRows(Host.CheckQuietly(Draft!));
+        if (RowIssues.TryGetValue(changedRow, out ValidationIssue? issue))
+            SetStatus(issue.Message, error: true);
     }
 
     private void Play(int fromRow)
@@ -510,19 +528,47 @@ internal sealed class EditorMenu : IClickableMenu
         int y = area.Y;
         int leftWidth = Math.Min(480, area.Width * 2 / 5);
 
-        // Left: the catalog by category.
-        var tabs = Categories.Append(AnimationCategory).Select(category => new FlowButton(I18n.Get("category." + category),
-            () => { Category = category; CatalogScroll = 0; Layout(); }, Selected: Category == category)).ToList();
-        int tabsHeight = FlowHeight(tabs, leftWidth);
-        AddFlow(tabs, area.X, y, leftWidth);
-        Rectangle catalogArea = new(area.X, y + tabsHeight + 8, leftWidth, area.Bottom - y - tabsHeight - 8);
-        if (Category == AnimationCategory)
-            LayoutAnimations(catalogArea);
+        // Left: the catalog. Searching looks through every category.
+        string term = CommandSearchBox.Text.Trim();
+        string categoryLabel = CategoryName(Category);
+        int categoryWidth = ButtonWidth(categoryLabel, small: true);
+        PlaceBox(CommandSearchBox, area.X, y, leftWidth - categoryWidth - 8);
+        AddButton(area.X + leftWidth - categoryWidth, y + 4, categoryLabel, () =>
+        {
+            ChoosingCategory = !ChoosingCategory;
+            CommandSearchBox.Text = CommandSearched = "";
+            CatalogScroll = 0;
+            Layout();
+        }, selected: ChoosingCategory, small: true);
+
+        Rectangle catalogArea = new(area.X, y + 56, leftWidth, area.Bottom - y - 56);
+        if (ChoosingCategory && term.Length == 0)
+        {
+            List<string> choices = Categories.Append(AnimationCategory).Prepend("").ToList();
+            AddList(catalogArea, choices.Count, () => CatalogScroll, v => CatalogScroll = v, (i, row) =>
+                AddRow(row, Fit(CategoryName(choices[i]), row.Width - 16), () =>
+                {
+                    Category = choices[i];
+                    ChoosingCategory = false;
+                    CatalogScroll = 0;
+                    Layout();
+                }, selected: choices[i] == Category));
+        }
         else
         {
-            var commands = Host.Catalog.Commands.Where(c => c.Category == Category).OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
-            AddList(catalogArea, commands.Count, () => CatalogScroll, v => CatalogScroll = v,
-                (i, row) => AddRow(row, Fit(commands[i].Name, row.Width - 16), () => OpenCommandForm(commands[i], -1), hover: commands[i].Description));
+            List<CatalogRow> rows = CatalogRows(term);
+            if (rows.Count == 0)
+                Label(I18n.Get("commands.none_found"), catalogArea.X + 8, catalogArea.Y + 6);
+            bool mixed = term.Length > 0 || Category.Length == 0;
+            AddList(catalogArea, rows.Count, () => CatalogScroll, v => CatalogScroll = v, (i, row) =>
+            {
+                // With several categories in one list, each command says which it's from.
+                string category = mixed ? CategoryName(rows[i].Category) : "";
+                int room = row.Width - 16 - (mixed ? TextWidth(category) + 16 : 0);
+                AddRow(row, Fit(rows[i].Label, room), rows[i].OnClick, hover: rows[i].Hover);
+                if (mixed)
+                    Label(category, row.Right - 8 - TextWidth(category), row.Y + 6, Game1.textColor * 0.5f);
+            });
         }
 
         // Right: the event's commands.
@@ -532,7 +578,7 @@ internal sealed class EditorMenu : IClickableMenu
         var actions = new List<FlowButton>
         {
             new(I18n.Get("button.edit"), () => OpenCommandForm(FindCommand(FirstWord(d.Commands[SelectedRow])), SelectedRow), hasRow),
-            new(I18n.Get("button.delete"), () => { d.Commands.RemoveAt(SelectedRow); SelectedRow = Math.Min(SelectedRow, d.Commands.Count - 1); Dirty = true; Layout(); }, hasRow),
+            new(I18n.Get("button.delete"), () => { d.Commands.RemoveAt(SelectedRow); SelectedRow = Math.Min(SelectedRow, d.Commands.Count - 1); Dirty = true; Recheck(); Layout(); }, hasRow),
             new(I18n.Get("button.up"), () => Swap(SelectedRow, SelectedRow - 1), hasRow && SelectedRow > 0),
             new(I18n.Get("button.down"), () => Swap(SelectedRow, SelectedRow + 1), hasRow && SelectedRow < d.Commands.Count - 1),
             new(I18n.Get("button.prev"), () => MoveSelection(-1), hasRow && SelectedRow > 0),
@@ -544,10 +590,10 @@ internal sealed class EditorMenu : IClickableMenu
         VisibleCommands = Math.Max(1, listArea.Height / RowHeight);
         AddList(listArea, d.Commands.Count, () => CommandScroll, v => CommandScroll = v, (i, row) =>
         {
-            Color color = RowIssues.TryGetValue(i, out IssueSeverity s) ? (s == IssueSeverity.Error ? Color.DarkRed : Color.DarkOrange) : Game1.textColor;
+            Color color = RowIssues.TryGetValue(i, out ValidationIssue? issue) ? (issue.Severity == IssueSeverity.Error ? Color.DarkRed : Color.DarkOrange) : Game1.textColor;
             string number = (i + EventScript.HeaderLength).ToString().PadLeft(3);
             AddRow(row, Fit($"{number}  {d.Commands[i]}", row.Width - 16), () => { SelectedRow = i; Layout(); }, selected: i == SelectedRow, color: color,
-                hover: FindCommand(FirstWord(d.Commands[i]))?.Description);
+                hover: issue?.Message ?? FindCommand(FirstWord(d.Commands[i]))?.Description);
         });
 
         AddFlow(actions, rx, area.Bottom - actionsHeight, rightWidth);
@@ -559,6 +605,7 @@ internal sealed class EditorMenu : IClickableMenu
         (commands[a], commands[b]) = (commands[b], commands[a]);
         SelectedRow = b;
         Dirty = true;
+        Recheck();
         KeepSelectionVisible();
         Layout();
     }
@@ -606,21 +653,45 @@ internal sealed class EditorMenu : IClickableMenu
             : null;
     }
 
-    /// <summary>The Animation category: make a new animation, stop one, or play any loaded animation.</summary>
-    private void LayoutAnimations(Rectangle area)
+    private sealed record CatalogRow(string Label, string Category, Action OnClick, string? Hover);
+
+    private static string CategoryName(string category) => I18n.Get(category.Length == 0 ? "category.all" : "category." + category);
+
+    /// <summary>The commands that can be added: everything matching the search, or else the chosen category. Commands
+    /// with the search in their name come before ones with it only in their description.</summary>
+    private List<CatalogRow> CatalogRows(string term)
     {
-        var rows = new List<(string Label, Action OnClick, string? Hover)>
+        List<CatalogRow> rows = Host.Catalog.Commands
+            .Select(c => new CatalogRow(c.Name, c.Category, () => OpenCommandForm(c, -1), c.Description))
+            .Concat(AnimationRows())
+            .ToList();
+        if (term.Length == 0)
         {
-            (I18n.Get("anim.new"), NewAnimation, I18n.Get("anim.new_hover")),
-            (StopAnimation.Name, () => OpenCommandForm(StopAnimation, -1, $"stopAnimation {SelectedActor() ?? "farmer"}"), StopAnimation.Description),
-        };
+            // The Animation category keeps its own order, with the tool first.
+            return Category == AnimationCategory ? rows.Where(r => r.Category == Category).ToList()
+                : rows.Where(r => Category.Length == 0 || r.Category == Category).OrderBy(r => r.Label, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+        bool InName(CatalogRow r) => r.Label.Contains(term, StringComparison.CurrentCultureIgnoreCase);
+        return rows
+            .Where(r => InName(r) || r.Hover?.Contains(term, StringComparison.CurrentCultureIgnoreCase) == true)
+            .OrderBy(r => r.Label.StartsWith(term, StringComparison.CurrentCultureIgnoreCase) ? 0 : InName(r) ? 1 : 2)
+            .ThenBy(r => r.Label, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>The Animation category: make a new animation, stop one, or play any loaded animation.</summary>
+    private IEnumerable<CatalogRow> AnimationRows()
+    {
+        yield return new(I18n.Get("anim.new"), AnimationCategory, NewAnimation, I18n.Get("anim.new_hover"));
+        yield return new(StopAnimation.Name, AnimationCategory,
+            () => OpenCommandForm(StopAnimation, -1, $"stopAnimation {SelectedActor() ?? "farmer"}"), StopAnimation.Description);
         foreach (string id in Host.Animations.Ids())
         {
             string name = id[(id.LastIndexOf('_') + 1)..];
-            rows.Add(($"{PlayAnimation.Name} {name}", () => OpenCommandForm(PlayAnimation, -1, $"playAnimation {SelectedActor() ?? "farmer"} {name}"),
-                AnimationLibrary.IsDraft(id) ? I18n.Get("anim.draft_hover") : id));
+            yield return new($"{PlayAnimation.Name} {name}", AnimationCategory,
+                () => OpenCommandForm(PlayAnimation, -1, $"playAnimation {SelectedActor() ?? "farmer"} {name}"),
+                AnimationLibrary.IsDraft(id) ? I18n.Get("anim.draft_hover") : id);
         }
-        AddList(area, rows.Count, () => CatalogScroll, v => CatalogScroll = v, (i, row) => AddRow(row, Fit(rows[i].Label, row.Width - 16), rows[i].OnClick, hover: rows[i].Hover));
     }
 
     /// <summary>The villager an animation is probably for: the one in the selected command, or the first in the lineup.</summary>
@@ -676,6 +747,7 @@ internal sealed class EditorMenu : IClickableMenu
                 KeepSelectionVisible();
             }
             Dirty = true;
+            Recheck(SelectedRow);
         });
         Layout();
     }
@@ -720,6 +792,14 @@ internal sealed class EditorMenu : IClickableMenu
         foreach (EditBox box in VisibleBoxes)
             box.Tick();
         Songs?.Update(this);
+        if (CommandSearchBox.Text != CommandSearched && CurrentTab == Tab.Commands && OpenForm == null && Songs == null)
+        {
+            CommandSearched = CommandSearchBox.Text;
+            CatalogScroll = 0;
+            bool typing = CommandSearchBox.Selected;
+            Layout();
+            CommandSearchBox.Selected = typing; // a new layout deselects every box
+        }
     }
 
     internal void HidePick(string? actor, Action<int, int, int> done) => PickTile(actor, 2, done);

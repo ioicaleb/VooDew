@@ -192,6 +192,7 @@
   "button.as_text": "As text",
   "button.as_fields": "As fields",
 
+  "category.all": "All",
   "category.Actor": "Actor",
   "category.Item": "Item",
   "category.World": "World",
@@ -215,6 +216,8 @@
   "setup.music": "Music",
   "songs.heading": "Click a song to hear it.",
   "songs.selected": "Selected: {{song}}",
+  "commands.search": "Search commands",
+  "commands.none_found": "No commands match.",
   "songs.search": "Search",
   "songs.none_found": "No songs match.",
   "songs.use": "Use this song",
