@@ -168,6 +168,7 @@ internal sealed class EditorMenu : IClickableMenu
     private void Recheck(int changedRow = -1)
     {
         MarkRows(Host.CheckQuietly(Draft!));
+        SetStatus(""); // the last check's result no longer applies
         if (RowIssues.TryGetValue(changedRow, out ValidationIssue? issue))
         {
             SetStatus(issue.Message, error: true);
