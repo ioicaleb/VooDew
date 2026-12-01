@@ -81,13 +81,13 @@ public static class ContentPatcherExporter
 
     /// <summary>
     /// Writes the manifest. An existing one keeps everything the creator filled in; only the dependencies VooDew manages
-    /// change: Flipbook is added when the event plays animations and removed when it no longer does, and mods whose
-    /// animations it borrows are added.
+    /// change: Flipbook is added when the event plays animations and removed when it no longer does, and mods the
+    /// event needs are added.
     /// </summary>
     /// <param name="existing">The current manifest.json, or null to start a new one.</param>
     /// <param name="name">The draft's name.</param>
     /// <param name="usesFlipbook">Whether the event uses playAnimation.</param>
-    /// <param name="otherMods">Other mods the event's animations come from.</param>
+    /// <param name="otherMods">Other mods the event needs, for its villagers, locations, animations, and so on.</param>
     public static string ToManifest(string? existing, string name, bool usesFlipbook, IEnumerable<string> otherMods)
     {
         JsonObject manifest;

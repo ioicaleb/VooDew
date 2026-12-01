@@ -357,9 +357,24 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
                 Monitor.Log(I18n.Get("warn.export_unknown_owner", new { name = animation, id }), LogLevel.Warn);
         }
 
+        // So do the mods that add the event's villagers, locations, music, sounds, and items.
+        if (Context.IsWorldReady)
+        {
+            ModFinder.Result needed = new ModFinder(Helper, Monitor).Find(script, packId);
+            foreach ((string mod, string thing) in needed.Mods)
+            {
+                otherMods.Add(mod);
+                Monitor.Log(I18n.Get("log.export_needs_mod", new { mod, thing }), LogLevel.Info);
+            }
+            foreach (string thing in needed.Unknown)
+                Monitor.Log(I18n.Get("warn.export_unknown_mod", new { thing }), LogLevel.Warn);
+        }
+        else
+            Monitor.Log(I18n.Get("warn.export_no_world"), LogLevel.Warn);
+
         string path = Path.Combine(folder, "content.json");
         File.WriteAllText(path, ContentPatcherExporter.ToJson(script, copied));
-        File.WriteAllText(manifestPath, ContentPatcherExporter.ToManifest(oldManifest, name, used.Count > 0, otherMods.Distinct()));
+        File.WriteAllText(manifestPath, ContentPatcherExporter.ToManifest(oldManifest, name, used.Count > 0, otherMods.Distinct(StringComparer.OrdinalIgnoreCase)));
         Monitor.Log(I18n.Get("log.exported", new { path }), LogLevel.Info);
         if (oldManifest == null)
             Monitor.Log(I18n.Get("log.manifest_created", new { path = manifestPath }), LogLevel.Info);
