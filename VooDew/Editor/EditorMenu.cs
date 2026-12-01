@@ -169,7 +169,11 @@ internal sealed class EditorMenu : IClickableMenu
     {
         MarkRows(Host.CheckQuietly(Draft!));
         if (RowIssues.TryGetValue(changedRow, out ValidationIssue? issue))
+        {
             SetStatus(issue.Message, error: true);
+            if (issue.Severity == IssueSeverity.Warning)
+                StatusColor = WarningColor;
+        }
     }
 
     private void Play(int fromRow)
