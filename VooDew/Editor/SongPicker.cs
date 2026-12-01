@@ -52,7 +52,12 @@ internal sealed class SongPicker
         void Add(string id, string? title)
         {
             if (seen.Add(id) && Game1.soundBank.Exists(id))
-                songs.Add(new Song(id, string.IsNullOrWhiteSpace(title) ? id : title));
+            {
+                // SMAPI's text for a translation the mod left out.
+                if (string.IsNullOrWhiteSpace(title) || title.StartsWith("(no translation:", StringComparison.Ordinal))
+                    title = id[(id.LastIndexOf('_') + 1)..];
+                songs.Add(new Song(id, title));
+            }
         }
 
         // The jukebox's songs, including other mods'. The game marks ones it hides from the jukebox this way.
