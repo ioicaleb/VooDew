@@ -166,9 +166,57 @@ internal sealed class EditorMenu : IClickableMenu
     {
         ReadFields();
         Game1.activeClickableMenu = null;
-        // Tiles are only right on the event's own map. It's still allowed, since events can change location.
-        string? warning = Draft != null && !Draft.Location.Equals(Game1.currentLocation.Name, StringComparison.OrdinalIgnoreCase)
-            ? I18n.Get("pick.other_map", new { location = Draft.Location, here = Game1.currentLocation.Name }) : null;
+        // Tiles are only right on the scene's own map. The sandbox goes there first, but a real save isn't moved around.
+        string? location = SceneLocation();
+        bool elsewhere = location != null && !location.Equals(Game1.currentLocation.Name, StringComparison.OrdinalIgnoreCase);
+        if (elsewhere && Sandbox.IsActive && !Game1.eventUp && Game1.getLocationFromName(location) != null)
+        {
+            Point tile = ArrivalTile(location!);
+            LocationRequest request = Game1.getLocationRequest(location);
+            request.OnWarp += () => StartPick(actor, facing, done, null);
+            Game1.warpFarmer(request, tile.X, tile.Y, 2);
+            return;
+        }
+        StartPick(actor, facing, done, elsewhere ? I18n.Get("pick.other_map", new { location, here = Game1.currentLocation.Name }) : null);
+    }
+
+    /// <summary>The map the scene is on at the command being filled in, or at the start for the Setup tab. Null when it's
+    /// on a temporary map, which can't be visited.</summary>
+    private string? SceneLocation()
+    {
+        string? location = Draft?.Location;
+        if (Draft == null || OpenForm == null || CurrentTab != Tab.Commands)
+            return location;
+        // With nothing selected, the new command goes at the end.
+        foreach (string command in SelectedRow >= 0 ? Draft.Commands.Take(SelectedRow + 1) : Draft.Commands)
+        {
+            IReadOnlyList<string> tokens = EventScript.Tokenize(command);
+            if (tokens.Count < 2)
+                continue;
+            if (tokens[0].Equals("changeLocation", StringComparison.OrdinalIgnoreCase))
+                location = tokens[1];
+            else if (tokens[0].Equals("changeToTemporaryMap", StringComparison.OrdinalIgnoreCase))
+                location = null;
+        }
+        return location;
+    }
+
+    /// <summary>Where the player arrives to pick a tile: the camera's starting spot, or the map's usual entrance.</summary>
+    private Point ArrivalTile(string location)
+    {
+        string[] camera = Draft!.Viewport.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (location.Equals(Draft.Location, StringComparison.OrdinalIgnoreCase) && camera.Length >= 2
+            && int.TryParse(camera[0], out int cx) && int.TryParse(camera[1], out int cy) && cx > 0 && cy > 0)
+        {
+            return new Point(cx, cy);
+        }
+        int x = 0, y = 0;
+        Utility.getDefaultWarpLocation(location, ref x, ref y);
+        return new Point(x, y);
+    }
+
+    private void StartPick(string? actor, int facing, Action<int, int, int> done, string? warning)
+    {
         Host.Pick.PickFor(actor, facing, (x, y, f) =>
         {
             done(x, y, f);

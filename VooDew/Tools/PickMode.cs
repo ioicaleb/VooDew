@@ -89,6 +89,13 @@ internal sealed class PickMode
         if (e.Button != SButton.MouseLeft)
             return;
 
+        // While the screen fades in, the camera can still move under the cursor.
+        if (EventPlayer.IsChangingScreens)
+        {
+            Helper.Input.Suppress(e.Button);
+            return;
+        }
+
         Helper.Input.Suppress(e.Button);
         int x = (int)e.Cursor.Tile.X, y = (int)e.Cursor.Tile.Y;
         string text = Actor == null ? $"{x} {y}" : $"{Actor} {x} {y} {Facing}";
