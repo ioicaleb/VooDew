@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
@@ -167,22 +168,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     {
         if (!Context.IsWorldReady || Game1.getLocationFromName(location) is not { Map: not null } loc)
             return null;
-        xTile.Layers.Layer back = loc.Map.RequireLayer("Back");
-        return (x, y) =>
-            x < 0 || y < 0 || x >= back.LayerWidth || y >= back.LayerHeight || back.Tiles[x, y] == null ? TileState.OffMap
-            : loc.isTilePassable(new Microsoft.Xna.Framework.Vector2(x, y)) && !HasPlant(loc, x, y) ? TileState.Open
-            : TileState.Blocked;
-    }
-
-    /// <summary>Whether a bush or tree is on the tile. They aren't part of the map's own tiles. Trees on the farm are
-    /// left out, since they're different in every save.</summary>
-    private static bool HasPlant(GameLocation location, int x, int y)
-    {
-        var tile = new Microsoft.Xna.Framework.Rectangle(x * Game1.tileSize, y * Game1.tileSize, Game1.tileSize, Game1.tileSize);
-        return location.largeTerrainFeatures.Any(p => !p.isPassable() && p.getBoundingBox().Intersects(tile))
-            || (location is not Farm && location.terrainFeatures.TryGetValue(new Microsoft.Xna.Framework.Vector2(x, y), out var plant)
-                && plant is StardewValley.TerrainFeatures.Tree or StardewValley.TerrainFeatures.FruitTree
-                && !plant.isPassable());
+        return (x, y) => MapTiles.State(loc, x, y);
     }
 
     private void OnCommand(string command, string[] args)
@@ -250,10 +236,20 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             throw new VooDewException(I18n.Get("error.draft_exists", new { name, path }));
         if (!IsLocation(location))
             throw new VooDewException(I18n.Get("check.unknown_location", new { name = location }));
+        // Town's bench, unless the event is somewhere else, where that spot may not even exist.
+        Point farmer = new(64, 16), lewis = new(64, 18), camera = new(64, 15);
+        if (!location.Equals("Town", StringComparison.OrdinalIgnoreCase) && Context.IsWorldReady
+            && Game1.getLocationFromName(location) is { Map: not null } map)
+        {
+            camera = farmer = MapTiles.Entrance(map);
+            lewis = MapTiles.NearestOpen(map, new Point(farmer.X, farmer.Y + 2));
+            if (lewis == farmer)
+                lewis = MapTiles.NearestOpen(map, new Point(farmer.X, farmer.Y - 2));
+        }
         Directory.CreateDirectory(DraftFolder);
         File.WriteAllText(path,
             Draft.Comment() + $"location: {location}\nid: {{{{ModId}}}}_{name}\nconditions:\n---\n"
-            + "continue\n64 15\nfarmer 64 16 2 Lewis 64 18 0\nskippable\npause 1000\nspeak Lewis \"Hello, @!\"\npause 500\nend\n");
+            + $"continue\n{camera.X} {camera.Y}\nfarmer {farmer.X} {farmer.Y} 2 Lewis {lewis.X} {lewis.Y} 0\nskippable\npause 1000\nspeak Lewis \"Hello, @!\"\npause 500\nend\n");
         Monitor.Log(I18n.Get("log.created", new { path }), LogLevel.Info);
     }
 

@@ -221,15 +221,16 @@ internal sealed class EditorMenu : IClickableMenu
     /// <summary>Where the player arrives to pick a tile: the camera's starting spot, or the map's usual entrance.</summary>
     private Point ArrivalTile(string location)
     {
+        GameLocation map = Game1.getLocationFromName(location);
         string[] camera = Draft!.Viewport.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (location.Equals(Draft.Location, StringComparison.OrdinalIgnoreCase) && camera.Length >= 2
             && int.TryParse(camera[0], out int cx) && int.TryParse(camera[1], out int cy) && cx > 0 && cy > 0)
         {
-            return new Point(cx, cy);
+            // The player needs somewhere to stand, and the camera may be over a wall, or off this map.
+            if (MapTiles.State(map, cx, cy) != TileState.OffMap)
+                return MapTiles.NearestOpen(map, new Point(cx, cy));
         }
-        int x = 0, y = 0;
-        Utility.getDefaultWarpLocation(location, ref x, ref y);
-        return new Point(x, y);
+        return MapTiles.Entrance(map);
     }
 
     private void StartPick(string? actor, int facing, Action<int, int, int> done, string? warning)
