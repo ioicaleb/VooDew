@@ -5,7 +5,7 @@
   "Description": "In-game utility to create and adjust events",
   "UniqueID": "ioicaleb.voodew",
   "UpdateKeys": [
-    "Nexus:CHANGE ME"
+    "Nexus:56292"
   ],
   "EntryDll": "VooDew.dll",
   "MinimumApiVersion": "4.1.10",
