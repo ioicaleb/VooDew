@@ -173,6 +173,21 @@ internal sealed class EditorMenu : IClickableMenu
     {
         if (Draft == null || !Save())
             return;
+        // An event with errors doesn't play, so stay here and go to the first one.
+        List<ValidationIssue> issues = Host.CheckQuietly(Draft);
+        if (issues.FirstOrDefault(i => i.Severity == IssueSeverity.Error) is { } error)
+        {
+            MarkRows(issues);
+            if (error.Command >= EventScript.HeaderLength)
+            {
+                CurrentTab = Tab.Commands;
+                SelectedRow = error.Command - EventScript.HeaderLength;
+                KeepSelectionVisible();
+            }
+            SetStatus(I18n.Get("menu.fix_before_play", new { error = error.Message }), error: true);
+            Layout();
+            return;
+        }
         string name = Draft.Name;
         int from = fromRow <= 0 ? 0 : fromRow + EventScript.HeaderLength;
         exitThisMenu();
