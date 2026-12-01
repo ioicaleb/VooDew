@@ -29,6 +29,9 @@ internal sealed class Sandbox
     private bool Begun;
     private int FramesShown;
 
+    /// <summary>Loaded beforehand: the first day loads content on another thread, so drawing can't load any then.</summary>
+    private Texture2D? LoadingArt;
+
     public Sandbox(IModHelper helper, IMonitor monitor, Harmony harmony)
     {
         Helper = helper;
@@ -73,6 +76,7 @@ internal sealed class Sandbox
         Loading = true;
         Begun = false;
         FramesShown = 0;
+        LoadingArt = Game1.content.Load<Texture2D>("Maps\\townInterior");
         error = "";
         return true;
     }
@@ -128,7 +132,8 @@ internal sealed class Sandbox
         SpriteBatch b = e.SpriteBatch;
         Rectangle screen = Game1.graphics.GraphicsDevice.Viewport.Bounds;
         b.Draw(Game1.staminaRect, screen, Color.Black);
-        DrawCauldron(b, new Vector2(screen.Width / 2f, screen.Height / 2f - 110), 3f);
+        if (LoadingArt is { IsDisposed: false })
+            DrawCauldron(b, LoadingArt, new Vector2(screen.Width / 2f, screen.Height / 2f - 110), 3f);
         string title = I18n.Get("sandbox.loading"), note = I18n.Get("sandbox.loading_note");
         Vector2 titleSize = Game1.dialogueFont.MeasureString(title), noteSize = Game1.smallFont.MeasureString(note);
         b.DrawString(Game1.dialogueFont, title, new Vector2((int)((screen.Width - titleSize.X) / 2), screen.Height / 2 + 10), Color.White);
@@ -239,16 +244,15 @@ internal sealed class Sandbox
         bool hovered = ButtonBounds.Contains(Game1.getMouseX(), Game1.getMouseY());
         IClickableMenu.drawTextureBox(e.SpriteBatch, Game1.mouseCursors, new Rectangle(384, 373, 18, 18),
             ButtonBounds.X, ButtonBounds.Y, ButtonBounds.Width, ButtonBounds.Height, hovered ? Color.Wheat : Color.White, 4f, drawShadow: true);
-        DrawCauldron(e.SpriteBatch, ButtonBounds.Center.ToVector2(), hovered ? 2.2f : 2f);
+        DrawCauldron(e.SpriteBatch, Game1.content.Load<Texture2D>("Maps\\townInterior"), ButtonBounds.Center.ToVector2(), hovered ? 2.2f : 2f);
         if (hovered)
             IClickableMenu.drawHoverText(e.SpriteBatch, I18n.Get("sandbox.button"), Game1.smallFont);
         Game1.activeClickableMenu.drawMouse(e.SpriteBatch);
     }
 
     /// <summary>Draws the Wizard's cauldron, from the town interior tiles. The brew is a separate row over the middle.</summary>
-    private static void DrawCauldron(SpriteBatch b, Vector2 center, float scale)
+    private static void DrawCauldron(SpriteBatch b, Texture2D tiles, Vector2 center, float scale)
     {
-        Texture2D tiles = Game1.content.Load<Texture2D>("Maps\\townInterior");
         Vector2 corner = center - new Vector2(24f, 25f) * scale;
         b.Draw(tiles, corner, new Rectangle(416, 592, 48, 48), Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 1f);
         for (int i = 0; i < 3; i++)
