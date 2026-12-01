@@ -77,6 +77,8 @@ public sealed class EventValidator
         if (Game.TilesFor(script.Location) is { } tileAt)
             PathChecker.Check(script, tileAt, Game.TilesFor, issues);
 
+        SceneChecker.Check(script, Game.TilesFor, issues);
+
         string last = script.Commands[^1].Name;
         if (script.Commands.Count == EventScript.HeaderLength
             || !(last.Equals("end", StringComparison.OrdinalIgnoreCase) || last.Equals("switchEvent", StringComparison.OrdinalIgnoreCase)))
