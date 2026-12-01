@@ -170,8 +170,19 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         xTile.Layers.Layer back = loc.Map.RequireLayer("Back");
         return (x, y) =>
             x < 0 || y < 0 || x >= back.LayerWidth || y >= back.LayerHeight || back.Tiles[x, y] == null ? TileState.OffMap
-            : loc.isTilePassable(new Microsoft.Xna.Framework.Vector2(x, y)) ? TileState.Open
+            : loc.isTilePassable(new Microsoft.Xna.Framework.Vector2(x, y)) && !HasPlant(loc, x, y) ? TileState.Open
             : TileState.Blocked;
+    }
+
+    /// <summary>Whether a bush or tree is on the tile. They aren't part of the map's own tiles. Trees on the farm are
+    /// left out, since they're different in every save.</summary>
+    private static bool HasPlant(GameLocation location, int x, int y)
+    {
+        var tile = new Microsoft.Xna.Framework.Rectangle(x * Game1.tileSize, y * Game1.tileSize, Game1.tileSize, Game1.tileSize);
+        return location.largeTerrainFeatures.Any(p => !p.isPassable() && p.getBoundingBox().Intersects(tile))
+            || (location is not Farm && location.terrainFeatures.TryGetValue(new Microsoft.Xna.Framework.Vector2(x, y), out var plant)
+                && plant is StardewValley.TerrainFeatures.Tree or StardewValley.TerrainFeatures.FruitTree
+                && !plant.isPassable());
     }
 
     private void OnCommand(string command, string[] args)
