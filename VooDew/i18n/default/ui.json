@@ -83,6 +83,8 @@
 
   // ---------- sandbox ----------
   "sandbox.reminder": "VooDew sandbox: nothing here is saved",
+  "sandbox.loading": "Loading the sandbox...",
+  "sandbox.loading_note": "Large mods can take a while. The screen may stop moving until it's ready.",
   "sandbox.button": "VooDew Sandbox",
   "sandbox.player_name": "Sandbox",
   "set.sandbox_only": "World settings only work in the sandbox.",

@@ -23,6 +23,12 @@ internal sealed class Sandbox
     private Rectangle ButtonBounds;
     private bool ButtonVisible;
 
+    /// <summary>Whether the loading screen is up. Large mods make the game freeze while it builds their maps, so the
+    /// screen has to be drawn first, or it looks like a crash.</summary>
+    private bool Loading;
+    private bool Begun;
+    private int FramesShown;
+
     public Sandbox(IModHelper helper, IMonitor monitor, Harmony harmony)
     {
         Helper = helper;
@@ -35,25 +41,61 @@ internal sealed class Sandbox
             if (IsActive && Context.IsWorldReady)
                 Game1.gameTimeInterval = 0;
         };
+        helper.Events.GameLoop.UpdateTicked += (_, _) =>
+        {
+            if (Loading && !Begun && FramesShown >= 2)
+                Begin();
+        };
+        helper.Events.Display.Rendered += OnRendered;
         helper.Events.GameLoop.DayStarted += (_, _) =>
         {
+            Loading = false;
             if (IsActive)
                 Game1.addHUDMessage(new HUDMessage(I18n.Get("sandbox.reminder")) { noIcon = true });
         };
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) => IsActive = false;
+        helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
+        {
+            IsActive = false;
+            Loading = false;
+        };
     }
 
     /// <summary>Starts the sandbox. Only works from the title screen.</summary>
     public bool TryStart(out string error)
     {
-        if (Game1.activeClickableMenu is not TitleMenu || TitleMenu.subMenu != null)
+        if (Loading || Game1.activeClickableMenu is not TitleMenu || TitleMenu.subMenu != null)
         {
             error = I18n.Get("error.sandbox_title");
             return false;
         }
 
-        // Mirrors the game's new-game path with the intro skipped.
         IsActive = true;
+        Loading = true;
+        Begun = false;
+        FramesShown = 0;
+        error = "";
+        return true;
+    }
+
+    /// <summary>Starts the game itself, once the loading screen is showing.</summary>
+    private void Begin()
+    {
+        Begun = true;
+        try
+        {
+            StartGame();
+        }
+        catch
+        {
+            IsActive = false;
+            Loading = false;
+            throw;
+        }
+    }
+
+    /// <summary>Mirrors the game's new-game path with the intro skipped.</summary>
+    private void StartGame()
+    {
         Game1.resetPlayer();
         Game1.player.Name = I18n.Get("sandbox.player_name");
         Game1.player.displayName = Game1.player.Name;
@@ -75,8 +117,22 @@ internal sealed class Sandbox
         Game1.exitActiveMenu();
         Game1.setGameMode(Game1.playingGameMode);
         Monitor.Log(I18n.Get("log.sandbox_started"), LogLevel.Info);
-        error = "";
-        return true;
+    }
+
+    /// <summary>Draws the loading screen over everything, until the sandbox's first day starts.</summary>
+    private void OnRendered(object? sender, RenderedEventArgs e)
+    {
+        if (!Loading)
+            return;
+        FramesShown++;
+        SpriteBatch b = e.SpriteBatch;
+        Rectangle screen = Game1.graphics.GraphicsDevice.Viewport.Bounds;
+        b.Draw(Game1.staminaRect, screen, Color.Black);
+        DrawCauldron(b, new Vector2(screen.Width / 2f, screen.Height / 2f - 110), 3f);
+        string title = I18n.Get("sandbox.loading"), note = I18n.Get("sandbox.loading_note");
+        Vector2 titleSize = Game1.dialogueFont.MeasureString(title), noteSize = Game1.smallFont.MeasureString(note);
+        b.DrawString(Game1.dialogueFont, title, new Vector2((int)((screen.Width - titleSize.X) / 2), screen.Height / 2 + 10), Color.White);
+        b.DrawString(Game1.smallFont, note, new Vector2((int)((screen.Width - noteSize.X) / 2), screen.Height / 2 + 70), Color.LightGray);
     }
 
     /// <summary>Changes the world state that events check. Returns a message for the console.</summary>
@@ -173,7 +229,7 @@ internal sealed class Sandbox
     {
         ButtonVisible = Game1.activeClickableMenu is TitleMenu menu
             && TitleMenu.subMenu == null && menu.titleInPosition && !menu.isTransitioningButtons
-            && !menu.transitioningCharacterCreationMenu && menu.showButtonsTimer <= 0
+            && !Loading && !menu.transitioningCharacterCreationMenu && menu.showButtonsTimer <= 0
             && menu.logoFadeTimer <= 0 && menu.fadeFromWhiteTimer <= 0;
         if (!ButtonVisible)
             return;
