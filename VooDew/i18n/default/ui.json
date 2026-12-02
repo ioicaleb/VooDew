@@ -85,7 +85,7 @@
   "error.player_busy": "Close menus and finish any cutscene first.",
 
   // ---------- sandbox ----------
-  "sandbox.reminder": "VooDew sandbox: nothing here is saved",
+  "sandbox.reminder": "VooDew sandbox: press {{key}} to open the editor. Nothing here is saved.",
   "sandbox.loading": "Loading the sandbox...",
   "sandbox.loading_click": "Click this window to continue.",
   "sandbox.loading_note": "Large mods can take a while. The screen may stop moving until it's ready.",
@@ -180,6 +180,7 @@
   "button.save": "Save",
   "button.check": "Check",
   "button.play": "Play",
+  "button.export": "Export",
   "button.close": "Close",
   "button.create": "Create",
   "button.import": "Import",
@@ -215,7 +216,10 @@
   "menu.saved": "Saved {{name}}.",
   "menu.no_problems": "No problems found.",
   "menu.fix_before_play": "Saved, but can't play yet: {{error}}",
-  "menu.check_result": "{{errors}} error(s), {{warnings}} warning(s). Point at a marked line to see why. Everything is in the SMAPI console.",
+  "menu.fix_before_export": "Saved, but can't export yet: {{error}}",
+  "menu.exported": "Exported to {{path}} (path copied).",
+  "menu.exported_notes": "Exported to {{path}} (path copied). {{count}} note(s): point here to read them.",
+  "menu.check_result": "{{errors}} error(s), {{warnings}} warning(s). Point at a marked line to see why. Everything is also in the SMAPI log.",
 
   "drafts.new": "New draft here (name):",
   "drafts.name_taken": "There's already a draft named '{{name}}'. Choose another name, or open it from the list.",
@@ -265,7 +269,7 @@
 
   "anim.new": "+ New animation...",
   "anim.new_hover": "Opens the animation tool on the selected command's villager (or the first in the lineup, or the farmer). Saved animations show up here.",
-  "anim.draft_hover": "Made in the animation tool. It plays in tests, and 'voodew export' copies it into your pack.",
+  "anim.draft_hover": "Made in the animation tool. It plays in tests, and Export copies it into your pack.",
   "command.playAnimation": "Plays a named animation. Options after the name: loop, once, flip, or a speed, like speed 2.",
   "arg.actor": "actor",
   "arg.animation": "animation",

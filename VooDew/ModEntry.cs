@@ -78,7 +78,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         Player = new EventPlayer(Monitor);
 
         var harmony = new Harmony(ModManifest.UniqueID);
-        Sandbox = new Sandbox(helper, Monitor, harmony);
+        Sandbox = new Sandbox(helper, Monitor, harmony, Config.EditorKey);
         Pick = new PickMode(helper, Monitor);
         _ = new StepMode(helper, harmony, Config.StepKey);
 
@@ -211,7 +211,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
                 case "play" when args.Length is 2 or 3: Play(args[1], args.Length == 3 ? args[2] : null); break;
                 case "replay": Replay(); break;
                 case "stop": Player.Stop(); break;
-                case "export" when args.Length == 2: Export(args[1]); break;
+                case "export" when args.Length == 2: _ = Export(args[1]); break;
                 case "animate" when args.Length is 2 or 3:
                     if (!Animations.TryOpenTool(args[1], args.Length == 3 ? args[2] : null, null, out string toolError))
                         throw new VooDewException(toolError);
@@ -332,8 +332,16 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         Play(LastTarget, LastFrom > 0 ? LastFrom.ToString() : null);
     }
 
-    private void Export(string name)
+    // Writes the pack and logs everything. Returns the folder and the messages worth showing in the editor too.
+    private ExportResult Export(string name)
     {
+        var notes = new List<string>();
+        void Note(string text, LogLevel level)
+        {
+            Monitor.Log(text, level);
+            notes.Add(text);
+        }
+
         EventScript script = ReadDraft(name);
         if (!Report(script))
             throw new VooDewException(I18n.Get("error.fix_before_export"));
@@ -359,10 +367,10 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             else if (owner.Length > 0 && Helper.ModRegistry.IsLoaded(owner) && !owner.Equals(AnimationLibrary.FlipbookId, StringComparison.OrdinalIgnoreCase))
             {
                 otherMods.Add(owner);
-                Monitor.Log(I18n.Get("warn.export_other_pack", new { name = animation, mod = owner }), LogLevel.Warn);
+                Note(I18n.Get("warn.export_other_pack", new { name = animation, mod = owner }), LogLevel.Warn);
             }
             else
-                Monitor.Log(I18n.Get("warn.export_unknown_owner", new { name = animation, id }), LogLevel.Warn);
+                Note(I18n.Get("warn.export_unknown_owner", new { name = animation, id }), LogLevel.Warn);
         }
 
         // So do the mods that add the event's villagers, locations, music, sounds, and items.
@@ -375,23 +383,24 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
                 Monitor.Log(I18n.Get("log.export_needs_mod", new { mod, thing }), LogLevel.Info);
             }
             foreach (string thing in needed.Unknown)
-                Monitor.Log(I18n.Get("warn.export_unknown_mod", new { thing }), LogLevel.Warn);
+                Note(I18n.Get("warn.export_unknown_mod", new { thing }), LogLevel.Warn);
         }
         else
-            Monitor.Log(I18n.Get("warn.export_no_world"), LogLevel.Warn);
+            Note(I18n.Get("warn.export_no_world"), LogLevel.Warn);
 
         string path = Path.Combine(folder, "content.json");
         File.WriteAllText(path, ContentPatcherExporter.ToJson(script, copied));
         File.WriteAllText(manifestPath, ContentPatcherExporter.ToManifest(oldManifest, name, used.Count > 0, otherMods.Distinct(StringComparer.OrdinalIgnoreCase)));
         Monitor.Log(I18n.Get("log.exported", new { path }), LogLevel.Info);
         if (oldManifest == null)
-            Monitor.Log(I18n.Get("log.manifest_created", new { path = manifestPath }), LogLevel.Info);
+            Note(I18n.Get("log.manifest_created", new { path = manifestPath }), LogLevel.Info);
         if (copied.Count > 0)
             Monitor.Log(I18n.Get("log.export_animations", new { count = copied.Count, names = string.Join(", ", copied.Keys) }), LogLevel.Info);
         if (used.Count > 0)
-            Monitor.Log(I18n.Get("log.export_needs_flipbook"), LogLevel.Info);
+            Note(I18n.Get("log.export_needs_flipbook"), LogLevel.Info);
         if (string.IsNullOrWhiteSpace(script.Conditions))
-            Monitor.Log(I18n.Get("warn.export_no_triggers", new { location = script.Location }), LogLevel.Warn);
+            Note(I18n.Get("warn.export_no_triggers", new { location = script.Location }), LogLevel.Warn);
+        return new ExportResult(folder, notes);
     }
 
     // Logs validation results and returns whether the event has no errors.
@@ -466,6 +475,8 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         EventScript script = ReadDraft(name);
         return Log(Validator.Validate(script), script);
     }
+
+    public ExportResult ExportDraft(string name) => Export(name);
 
     public List<ValidationIssue> CheckQuietly(Draft draft) => Validator.Validate(EventScript.FromDraft(draft.ToText()));
 

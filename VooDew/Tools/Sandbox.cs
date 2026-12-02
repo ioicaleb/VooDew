@@ -18,6 +18,7 @@ internal sealed class Sandbox
 
     private readonly IModHelper Helper;
     private readonly IMonitor Monitor;
+    private readonly SButton EditorKey;
     private Rectangle ButtonBounds;
     private bool ButtonVisible;
 
@@ -30,11 +31,16 @@ internal sealed class Sandbox
     // Loaded beforehand: the first day loads content on another thread, so drawing can't load any then.
     private Texture2D? LoadingArt;
 
-    public Sandbox(IModHelper helper, IMonitor monitor, Harmony harmony)
+    public Sandbox(IModHelper helper, IMonitor monitor, Harmony harmony, SButton editorKey)
     {
         Helper = helper;
         Monitor = monitor;
+        EditorKey = editorKey;
         harmony.Patch(AccessTools.Method(typeof(SaveGame), nameof(SaveGame.Save)), prefix: new HarmonyMethod(typeof(Sandbox), nameof(BeforeSave)));
+        // The game checks this when the player enters a location, to start any event whose conditions match. Test
+        // events start another way, so only the game's and other mods' events are kept out.
+        harmony.Patch(AccessTools.Method(typeof(GameLocation), nameof(GameLocation.checkEventPrecondition), new[] { typeof(string) }),
+            prefix: new HarmonyMethod(typeof(Sandbox), nameof(BeforeEventCheck)));
         helper.Events.Display.RenderedActiveMenu += OnRenderedActiveMenu;
         helper.Events.Input.ButtonPressed += OnButtonPressed;
         helper.Events.GameLoop.UpdateTicking += (_, _) =>
@@ -52,7 +58,7 @@ internal sealed class Sandbox
         {
             Loading = false;
             if (IsActive)
-                Game1.addHUDMessage(new HUDMessage(I18n.Get("sandbox.reminder")) { noIcon = true });
+                Game1.addHUDMessage(new HUDMessage(I18n.Get("sandbox.reminder", new { key = EditorKey })) { noIcon = true });
         };
         helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
         {
@@ -222,6 +228,15 @@ internal sealed class Sandbox
     }
 
     // A safety net in case anything tries to save the sandbox anyway.
+    // In the sandbox, no event starts by itself: walking outside shouldn't play a heart event.
+    private static bool BeforeEventCheck(ref string __result)
+    {
+        if (!IsActive)
+            return true;
+        __result = "-1";
+        return false;
+    }
+
     private static bool BeforeSave(ref IEnumerator<int> __result)
     {
         if (!IsActive)

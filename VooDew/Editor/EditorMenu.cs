@@ -25,6 +25,7 @@ internal interface IEditorHost
     // Checks a draft as it is now, without saving it or writing to the console.
     List<ValidationIssue> CheckQuietly(Draft draft);
     void PlayDraft(string name, int fromCommand);
+    ExportResult ExportDraft(string name);
 }
 
 // The event editor: pick or create a draft, set up the header and triggers, and build the command list from the
@@ -56,6 +57,9 @@ internal sealed class EditorMenu : IClickableMenu
     private bool Dirty;
     private string Status = "";
     private Color StatusColor = Game1.textColor;
+
+    // Shown when pointing at the status line, for messages too long to fit there.
+    private string? StatusDetails;
 
     // The category shown, or empty for every command.
     private string Category = "";
@@ -193,11 +197,11 @@ internal sealed class EditorMenu : IClickableMenu
         }
     }
 
-    private void Play(int fromRow)
+    // Saves, then goes to the first error if there is one. Returns whether the draft is ready to play or export.
+    private bool SaveWithoutErrors(string statusKey)
     {
         if (Draft == null || !Save())
-            return;
-        // An event with errors doesn't play, so stay here and go to the first one.
+            return false;
         List<ValidationIssue> issues = Host.CheckQuietly(Draft);
         if (issues.FirstOrDefault(i => i.Severity == IssueSeverity.Error) is { } error)
         {
@@ -208,14 +212,42 @@ internal sealed class EditorMenu : IClickableMenu
                 SelectedRow = error.Command - EventScript.HeaderLength;
                 KeepSelectionVisible();
             }
-            SetStatus(I18n.Get("menu.fix_before_play", new { error = error.Message }), error: true);
+            SetStatus(I18n.Get(statusKey, new { error = error.Message }), error: true);
             Layout();
-            return;
+            return false;
         }
-        string name = Draft.Name;
+        return true;
+    }
+
+    private void Play(int fromRow)
+    {
+        // An event with errors doesn't play, so stay here and go to the first one.
+        if (!SaveWithoutErrors("menu.fix_before_play"))
+            return;
+        string name = Draft!.Name;
         int from = fromRow <= 0 ? 0 : fromRow + EventScript.HeaderLength;
         exitThisMenu();
         Host.PlayDraft(name, from);
+    }
+
+    // Writes the Content Patcher pack and says where, since not everyone can see the SMAPI console.
+    private void Export()
+    {
+        if (!SaveWithoutErrors("menu.fix_before_export"))
+            return;
+        try
+        {
+            ExportResult result = Host.ExportDraft(Draft!.Name);
+            DesktopClipboard.SetText(result.Folder);
+            SetStatus(I18n.Get(result.Notes.Count == 0 ? "menu.exported" : "menu.exported_notes", new { path = result.Folder, count = result.Notes.Count }));
+            if (result.Notes.Count > 0)
+                StatusDetails = string.Join("\n\n", result.Notes);
+        }
+        catch (Exception ex)
+        {
+            SetStatus(ex.Message, error: true);
+        }
+        Layout();
     }
 
     // Hides the menu while the player clicks on the map, then brings it back.
@@ -314,6 +346,7 @@ internal sealed class EditorMenu : IClickableMenu
     {
         Status = text;
         StatusColor = error ? Color.DarkRed : Game1.textColor;
+        StatusDetails = null;
     }
 
     // ---------- layout ----------
@@ -373,6 +406,7 @@ internal sealed class EditorMenu : IClickableMenu
             bx = AddButton(bx, by, I18n.Get("button.save"), () => { Save(); Layout(); }) + 8;
             bx = AddButton(bx, by, I18n.Get("button.check"), () => { Check(); Layout(); }) + 8;
             bx = AddButton(bx, by, I18n.Get("button.play"), () => Play(0)) + 8;
+            bx = AddButton(bx, by, I18n.Get("button.export"), Export) + 8;
         }
         AddButton(bx, by, I18n.Get("button.close"), () => exitThisMenu());
     }
@@ -1019,6 +1053,7 @@ internal sealed class EditorMenu : IClickableMenu
         Songs?.Finish();
         Songs = null;
         SaveChanges();
+        Host.Pick.RestoreMoved();
     }
 
     public override void draw(SpriteBatch b)
@@ -1052,7 +1087,14 @@ internal sealed class EditorMenu : IClickableMenu
             box.Draw(b, drawShadow: false);
 
         if (Status.Length > 0)
-            b.DrawString(EditorFont.Small, Fit(Status, width - 64), new Vector2(xPositionOnScreen + 32, yPositionOnScreen + height - 44), StatusColor);
+        {
+            Vector2 at = new(xPositionOnScreen + 32, yPositionOnScreen + height - 44);
+            string shown = Fit(Status, width - 64);
+            b.DrawString(EditorFont.Small, shown, at, StatusColor);
+            Vector2 size = EditorFont.Small.MeasureString(shown);
+            if (StatusDetails != null && new Rectangle((int)at.X, (int)at.Y, (int)size.X, (int)size.Y).Contains(mx, my))
+                hover = StatusDetails;
+        }
 
         upperRightCloseButton.draw(b);
         if (hover != null)

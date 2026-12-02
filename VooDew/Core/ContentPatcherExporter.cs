@@ -5,6 +5,9 @@ using Flipbook;
 
 namespace VooDew.Core;
 
+// Where an export went, and the notes about it (missing triggers, mods it needs, and so on).
+public sealed record ExportResult(string Folder, List<string> Notes);
+
 // Writes an event as a Content Patcher pack: content.json and manifest.json.
 public static class ContentPatcherExporter
 {

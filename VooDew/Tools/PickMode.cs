@@ -33,6 +33,10 @@ internal sealed class PickMode
     // fades messages while no menu is open.
     private readonly List<HUDMessage> Prompts = new();
 
+    // Where each villager moved by Place stood before, so they can be put back. Sandbox time is frozen, so their
+    // schedules would never move them back on their own.
+    private readonly Dictionary<NPC, (GameLocation Location, Vector2 Tile, int Facing)> Moved = new();
+
     public PickMode(IModHelper helper, IMonitor monitor)
     {
         Helper = helper;
@@ -40,12 +44,33 @@ internal sealed class PickMode
         helper.Events.Display.RenderedWorld += OnRenderedWorld;
         helper.Events.Display.RenderedHud += OnRenderedHud;
         helper.Events.Input.ButtonPressed += OnButtonPressed;
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) => Turn(false, null);
+        helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
+        {
+            Moved.Clear();
+            Turn(false, null);
+        };
+    }
+
+    // Puts every villager moved by Place back where they were.
+    public void RestoreMoved()
+    {
+        if (Game1.eventUp || !Context.IsWorldReady)
+            return;
+        foreach ((NPC npc, (GameLocation location, Vector2 tile, int facing)) in Moved)
+        {
+            npc.Halt();
+            Game1.warpCharacter(npc, location, tile);
+            npc.faceDirection(facing);
+        }
+        Moved.Clear();
     }
 
     // Turns pick mode on or off. An actor name makes clicks place that actor.
     public void Turn(bool on, string? actor)
     {
+        // Turned off by hand rather than by the editor finishing a pick: the scene is done with.
+        if (!on && IsOn && OnPicked == null && OnCancel == null)
+            RestoreMoved();
         IsOn = on;
         Actor = on ? actor : null;
         Facing = 2;
@@ -168,6 +193,8 @@ internal sealed class PickMode
         }
         else if (Game1.getCharacterFromName(Actor) is { } npc)
         {
+            if (!Moved.ContainsKey(npc) && npc.currentLocation != null)
+                Moved[npc] = (npc.currentLocation, npc.Tile, npc.FacingDirection);
             npc.Halt();
             npc.controller = null;
             Game1.warpCharacter(npc, Game1.currentLocation, new Vector2(x, y));
