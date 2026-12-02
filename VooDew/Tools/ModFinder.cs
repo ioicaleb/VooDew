@@ -7,15 +7,13 @@ using VooDew.Core;
 
 namespace VooDew.Tools;
 
-/// <summary>
-/// Finds the mods an event needs: the ones that add its villagers, locations, music, sounds, and items. The game doesn't
-/// record who added what, so IDs that start with a mod's own ID are matched to it, and for other names the installed
-/// content packs are searched for the one that defines them.
-/// </summary>
+// Finds the mods an event needs: the ones that add its villagers, locations, music, sounds, and items. The game doesn't
+// record who added what, so IDs that start with a mod's own ID are matched to it, and for other names the installed
+// content packs are searched for the one that defines them.
 internal sealed class ModFinder
 {
-    /// <param name="Mods">The mods it needs, with one of the things each is needed for.</param>
-    /// <param name="Unknown">Added by some mod, but which one couldn't be worked out.</param>
+    // Mods: The mods it needs, with one of the things each is needed for.
+    // Unknown: Added by some mod, but which one couldn't be worked out.
     public sealed record Result(IReadOnlyDictionary<string, string> Mods, IReadOnlyList<string> Unknown);
 
     private readonly IModHelper Helper;
@@ -65,7 +63,7 @@ internal sealed class ModFinder
         return new Result(mods, unknown);
     }
 
-    /// <summary>Whether something's ID starts with a mod's, like "Author.Mod_Thing". Items have "(O)" or similar before it.</summary>
+    // Whether something's ID starts with a mod's, like "Author.Mod_Thing". Items have "(O)" or similar before it.
     private static bool StartsWithId(string word, string modId)
     {
         int start = word.StartsWith('(') ? word.IndexOf(')') + 1 : 0;
@@ -74,8 +72,8 @@ internal sealed class ModFinder
             && word[start + modId.Length] is '_' or '.' or '/' or '\\';
     }
 
-    /// <summary>The one content pack that adds this entry to a data asset, or null if it can't be worked out. Packs that
-    /// only change an entry don't have the field that every full definition has.</summary>
+    // The one content pack that adds this entry to a data asset, or null if it can't be worked out. Packs that
+    // only change an entry don't have the field that every full definition has.
     private string? Definer(string key, string asset, string definingField)
     {
         var entry = new Regex($"\"{Regex.Escape(key)}\"\\s*:\\s*\\{{[^\"]*(?:\"[^\"]*\"[^\"]*){{0,60}}?\"{definingField}\"", RegexOptions.IgnoreCase);
@@ -88,7 +86,7 @@ internal sealed class ModFinder
         return found.Count == 1 ? found[0] : null;
     }
 
-    /// <summary>Every JSON file in the installed Content Patcher packs.</summary>
+    // Every JSON file in the installed Content Patcher packs.
     private IEnumerable<(string ModId, string Text)> PackFiles()
     {
         foreach (IModInfo mod in Helper.ModRegistry.GetAll())

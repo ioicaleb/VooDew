@@ -1,13 +1,11 @@
 namespace VooDew.Core;
 
-/// <summary>
-/// Follows the camera through changes of map. An event should fade out and move the camera away before changeLocation,
-/// place everyone, then bring the camera back. Otherwise the player watches everyone jump, or is left on a black screen.
-/// Every changeLocation in the game's events and Stardew Valley Expanded's follows the two rules about fading.
-/// </summary>
+// Follows the camera through changes of map. An event should fade out and move the camera away before changeLocation,
+// place everyone, then bring the camera back. Otherwise the player watches everyone jump, or is left on a black screen.
+// Every changeLocation in the game's events and Stardew Valley Expanded's follows the two rules about fading.
 public static class SceneChecker
 {
-    /// <summary>Half the screen in tiles, roughly. Anyone closer than this to the camera can be seen.</summary>
+    // Half the screen in tiles, roughly. Anyone closer than this to the camera can be seen.
     private const int ViewX = 15, ViewY = 9;
 
     private static readonly HashSet<string> Acting = new(StringComparer.OrdinalIgnoreCase)
@@ -79,7 +77,7 @@ public static class SceneChecker
         }
     }
 
-    /// <summary>Whether actors do things on the new map without the camera ever coming back.</summary>
+    // Whether actors do things on the new map without the camera ever coming back.
     private static bool StaysDark(EventScript script, int change)
     {
         bool acting = false;

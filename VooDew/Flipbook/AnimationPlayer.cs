@@ -3,16 +3,14 @@ using StardewValley.Delegates;
 
 namespace Flipbook;
 
-/// <summary>
-/// Runs the <c>playAnimation</c> event command. VooDew keeps an identical copy of this file (and of AnimationData.cs and
-/// AnimationParser.cs) so it can play animations without Flipbook installed; VooDew's tools/sync_flipbook.py copies them.
-/// </summary>
+// Runs the playAnimation event command. VooDew keeps an identical copy of this file (and of AnimationData.cs and
+// AnimationParser.cs) so it can play animations without Flipbook installed; VooDew's tools/sync_flipbook.py copies them.
 public static class AnimationPlayer
 {
-    /// <summary>The asset content packs add animations to.</summary>
+    // The asset content packs add animations to.
     public const string AssetName = "Mods/ioicaleb.flipbook/Animations";
 
-    /// <summary>Event command: playAnimation &lt;actor&gt; &lt;name&gt; [loop] [once] [flip] [speed &lt;number&gt;].</summary>
+    // Event command: playAnimation <actor> <name> [loop] [once] [flip] [speed <number>].
     public static void Play(Event @event, string[] args, EventContext context, IReadOnlyDictionary<string, AnimationData> animations)
     {
         if (!ArgUtility.TryGet(args, 1, out string actor, out string error, allowBlank: false, "string actorName")
@@ -64,7 +62,7 @@ public static class AnimationPlayer
         @event.Update(context.Location, context.Time);
     }
 
-    /// <summary>Finds an animation and applies a command's options to it.</summary>
+    // Finds an animation and applies a command's options to it.
     public static bool TryBuild(IReadOnlyDictionary<string, AnimationData> animations, string name, IReadOnlyList<string> args, int optionStart,
         out string id, out List<PlayableFrame> frames, out bool loop, out string error)
     {

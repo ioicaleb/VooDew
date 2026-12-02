@@ -3,14 +3,14 @@ using System.Text;
 
 namespace Flipbook;
 
-/// <summary>The optional settings on a playAnimation command.</summary>
+// The optional settings on a playAnimation command.
 public sealed class PlayOptions
 {
     public bool? Loop { get; private set; }
     public bool Mirror { get; private set; }
     public float Speed { get; private set; } = 1f;
 
-    /// <summary>Parses any of: loop, once, flip, speed &lt;multiplier&gt;.</summary>
+    // Parses any of: loop, once, flip, speed <multiplier>.
     public static bool TryParse(IReadOnlyList<string> args, int start, out PlayOptions options, out string error)
     {
         options = new PlayOptions();
@@ -47,12 +47,12 @@ public sealed class PlayOptions
     }
 }
 
-/// <summary>Reads animation definitions and converts them to playable frames.</summary>
+// Reads animation definitions and converts them to playable frames.
 public static class AnimationParser
 {
     private const int MaxFrames = 2000;
 
-    /// <summary>Parses frames written like "16-19 18:900 17:flip 12:400:noflip".</summary>
+    // Parses frames written like "16-19 18:900 17:flip 12:400:noflip".
     public static bool TryParseFrames(AnimationData data, out List<PlayableFrame> frames, out string error)
     {
         frames = new List<PlayableFrame>();
@@ -122,7 +122,7 @@ public static class AnimationParser
         return true;
     }
 
-    /// <summary>Applies a command's speed and mirror options.</summary>
+    // Applies a command's speed and mirror options.
     public static List<PlayableFrame> ApplyOptions(IEnumerable<PlayableFrame> frames, PlayOptions options)
     {
         return frames.Select(f => new PlayableFrame(
@@ -131,11 +131,11 @@ public static class AnimationParser
             options.Mirror ? !f.Flip : f.Flip)).ToList();
     }
 
-    /// <summary>The ID prefix for animations saved by the in-game tool but not yet copied into a content pack. They play
-    /// in tests, and step aside when a content pack has an animation with the same short name.</summary>
+    // The ID prefix for animations saved by the in-game tool but not yet copied into a content pack. They play
+    // in tests, and step aside when a content pack has an animation with the same short name.
     public const string DraftPrefix = "FlipbookTool_";
 
-    /// <summary>Finds an animation by full ID, or by its short name after the last underscore if that's unique.</summary>
+    // Finds an animation by full ID, or by its short name after the last underscore if that's unique.
     public static bool TryFind(IReadOnlyDictionary<string, AnimationData> animations, string name, out string id, out AnimationData? data, out string error)
     {
         error = "";
@@ -167,7 +167,7 @@ public static class AnimationParser
         return false;
     }
 
-    /// <summary>Converts animate arguments: [animate] actor flip loop duration frames...</summary>
+    // Converts animate arguments: [animate] actor flip loop duration frames...
     public static bool TryConvertAnimate(IReadOnlyList<string> args, out string actor, out AnimationData data, out string error)
     {
         actor = "";
@@ -199,7 +199,7 @@ public static class AnimationParser
         return true;
     }
 
-    /// <summary>Writes runs of three or more consecutive frames as ranges.</summary>
+    // Writes runs of three or more consecutive frames as ranges.
     public static string CompressFrames(IReadOnlyList<int> frames)
     {
         var output = new StringBuilder();
@@ -229,12 +229,10 @@ public static class AnimationParser
         return output.ToString();
     }
 
-    /// <summary>
-    /// Writes frames as an animation: the most common time becomes <see cref="AnimationData.Duration"/>, the most common
-    /// flip becomes <see cref="AnimationData.Flip"/>, and only frames that differ get a <c>:time</c> or <c>:flip</c>.
-    /// Runs of three or more consecutive frames with the same settings become ranges. <see cref="TryParseFrames"/>
-    /// reads the result back to the same frames.
-    /// </summary>
+    // Writes frames as an animation: the most common time becomes AnimationData.Duration, the most common
+    // flip becomes AnimationData.Flip, and only frames that differ get a :time or :flip.
+    // Runs of three or more consecutive frames with the same settings become ranges. TryParseFrames
+    // reads the result back to the same frames.
     public static AnimationData ToAnimation(IReadOnlyList<PlayableFrame> frames, bool loop)
     {
         if (frames.Count == 0)

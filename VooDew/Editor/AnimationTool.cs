@@ -9,25 +9,23 @@ using VooDew.Core;
 
 namespace VooDew.Editor;
 
-/// <summary>
-/// The in-game animation tool: shows a character's sprite sheet, builds an animation by clicking frames, sets each
-/// frame's time and flip, previews the loop, and saves the result as a ready-to-use animation entry.
-/// </summary>
+// The in-game animation tool: shows a character's sprite sheet, builds an animation by clicking frames, sets each
+// frame's time and flip, previews the loop, and saves the result as a ready-to-use animation entry.
 internal sealed class AnimationTool : IClickableMenu
 {
     private const int SheetScale = 2;
     private const int PreviewScale = 4;
     private const int RowHeight = 36;
-    /// <summary>Space left of the sheet for each row's first frame number.</summary>
+    // Space left of the sheet for each row's first frame number.
     private const int Gutter = 48;
-    /// <summary>Space above the frame list for the total.</summary>
+    // Space above the frame list for the total.
     private const int TotalHeight = 32;
     private const int TimeStep = 50;
 
     private readonly string actor;
-    /// <summary>The villager's sprite sheet, or null for the farmer, who's drawn in layers by the game's renderer.</summary>
+    // The villager's sprite sheet, or null for the farmer, who's drawn in layers by the game's renderer.
     private readonly Texture2D? texture;
-    /// <summary>Farmer frames with nothing drawn on them, which can't be picked.</summary>
+    // Farmer frames with nothing drawn on them, which can't be picked.
     private readonly HashSet<int> blank = new();
     private readonly int frameWidth, frameHeight, columns, frameCount;
     private readonly Action<string, AnimationData> save;
@@ -42,12 +40,12 @@ internal sealed class AnimationTool : IClickableMenu
     private double previewElapsed;
     private string status = "";
 
-    /// <param name="actor">The character whose sheet is shown, as used in events.</param>
-    /// <param name="texture">Their sprite sheet, or null for the farmer.</param>
-    /// <param name="frameWidth">Pixel width of one frame (16 for most villagers).</param>
-    /// <param name="frameHeight">Pixel height of one frame (32 for most villagers).</param>
-    /// <param name="start">An animation to edit, or null to start empty.</param>
-    /// <param name="save">Writes the finished animation with its ID.</param>
+    // actor: The character whose sheet is shown, as used in events.
+    // texture: Their sprite sheet, or null for the farmer.
+    // frameWidth: Pixel width of one frame (16 for most villagers).
+    // frameHeight: Pixel height of one frame (32 for most villagers).
+    // start: An animation to edit, or null to start empty.
+    // save: Writes the finished animation with its ID.
     public AnimationTool(string actor, Texture2D? texture, int frameWidth, int frameHeight, string? name, AnimationData? start, Action<string, AnimationData> save)
         : base(0, 0, 0, 0, showUpperRightCloseButton: true)
     {
@@ -274,7 +272,7 @@ internal sealed class AnimationTool : IClickableMenu
 
     private Rectangle Source(int frame) => new((frame % columns) * frameWidth, (frame / columns) * frameHeight, frameWidth, frameHeight);
 
-    /// <summary>Draws one frame: from the sprite sheet for a villager, or through the game's farmer renderer.</summary>
+    // Draws one frame: from the sprite sheet for a villager, or through the game's farmer renderer.
     private void DrawFrame(SpriteBatch b, int frame, bool flip, Rectangle dest)
     {
         if (texture != null)
@@ -296,7 +294,7 @@ internal sealed class AnimationTool : IClickableMenu
             who.bathingClothes.Value = false;
     }
 
-    /// <summary>Finds the frames with no art, going by the sheet itself since other mods can fill them in.</summary>
+    // Finds the frames with no art, going by the sheet itself since other mods can fill them in.
     private void FindBlankFrames()
     {
         try
@@ -321,8 +319,8 @@ internal sealed class AnimationTool : IClickableMenu
         }
     }
 
-    /// <summary>Scales what's drawn next. Menus draw without a transform, so ending restores the usual settings.</summary>
-    /// <summary>The farmer's layers are sorted by depth, like in the world, so arms go behind the head when facing up.</summary>
+    // Scales what's drawn next. Menus draw without a transform, so ending restores the usual settings.
+    // The farmer's layers are sorted by depth, like in the world, so arms go behind the head when facing up.
     private static void BeginScaled(SpriteBatch b, float scale, SpriteSortMode sort = SpriteSortMode.Deferred)
     {
         b.End();

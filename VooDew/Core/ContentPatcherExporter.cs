@@ -5,7 +5,7 @@ using Flipbook;
 
 namespace VooDew.Core;
 
-/// <summary>Writes an event as a Content Patcher pack: content.json and manifest.json.</summary>
+// Writes an event as a Content Patcher pack: content.json and manifest.json.
 public static class ContentPatcherExporter
 {
     public const string Format = "2.0.0";
@@ -19,15 +19,15 @@ public static class ContentPatcherExporter
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
-    /// <summary>The animation names an event plays, in order of first use.</summary>
+    // The animation names an event plays, in order of first use.
     public static List<string> AnimationsUsed(EventScript script) => script.Commands
         .Where(c => c.Name.Equals("playAnimation", StringComparison.OrdinalIgnoreCase) && c.Tokens.Count > 2)
         .Select(c => c.Tokens[2])
         .Distinct(StringComparer.OrdinalIgnoreCase)
         .ToList();
 
-    /// <param name="script">The event.</param>
-    /// <param name="animations">Animations to define in the pack, by short name.</param>
+    // script: The event.
+    // animations: Animations to define in the pack, by short name.
     public static string ToJson(EventScript script, IReadOnlyDictionary<string, AnimationData>? animations = null)
     {
         // The slash stays even without triggers: the game never starts an event whose key has none.
@@ -53,7 +53,7 @@ public static class ContentPatcherExporter
         return JsonSerializer.Serialize(new { Format, Changes = changes }, Options);
     }
 
-    /// <summary>Uses the full ID for an animation this pack defines. Its short name could match another mod's animation too.</summary>
+    // Uses the full ID for an animation this pack defines. Its short name could match another mod's animation too.
     private static string WithFullAnimationId(ScriptCommand command, IReadOnlyDictionary<string, AnimationData>? animations)
     {
         if (animations == null || command.Tokens.Count < 3 || !command.Name.Equals("playAnimation", StringComparison.OrdinalIgnoreCase))
@@ -66,7 +66,7 @@ public static class ContentPatcherExporter
         return string.Join(" ", command.Tokens.Select((t, i) => i == 2 ? "{{ModId}}_" + name : t.Any(char.IsWhiteSpace) ? $"\"{t}\"" : t));
     }
 
-    /// <summary>The pack's UniqueID from an existing manifest, if there is one.</summary>
+    // The pack's UniqueID from an existing manifest, if there is one.
     public static string? ReadUniqueId(string? manifestJson)
     {
         try
@@ -79,15 +79,13 @@ public static class ContentPatcherExporter
         }
     }
 
-    /// <summary>
-    /// Writes the manifest. An existing one keeps everything the creator filled in; only the dependencies VooDew manages
-    /// change: Flipbook is added when the event plays animations and removed when it no longer does, and mods the
-    /// event needs are added.
-    /// </summary>
-    /// <param name="existing">The current manifest.json, or null to start a new one.</param>
-    /// <param name="name">The draft's name.</param>
-    /// <param name="usesFlipbook">Whether the event uses playAnimation.</param>
-    /// <param name="otherMods">Other mods the event needs, for its villagers, locations, animations, and so on.</param>
+    // Writes the manifest. An existing one keeps everything the creator filled in; only the dependencies VooDew manages
+    // change: Flipbook is added when the event plays animations and removed when it no longer does, and mods the
+    // event needs are added.
+    // existing: The current manifest.json, or null to start a new one.
+    // name: The draft's name.
+    // usesFlipbook: Whether the event uses playAnimation.
+    // otherMods: Other mods the event needs, for its villagers, locations, animations, and so on.
     public static string ToManifest(string? existing, string name, bool usesFlipbook, IEnumerable<string> otherMods)
     {
         JsonObject manifest;

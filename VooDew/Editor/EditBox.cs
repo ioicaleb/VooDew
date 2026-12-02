@@ -6,10 +6,8 @@ using StardewValley.Menus;
 
 namespace VooDew.Editor;
 
-/// <summary>
-/// A text box that can be edited anywhere. The game's own only types and deletes at the end. Menus call
-/// <see cref="Click"/> on each click, and <see cref="Tick"/> on each update.
-/// </summary>
+// A text box that can be edited anywhere. The game's own only types and deletes at the end. Menus call
+// Click on each click, and Tick on each update.
 internal sealed class EditBox : TextBox
 {
     private const int Padding = 16;
@@ -17,16 +15,16 @@ internal sealed class EditBox : TextBox
 
     private static readonly Keys[] EditKeys = { Keys.Left, Keys.Right, Keys.Home, Keys.End, Keys.Delete, Keys.A, Keys.C, Keys.X };
 
-    /// <summary>Where typing goes, and the selection's other end, which is the same place when nothing is selected.</summary>
+    // Where typing goes, and the selection's other end, which is the same place when nothing is selected.
     private int caret, anchor;
 
-    /// <summary>The first character shown, when the text is wider than the box.</summary>
+    // The first character shown, when the text is wider than the box.
     private int firstShown;
 
-    /// <summary>The text after the last edit made here. If it's different now, a menu has replaced it.</summary>
+    // The text after the last edit made here. If it's different now, a menu has replaced it.
     private string known = "";
 
-    /// <summary>Shown faintly while the box is empty and isn't being typed in.</summary>
+    // Shown faintly while the box is empty and isn't being typed in.
     public string Placeholder = "";
 
     private readonly HashSet<Keys> wasDown = new();
@@ -49,7 +47,7 @@ internal sealed class EditBox : TextBox
     private int End => Math.Max(caret, anchor);
     private int RoomForText => Math.Max(16, Width - Padding * 2);
 
-    /// <summary>Selects or leaves the box, and puts the caret where it was clicked. Double-click selects a word.</summary>
+    // Selects or leaves the box, and puts the caret where it was clicked. Double-click selects a word.
     public void Click(int x, int y)
     {
         Update();
@@ -78,7 +76,7 @@ internal sealed class EditBox : TextBox
         lastClick = movedAt = Now;
     }
 
-    /// <summary>Handles the keys that the game doesn't send to text boxes, and selecting with the mouse.</summary>
+    // Handles the keys that the game doesn't send to text boxes, and selecting with the mouse.
     public void Tick()
     {
         if (!Selected || !Game1.game1.IsActiveNoOverlay)
@@ -210,7 +208,7 @@ internal sealed class EditBox : TextBox
         Insert("");
     }
 
-    /// <summary>Replaces the selection, if any, and leaves the caret after the new text.</summary>
+    // Replaces the selection, if any, and leaves the caret after the new text.
     private void Insert(string text)
     {
         int start = Start;
@@ -228,7 +226,7 @@ internal sealed class EditBox : TextBox
         movedAt = Now;
     }
 
-    /// <summary>Puts the caret at the end when a menu has set the text.</summary>
+    // Puts the caret at the end when a menu has set the text.
     private void Sync()
     {
         if (Text == known)
@@ -260,7 +258,7 @@ internal sealed class EditBox : TextBox
 
     private float TextWidth(int from, int to) => Font.MeasureString(Text[from..to]).X;
 
-    /// <summary>The place between two characters closest to a spot on screen.</summary>
+    // The place between two characters closest to a spot on screen.
     private int IndexAt(int x)
     {
         float target = x - X - Padding;
@@ -279,7 +277,7 @@ internal sealed class EditBox : TextBox
         return best;
     }
 
-    /// <summary>Scrolls just enough to show the caret. While it isn't being typed in, the box shows the start.</summary>
+    // Scrolls just enough to show the caret. While it isn't being typed in, the box shows the start.
     private void ScrollToCaret()
     {
         if (!Selected)
@@ -328,12 +326,12 @@ internal sealed class EditBox : TextBox
 
     private static bool ControlDown(KeyboardState keys) => keys.IsKeyDown(Keys.LeftControl) || keys.IsKeyDown(Keys.RightControl);
 
-    /// <summary>The key for copying, like the game's own for pasting: Cmd on a Mac, or Ctrl.</summary>
+    // The key for copying, like the game's own for pasting: Cmd on a Mac, or Ctrl.
     private static bool CommandDown(KeyboardState keys) => OperatingSystem.IsMacOS()
         ? keys.IsKeyDown(Keys.LeftWindows) || keys.IsKeyDown(Keys.RightWindows)
         : ControlDown(keys);
 
-    /// <summary>The key for moving by words: Option on a Mac, or Ctrl.</summary>
+    // The key for moving by words: Option on a Mac, or Ctrl.
     private static bool WordDown(KeyboardState keys) => OperatingSystem.IsMacOS()
         ? keys.IsKeyDown(Keys.LeftAlt) || keys.IsKeyDown(Keys.RightAlt)
         : ControlDown(keys);

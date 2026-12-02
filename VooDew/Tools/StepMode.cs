@@ -8,12 +8,12 @@ using VooDew.Core;
 
 namespace VooDew.Tools;
 
-/// <summary>Holds a test event before each command until the player asks for the next one.</summary>
+// Holds a test event before each command until the player asks for the next one.
 internal sealed class StepMode
 {
     public static bool IsOn { get; set; }
 
-    /// <summary>The last command index allowed to run in <see cref="Tracked"/>.</summary>
+    // The last command index allowed to run in Tracked.
     private static int AllowedUpTo;
     private static Event? Tracked;
 
@@ -26,7 +26,7 @@ internal sealed class StepMode
         helper.Events.Display.Rendered += OnRendered;
     }
 
-    /// <summary>Lets the next command run. Returns false if no test event is waiting.</summary>
+    // Lets the next command run. Returns false if no test event is waiting.
     public static bool Next()
     {
         if (!IsOn || Tracked == null || Game1.CurrentEvent != Tracked)

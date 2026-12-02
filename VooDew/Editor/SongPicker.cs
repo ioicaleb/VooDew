@@ -6,16 +6,16 @@ using VooDew.Core;
 
 namespace VooDew.Editor;
 
-/// <summary>A searchable list of songs, by the names players know from the jukebox. Clicking one plays it.</summary>
+// A searchable list of songs, by the names players know from the jukebox. Clicking one plays it.
 internal sealed class SongPicker
 {
     private sealed record Song(string Id, string Title)
     {
-        /// <summary>What the list shows: the name, and the ID that goes in the event.</summary>
+        // What the list shows: the name, and the ID that goes in the event.
         public string Label => Title == Id ? Id : $"{Title}  ({Id})";
     }
 
-    /// <summary>Tracks the game's events use that aren't in the jukebox. Their names are in i18n as song.(ID).</summary>
+    // Tracks the game's events use that aren't in the jukebox. Their names are in i18n as song.(ID).
     private static readonly string[] OtherTracks =
     {
         "spring_day_ambient", "summer_day_ambient", "fall_day_ambient", "winter_day_ambient", "tropical_island_day_ambient",
@@ -27,7 +27,7 @@ internal sealed class SongPicker
     private readonly List<Song> Songs;
     private readonly Action<string> OnPicked;
     private readonly string MusicBefore = Game1.getMusicTrackName();
-    /// <summary>Whether the day's song was still waiting to start. Playing anything else cancels it.</summary>
+    // Whether the day's song was still waiting to start. Playing anything else cancels it.
     private readonly bool MorningSongWaiting = Game1.morningSongPlayAction != null;
     private readonly EditBox SearchBox = new();
     private string Searched = "";
@@ -35,8 +35,8 @@ internal sealed class SongPicker
     private bool Previewed;
     private int Scroll;
 
-    /// <param name="current">The song set now, which starts out selected.</param>
-    /// <param name="forCommand">Whether it's for a playMusic command, rather than an event's starting music.</param>
+    // current: The song set now, which starts out selected.
+    // forCommand: Whether it's for a playMusic command, rather than an event's starting music.
     public SongPicker(string current, bool forCommand, Action<string> onPicked)
     {
         OnPicked = onPicked;
@@ -126,7 +126,7 @@ internal sealed class SongPicker
             menu.Label(EditorMenu.Fit(I18n.Get("songs.selected", new { song = chosen.Label }), x + width - bx), bx, bottom + 26);
     }
 
-    /// <summary>Filters the list as the player types.</summary>
+    // Filters the list as the player types.
     public void Update(EditorMenu menu)
     {
         if (SearchBox.Text == Searched)
@@ -158,7 +158,7 @@ internal sealed class SongPicker
         Game1.changeMusicTrack(id);
     }
 
-    /// <summary>Puts back what was playing before the previews.</summary>
+    // Puts back what was playing before the previews.
     public void Finish()
     {
         if (!Previewed)

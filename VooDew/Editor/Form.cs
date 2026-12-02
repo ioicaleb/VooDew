@@ -5,20 +5,18 @@ using VooDew.Core;
 
 namespace VooDew.Editor;
 
-/// <summary>
-/// The fill-in form for one command or trigger: a labeled box per argument, or the whole line as text.
-/// Triggers start with a list of preconditions to choose from.
-/// </summary>
+// The fill-in form for one command or trigger: a labeled box per argument, or the whole line as text.
+// Triggers start with a list of preconditions to choose from.
 internal sealed class Form
 {
     private const int FieldRow = 56;
 
     private sealed class Field
     {
-        /// <summary>The English label, which the form's logic reads (like "tile x"). Not shown.</summary>
+        // The English label, which the form's logic reads (like "tile x"). Not shown.
         public string Label = "";
 
-        /// <summary>The label in the player's language.</summary>
+        // The label in the player's language.
         public string Display = "";
         public EditBox Box = new();
         public bool Quote;
@@ -100,7 +98,7 @@ internal sealed class Form
         Scroll = 0;
     }
 
-    /// <summary>Puts an existing line's arguments into the boxes.</summary>
+    // Puts an existing line's arguments into the boxes.
     private void Fill(string? existing)
     {
         RawBox.Text = existing ?? Name;

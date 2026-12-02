@@ -5,13 +5,11 @@ using StardewValley;
 
 namespace VooDew.Editor;
 
-/// <summary>
-/// A copy of the game's small font for the editor. The game draws a few characters as symbols (like @ as an arrow and
-/// $ as a coin), but events are full of them, so the copy draws them as they're typed. The game's font isn't changed.
-/// </summary>
+// A copy of the game's small font for the editor. The game draws a few characters as symbols (like @ as an arrow and
+// $ as a coin), but events are full of them, so the copy draws them as they're typed. The game's font isn't changed.
 internal static class EditorFont
 {
-    /// <summary>The replaced characters, nine rows each, drawn to match the font's capital letters.</summary>
+    // The replaced characters, nine rows each, drawn to match the font's capital letters.
     private static readonly Dictionary<char, string[]> Art = new()
     {
         ['<'] = new[] { "....", "...#", "..#.", ".#..", "#...", ".#..", "..#.", "...#", "...." },
@@ -27,11 +25,11 @@ internal static class EditorFont
     private static SpriteFont? Source;
     private static SpriteFont? Copy;
 
-    /// <summary>The font to draw with. It's the game's own until <see cref="Prepare"/> has made the copy.</summary>
+    // The font to draw with. It's the game's own until Prepare has made the copy.
     public static SpriteFont Small => Copy != null && Source == Game1.smallFont ? Copy : Game1.smallFont;
 
-    /// <summary>Makes the copy if needed. Call it while the game is updating, not drawing, since it draws a texture.
-    /// Changing languages changes the game's font, so it's made again then.</summary>
+    // Makes the copy if needed. Call it while the game is updating, not drawing, since it draws a texture.
+    // Changing languages changes the game's font, so it's made again then.
     public static void Prepare(IMonitor monitor)
     {
         if (Source == Game1.smallFont)

@@ -10,10 +10,8 @@ using VooDew.Core;
 
 namespace VooDew.Tools;
 
-/// <summary>
-/// A throwaway game started from the title screen. Time is frozen, and nothing is ever saved, so test events can't
-/// touch a real save.
-/// </summary>
+// A throwaway game started from the title screen. Time is frozen, and nothing is ever saved, so test events can't
+// touch a real save.
 internal sealed class Sandbox
 {
     public static bool IsActive { get; private set; }
@@ -23,13 +21,13 @@ internal sealed class Sandbox
     private Rectangle ButtonBounds;
     private bool ButtonVisible;
 
-    /// <summary>Whether the loading screen is up. Large mods make the game freeze while it builds their maps, so the
-    /// screen has to be drawn first, or it looks like a crash.</summary>
+    // Whether the loading screen is up. Large mods make the game freeze while it builds their maps, so the
+    // screen has to be drawn first, or it looks like a crash.
     private bool Loading;
     private bool Begun;
     private int FramesShown;
 
-    /// <summary>Loaded beforehand: the first day loads content on another thread, so drawing can't load any then.</summary>
+    // Loaded beforehand: the first day loads content on another thread, so drawing can't load any then.
     private Texture2D? LoadingArt;
 
     public Sandbox(IModHelper helper, IMonitor monitor, Harmony harmony)
@@ -63,7 +61,7 @@ internal sealed class Sandbox
         };
     }
 
-    /// <summary>Starts the sandbox. Only works from the title screen.</summary>
+    // Starts the sandbox. Only works from the title screen.
     public bool TryStart(out string error)
     {
         if (Loading || Game1.activeClickableMenu is not TitleMenu || TitleMenu.subMenu != null)
@@ -81,7 +79,7 @@ internal sealed class Sandbox
         return true;
     }
 
-    /// <summary>Starts the game itself, once the loading screen is showing.</summary>
+    // Starts the game itself, once the loading screen is showing.
     private void Begin()
     {
         Begun = true;
@@ -97,7 +95,7 @@ internal sealed class Sandbox
         }
     }
 
-    /// <summary>Mirrors the game's new-game path with the intro skipped.</summary>
+    // Mirrors the game's new-game path with the intro skipped.
     private void StartGame()
     {
         Game1.resetPlayer();
@@ -123,7 +121,7 @@ internal sealed class Sandbox
         Monitor.Log(I18n.Get("log.sandbox_started"), LogLevel.Info);
     }
 
-    /// <summary>Draws the loading screen over everything, until the sandbox's first day starts.</summary>
+    // Draws the loading screen over everything, until the sandbox's first day starts.
     private void OnRendered(object? sender, RenderedEventArgs e)
     {
         if (!Loading)
@@ -148,7 +146,7 @@ internal sealed class Sandbox
         }
     }
 
-    /// <summary>Changes the world state that events check. Returns a message for the console.</summary>
+    // Changes the world state that events check. Returns a message for the console.
     public static string Set(string what, string[] values)
     {
         if (!IsActive || !Context.IsWorldReady)
@@ -197,7 +195,7 @@ internal sealed class Sandbox
         }
     }
 
-    /// <summary>The commands stay in English because that's what gets typed; the explanations are translated.</summary>
+    // The commands stay in English because that's what gets typed; the explanations are translated.
     public static string SetUsage => string.Join("\n",
         $"voodew set time <600-2600>       {I18n.Get("set.time")}",
         $"voodew set season <season>       {I18n.Get("set.season")}",
@@ -223,7 +221,7 @@ internal sealed class Sandbox
         return I18n.Get("set.weather_done", new { weather = type });
     }
 
-    /// <summary>A safety net in case anything tries to save the sandbox anyway.</summary>
+    // A safety net in case anything tries to save the sandbox anyway.
     private static bool BeforeSave(ref IEnumerator<int> __result)
     {
         if (!IsActive)
@@ -258,7 +256,7 @@ internal sealed class Sandbox
         Game1.activeClickableMenu.drawMouse(e.SpriteBatch);
     }
 
-    /// <summary>Draws the Wizard's cauldron, from the town interior tiles. The brew is a separate row over the middle.</summary>
+    // Draws the Wizard's cauldron, from the town interior tiles. The brew is a separate row over the middle.
     private static void DrawCauldron(SpriteBatch b, Texture2D tiles, Vector2 center, float scale)
     {
         Vector2 corner = center - new Vector2(24f, 25f) * scale;

@@ -8,13 +8,13 @@ using VooDew.Tools;
 
 namespace VooDew.Editor;
 
-/// <summary>What the editor needs from the rest of the mod.</summary>
+// What the editor needs from the rest of the mod.
 internal interface IEditorHost
 {
     Catalog Catalog { get; }
     PickMode Pick { get; }
 
-    /// <summary>Named animations and the animation tool.</summary>
+    // Named animations and the animation tool.
     AnimationLibrary Animations { get; }
     IEnumerable<string> DraftNames();
     Draft LoadDraft(string name);
@@ -22,26 +22,24 @@ internal interface IEditorHost
     Draft ImportEvent(string target);
     List<ValidationIssue> CheckDraft(string name);
 
-    /// <summary>Checks a draft as it is now, without saving it or writing to the console.</summary>
+    // Checks a draft as it is now, without saving it or writing to the console.
     List<ValidationIssue> CheckQuietly(Draft draft);
     void PlayDraft(string name, int fromCommand);
 }
 
-/// <summary>
-/// The event editor: pick or create a draft, set up the header and triggers, and build the command list from the
-/// catalog's five categories. It reads and writes the same draft files as the console tools.
-/// </summary>
+// The event editor: pick or create a draft, set up the header and triggers, and build the command list from the
+// catalog's five categories. It reads and writes the same draft files as the console tools.
 internal sealed class EditorMenu : IClickableMenu
 {
     private enum Tab { Drafts, Setup, Commands }
 
     private static readonly string[] Categories = { "Actor", "Item", "World", "Speech", "Event" };
 
-    /// <summary>The Animation category: the animation tool, playAnimation, and loaded animations.</summary>
+    // The Animation category: the animation tool, playAnimation, and loaded animations.
     private const string AnimationCategory = "Animation";
     private const int RowHeight = 40;
 
-    /// <summary>Dark enough to read on the menu's cream, and apart from the red of an error.</summary>
+    // Dark enough to read on the menu's cream, and apart from the red of an error.
     private static readonly Color WarningColor = new(168, 84, 0);
 
     private readonly IEditorHost Host;
@@ -59,7 +57,7 @@ internal sealed class EditorMenu : IClickableMenu
     private string Status = "";
     private Color StatusColor = Game1.textColor;
 
-    /// <summary>The category shown, or empty for every command.</summary>
+    // The category shown, or empty for every command.
     private string Category = "";
     private bool ChoosingCategory;
     private string CommandSearched = "";
@@ -105,7 +103,7 @@ internal sealed class EditorMenu : IClickableMenu
         SetStatus(I18n.Get("menu.opened", new { name = draft.Name }));
     }
 
-    /// <summary>Copies the setup fields into the draft.</summary>
+    // Copies the setup fields into the draft.
     private void ReadFields()
     {
         if (Draft == null)
@@ -124,17 +122,17 @@ internal sealed class EditorMenu : IClickableMenu
         Apply(ViewportBox.Text.Trim(), Draft.Viewport, v => Draft.Viewport = v);
     }
 
-    /// <summary>The editor used last, which may be hidden while a tile is picked or an animation is made.</summary>
+    // The editor used last, which may be hidden while a tile is picked or an animation is made.
     private static WeakReference<EditorMenu>? LastOpened;
 
-    /// <summary>Saves any changes when the game closes, since menus aren't told about that.</summary>
+    // Saves any changes when the game closes, since menus aren't told about that.
     internal static void SaveBeforeClosing()
     {
         if (LastOpened?.TryGetTarget(out EditorMenu? menu) == true)
             menu.SaveChanges();
     }
 
-    /// <summary>Saves if there's anything to save. Returns false if it couldn't be.</summary>
+    // Saves if there's anything to save. Returns false if it couldn't be.
     private bool SaveChanges()
     {
         ReadFields();
@@ -182,7 +180,7 @@ internal sealed class EditorMenu : IClickableMenu
         }
     }
 
-    /// <summary>Updates the marked commands after a change, and says what's wrong with one that was just added or edited.</summary>
+    // Updates the marked commands after a change, and says what's wrong with one that was just added or edited.
     private void Recheck(int changedRow = -1)
     {
         MarkRows(Host.CheckQuietly(Draft!));
@@ -220,7 +218,7 @@ internal sealed class EditorMenu : IClickableMenu
         Host.PlayDraft(name, from);
     }
 
-    /// <summary>Hides the menu while the player clicks on the map, then brings it back.</summary>
+    // Hides the menu while the player clicks on the map, then brings it back.
     private void PickTile(string? actor, int facing, Action<int, int, int> done)
     {
         // If it can't be saved, the reason is in the status line when the editor comes back.
@@ -237,8 +235,8 @@ internal sealed class EditorMenu : IClickableMenu
         StartPick(actor, facing, done, elsewhere ? I18n.Get("pick.other_map", new { location, here = Game1.currentLocation.Name }) : null);
     }
 
-    /// <summary>The map the scene is on at the command being filled in, or at the start for the Setup tab. Null when it's
-    /// on a temporary map, which can't be visited.</summary>
+    // The map the scene is on at the command being filled in, or at the start for the Setup tab. Null when it's
+    // on a temporary map, which can't be visited.
     private string? SceneLocation()
     {
         string? location = Draft?.Location;
@@ -267,7 +265,7 @@ internal sealed class EditorMenu : IClickableMenu
         Game1.warpFarmer(request, tile.X, tile.Y, 2);
     }
 
-    /// <summary>Every map the event visits, in order, leaving out any that don't exist.</summary>
+    // Every map the event visits, in order, leaving out any that don't exist.
     private List<string> SceneMaps() => Draft == null ? new() : Draft.Commands
         .Select(c => EventScript.Tokenize(c))
         .Where(t => t.Count > 1 && t[0].Equals("changeLocation", StringComparison.OrdinalIgnoreCase))
@@ -278,7 +276,7 @@ internal sealed class EditorMenu : IClickableMenu
         .Distinct(StringComparer.OrdinalIgnoreCase)
         .ToList();
 
-    /// <summary>Where the player arrives to pick a tile: the camera's starting spot, or the map's usual entrance.</summary>
+    // Where the player arrives to pick a tile: the camera's starting spot, or the map's usual entrance.
     private Point ArrivalTile(string location)
     {
         GameLocation map = Game1.getLocationFromName(location);
@@ -685,7 +683,7 @@ internal sealed class EditorMenu : IClickableMenu
 
     // ---------- animations ----------
 
-    /// <summary>The animation commands, which aren't in VooDew's catalog of game commands.</summary>
+    // The animation commands, which aren't in VooDew's catalog of game commands.
     private static readonly CommandInfo PlayAnimation = new()
     {
         Name = "playAnimation", Category = AnimationCategory, ArgNames = { "actor", "animation" }, Args = new() { "actor", "text" }, Rest = true
@@ -696,7 +694,7 @@ internal sealed class EditorMenu : IClickableMenu
         Name = "stopAnimation", Category = AnimationCategory, ArgNames = { "actor" }, Args = new() { "actor" }
     };
 
-    /// <summary>A catalog command, or one of the animation commands.</summary>
+    // A catalog command, or one of the animation commands.
     private CommandInfo? FindCommand(string name)
     {
         if (Host.Catalog.FindCommand(name) is { } command)
@@ -710,8 +708,8 @@ internal sealed class EditorMenu : IClickableMenu
 
     private static string CategoryName(string category) => I18n.Get(category.Length == 0 ? "category.all" : "category." + category);
 
-    /// <summary>The commands that can be added: everything matching the search, or else the chosen category. Commands
-    /// with the search in their name come before ones with it only in their description.</summary>
+    // The commands that can be added: everything matching the search, or else the chosen category. Commands
+    // with the search in their name come before ones with it only in their description.
     private List<CatalogRow> CatalogRows(string term)
     {
         List<CatalogRow> rows = Host.Catalog.Commands
@@ -732,7 +730,7 @@ internal sealed class EditorMenu : IClickableMenu
             .ToList();
     }
 
-    /// <summary>The Animation category: make a new animation, stop one, or play any loaded animation.</summary>
+    // The Animation category: make a new animation, stop one, or play any loaded animation.
     private IEnumerable<CatalogRow> AnimationRows()
     {
         yield return new(I18n.Get("anim.new"), AnimationCategory, NewAnimation, I18n.Get("anim.new_hover"));
@@ -747,11 +745,11 @@ internal sealed class EditorMenu : IClickableMenu
         }
     }
 
-    /// <summary>The villager an animation is probably for: the one in the selected command, or the first in the lineup.</summary>
+    // The villager an animation is probably for: the one in the selected command, or the first in the lineup.
     private string? DefaultActor() =>
         SelectedActor() ?? Draft?.Actors.Select(a => a.Name).FirstOrDefault(n => !n.StartsWith("farmer", StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>The villager the selected command is about, if any.</summary>
+    // The villager the selected command is about, if any.
     private string? SelectedActor()
     {
         if (Draft == null || SelectedRow < 0 || SelectedRow >= Draft.Commands.Count)
@@ -761,7 +759,7 @@ internal sealed class EditorMenu : IClickableMenu
             && Draft.Actors.Any(a => a.Name.Equals(t, StringComparison.OrdinalIgnoreCase)));
     }
 
-    /// <summary>Hands over to the animation tool, then comes back to the editor.</summary>
+    // Hands over to the animation tool, then comes back to the editor.
     private void NewAnimation()
     {
         // With no villagers in the lineup, animate the farmer.
@@ -830,7 +828,7 @@ internal sealed class EditorMenu : IClickableMenu
 
     internal void CloseFormLayout() => Layout();
 
-    /// <summary>Shows the song list in place of the editor until one is chosen.</summary>
+    // Shows the song list in place of the editor until one is chosen.
     internal void PickSong(string current, bool forCommand, Action<string> picked)
     {
         ReadFields();
@@ -870,7 +868,7 @@ internal sealed class EditorMenu : IClickableMenu
 
     private sealed record FlowButton(string Label, Action OnClick, bool Enabled = true, bool Selected = false);
 
-    /// <summary>Where each small button goes when a row wraps at a width.</summary>
+    // Where each small button goes when a row wraps at a width.
     private static IEnumerable<(FlowButton Button, int X, int Y)> Flow(List<FlowButton> buttons, int maxWidth)
     {
         int x = 0, y = 0;
@@ -931,7 +929,7 @@ internal sealed class EditorMenu : IClickableMenu
 
     internal static int ButtonWidth(string label, bool small = false) => TextWidth(label) + (small ? 24 : 40);
 
-    /// <summary>Cuts text to fit a width in pixels, so longer translations don't run over the next column.</summary>
+    // Cuts text to fit a width in pixels, so longer translations don't run over the next column.
     internal static string Fit(string text, int maxWidth)
     {
         if (TextWidth(text) <= maxWidth)

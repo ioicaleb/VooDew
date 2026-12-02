@@ -4,15 +4,15 @@ namespace VooDew;
 
 internal sealed class ModConfig
 {
-    /// <summary>Opens the event editor.</summary>
+    // Opens the event editor.
     public SButton EditorKey { get; set; } = SButton.F7;
 
-    /// <summary>Turns pick mode (the tile grid) on and off.</summary>
+    // Turns pick mode (the tile grid) on and off.
     public SButton PickKey { get; set; } = SButton.F8;
 
-    /// <summary>In step mode, runs the next event command.</summary>
+    // In step mode, runs the next event command.
     public SButton StepKey { get; set; } = SButton.F9;
 
-    /// <summary>Replays the last draft whenever its file is saved.</summary>
+    // Replays the last draft whenever its file is saved.
     public bool AutoReplay { get; set; } = true;
 }

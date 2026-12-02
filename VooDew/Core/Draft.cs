@@ -1,6 +1,6 @@
 namespace VooDew.Core;
 
-/// <summary>An actor in the event's starting lineup.</summary>
+// An actor in the event's starting lineup.
 public sealed class ActorPlacement
 {
     public string Name { get; set; } = "";
@@ -11,10 +11,8 @@ public sealed class ActorPlacement
     public override string ToString() => $"{Name} {X} {Y} {Facing}";
 }
 
-/// <summary>
-/// A draft the editor menu can change: the settings, the three header commands split into parts, and the rest of the
-/// commands as text. Saves to the same draft format the console tools read.
-/// </summary>
+// A draft the editor menu can change: the settings, the three header commands split into parts, and the rest of the
+// commands as text. Saves to the same draft format the console tools read.
 public sealed class Draft
 {
     public string Name { get; set; } = "";
@@ -23,11 +21,11 @@ public sealed class Draft
     public List<string> Conditions { get; set; } = new();
     public string Music { get; set; } = "none";
 
-    /// <summary>"x y" or "follow".</summary>
+    // "x y" or "follow".
     public string Viewport { get; set; } = "0 0";
     public List<ActorPlacement> Actors { get; set; } = new();
 
-    /// <summary>Commands after the header, one per entry.</summary>
+    // Commands after the header, one per entry.
     public List<string> Commands { get; set; } = new();
 
     public static Draft New(string name, string location, int x, int y) => new()
@@ -68,7 +66,7 @@ public sealed class Draft
         return draft;
     }
 
-    /// <summary>The note at the top of a draft file, as # comment lines.</summary>
+    // The note at the top of a draft file, as # comment lines.
     public static string Comment()
     {
         var lines = new List<string>();

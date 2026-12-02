@@ -8,12 +8,10 @@ using VooDew.Core;
 
 namespace VooDew.Editor;
 
-/// <summary>
-/// Named animations for the editor. With Flipbook installed, Flipbook plays them and VooDew hands it the tool's unsaved
-/// animations. Without it, VooDew stands in: it registers playAnimation and loads Flipbook's asset itself, from the same
-/// code (see tools/sync_flipbook.py), so creators only need VooDew. Players of the finished mod need Flipbook, which
-/// 'voodew export' adds to the pack's manifest.
-/// </summary>
+// Named animations for the editor. With Flipbook installed, Flipbook plays them and VooDew hands it the tool's unsaved
+// animations. Without it, VooDew stands in: it registers playAnimation and loads Flipbook's asset itself, from the same
+// code (see tools/sync_flipbook.py), so creators only need VooDew. Players of the finished mod need Flipbook, which
+// 'voodew export' adds to the pack's manifest.
 internal sealed class AnimationLibrary
 {
     public const string FlipbookId = "ioicaleb.flipbook";
@@ -22,7 +20,7 @@ internal sealed class AnimationLibrary
     private readonly IMonitor Monitor;
     private IFlipbookApi? Flipbook;
 
-    /// <summary>Unsaved animations from the tool, by short name.</summary>
+    // Unsaved animations from the tool, by short name.
     private Dictionary<string, AnimationData> Drafts = new();
 
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
@@ -35,7 +33,7 @@ internal sealed class AnimationLibrary
         helper.Events.Content.AssetRequested += OnAssetRequested;
     }
 
-    /// <summary>Where the tool saves animations. Outside the mod folder, so updating VooDew can't delete them.</summary>
+    // Where the tool saves animations. Outside the mod folder, so updating VooDew can't delete them.
     private static string DraftPath => Path.Combine(Constants.DataPath, "VooDew", "animations.json");
 
     private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
@@ -49,7 +47,7 @@ internal sealed class AnimationLibrary
             Event.RegisterCommand("playAnimation", (@event, args, context) => AnimationPlayer.Play(@event, args, context, Load()));
     }
 
-    /// <summary>Stands in for Flipbook's asset when Flipbook isn't installed.</summary>
+    // Stands in for Flipbook's asset when Flipbook isn't installed.
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
     {
         if (Flipbook != null || Helper.ModRegistry.IsLoaded(FlipbookId) || !e.NameWithoutLocale.IsEquivalentTo(AnimationPlayer.AssetName))
@@ -65,10 +63,10 @@ internal sealed class AnimationLibrary
 
     private Dictionary<string, AnimationData> Load() => Helper.GameContent.Load<Dictionary<string, AnimationData>>(AnimationPlayer.AssetName);
 
-    /// <summary>Every animation that can be played, by ID.</summary>
+    // Every animation that can be played, by ID.
     public IEnumerable<string> Ids() => Flipbook?.GetAnimationIds() ?? Load().Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
 
-    /// <summary>Finds an animation the way playAnimation does.</summary>
+    // Finds an animation the way playAnimation does.
     public bool TryGet(string name, out string id, out AnimationData? data, out string error)
     {
         if (Flipbook != null)
@@ -82,15 +80,15 @@ internal sealed class AnimationLibrary
         return AnimationParser.TryFind(Load(), name, out id, out data, out error);
     }
 
-    /// <summary>Whether an animation ID is an unsaved one from the tool.</summary>
+    // Whether an animation ID is an unsaved one from the tool.
     public static bool IsDraft(string id) => id.StartsWith(AnimationParser.DraftPrefix, StringComparison.Ordinal);
 
-    /// <summary>The short name players type after playAnimation.</summary>
+    // The short name players type after playAnimation.
     public static string ShortName(string id) => id[(id.LastIndexOf('_') + 1)..];
 
     // ---------- the tool ----------
 
-    /// <summary>Opens the animation tool on a villager's sprite sheet, optionally editing an existing animation.</summary>
+    // Opens the animation tool on a villager's sprite sheet, optionally editing an existing animation.
     public bool TryOpenTool(string actorName, string? animation, Action? onClosed, out string error)
     {
         if (!Context.IsWorldReady)
@@ -155,7 +153,7 @@ internal sealed class AnimationLibrary
         }
     }
 
-    /// <summary>Saves an animation from the tool, makes it playable right away, and copies its entry for pasting.</summary>
+    // Saves an animation from the tool, makes it playable right away, and copies its entry for pasting.
     private void SaveDraft(string name, AnimationData data)
     {
         if (File.Exists(DraftPath) && ReadDrafts().Count == 0 && new FileInfo(DraftPath).Length > 2)

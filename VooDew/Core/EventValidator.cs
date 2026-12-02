@@ -4,7 +4,7 @@ namespace VooDew.Core;
 
 public enum IssueSeverity { Warning, Error }
 
-/// <summary>A problem found by the checks. <see cref="Command"/> is the command's index, or -1 when it isn't about one command.</summary>
+// A problem found by the checks. Command is the command's index, or -1 when it isn't about one command.
 public sealed record ValidationIssue(IssueSeverity Severity, string Where, string Message, int Command = -1)
 {
     public static ValidationIssue At(ScriptCommand command, IssueSeverity severity, string message) =>
@@ -15,23 +15,23 @@ public sealed record ValidationIssue(IssueSeverity Severity, string Where, strin
         : I18n.Get("where.command_line", new { index = command.Index, line = command.Line });
 }
 
-/// <summary>What the validator needs to ask the running game.</summary>
+// What the validator needs to ask the running game.
 public interface IGameInfo
 {
     bool IsCommand(string name);
     bool IsNpc(string name);
 
-    /// <summary>Whether an event can play in this location. True when that can't be known yet (no game loaded).</summary>
+    // Whether an event can play in this location. True when that can't be known yet (no game loaded).
     bool IsLocation(string name) => true;
 
-    /// <summary>Reads a location's tiles, or null when the location isn't loaded.</summary>
+    // Reads a location's tiles, or null when the location isn't loaded.
     Func<int, int, TileState>? TilesFor(string location);
 
-    /// <summary>Why playAnimation can't find this animation, or null if it can.</summary>
+    // Why playAnimation can't find this animation, or null if it can.
     string? AnimationError(string name) => null;
 }
 
-/// <summary>Finds problems in an event script without running it.</summary>
+// Finds problems in an event script without running it.
 public sealed class EventValidator
 {
     private static readonly string[] ActorAddingCommands = { "addTemporaryActor", "loadActors" };
@@ -226,7 +226,7 @@ public sealed class EventValidator
         return usage;
     }
 
-    /// <summary>Matches the game's direction parsing: 0-3 or up, right, down, left.</summary>
+    // Matches the game's direction parsing: 0-3 or up, right, down, left.
     private static bool IsDirection(string value) =>
         (int.TryParse(value, out int direction) && direction is >= 0 and <= 3)
         || new[] { "up", "right", "down", "left" }.Contains(value, StringComparer.OrdinalIgnoreCase);

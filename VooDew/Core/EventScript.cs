@@ -2,17 +2,17 @@ using System.Text;
 
 namespace VooDew.Core;
 
-/// <summary>One slash-separated command in an event script.</summary>
+// One slash-separated command in an event script.
 public sealed record ScriptCommand(int Index, int? Line, string Raw, IReadOnlyList<string> Tokens, bool HasUnbalancedQuote)
 {
     public string Name => Tokens.Count > 0 ? Tokens[0] : "";
     public IEnumerable<string> Args => Tokens.Skip(1);
 }
 
-/// <summary>A parsed event, from a draft file or from the game's event data.</summary>
+// A parsed event, from a draft file or from the game's event data.
 public sealed class EventScript
 {
-    /// <summary>Music, viewport, and actor setup. The game requires these first.</summary>
+    // Music, viewport, and actor setup. The game requires these first.
     public const int HeaderLength = 3;
 
     public string Location { get; init; } = "";
@@ -21,13 +21,13 @@ public sealed class EventScript
     public IReadOnlyList<ScriptCommand> Commands { get; init; } = Array.Empty<ScriptCommand>();
     public IReadOnlyList<string> FormatErrors { get; init; } = Array.Empty<string>();
 
-    /// <summary>A fork or switch branch: it continues another event, so it has no header and can't play alone.</summary>
+    // A fork or switch branch: it continues another event, so it has no header and can't play alone.
     public bool IsFragment { get; init; }
 
-    /// <summary>The script as the game reads it.</summary>
+    // The script as the game reads it.
     public string ToGameScript() => string.Join("/", Commands.Select(c => c.Raw));
 
-    /// <summary>Keeps the header and starts playback at the given command.</summary>
+    // Keeps the header and starts playback at the given command.
     public string ToGameScript(int fromCommand)
     {
         if (fromCommand <= HeaderLength)
@@ -35,7 +35,7 @@ public sealed class EventScript
         return string.Join("/", Commands.Where(c => c.Index < HeaderLength || c.Index >= fromCommand).Select(c => c.Raw));
     }
 
-    /// <summary>Builds a script from commands already split by the game's parser.</summary>
+    // Builds a script from commands already split by the game's parser.
     public static EventScript FromCommands(string location, string key, IEnumerable<string> rawCommands)
     {
         int slash = key.IndexOf('/');
@@ -56,10 +56,8 @@ public sealed class EventScript
         command.Raw == "follow"
         || (command.Tokens.Count == 2 && int.TryParse(command.Tokens[0], out _) && int.TryParse(command.Tokens[1], out _));
 
-    /// <summary>
-    /// Parses a draft: "key: value" settings, a "---" line, then one command per line.
-    /// Lines starting with # are comments.
-    /// </summary>
+    // Parses a draft: "key: value" settings, a "---" line, then one command per line.
+    // Lines starting with # are comments.
     public static EventScript FromDraft(string text)
     {
         var settings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -114,7 +112,7 @@ public sealed class EventScript
         };
     }
 
-    /// <summary>Splits one command into its name and arguments, honoring quotes.</summary>
+    // Splits one command into its name and arguments, honoring quotes.
     public static IReadOnlyList<string> Tokenize(string raw) => ParseCommand(0, null, raw.Trim()).Tokens;
 
     private static ScriptCommand ParseCommand(int index, int? line, string raw)

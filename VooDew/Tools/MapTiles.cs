@@ -6,7 +6,7 @@ using VooDew.Core;
 
 namespace VooDew.Tools;
 
-/// <summary>Which tiles of a map can be stood on, and where to arrive on it.</summary>
+// Which tiles of a map can be stood on, and where to arrive on it.
 internal static class MapTiles
 {
     public static TileState State(GameLocation location, int x, int y)
@@ -17,8 +17,8 @@ internal static class MapTiles
             : TileState.Blocked;
     }
 
-    /// <summary>Whether a bush or tree is on the tile. They aren't part of the map's own tiles. Trees on the farm are
-    /// left out, since they're different in every save.</summary>
+    // Whether a bush or tree is on the tile. They aren't part of the map's own tiles. Trees on the farm are
+    // left out, since they're different in every save.
     private static bool HasPlant(GameLocation location, int x, int y)
     {
         var tile = new Rectangle(x * Game1.tileSize, y * Game1.tileSize, Game1.tileSize, Game1.tileSize);
@@ -27,8 +27,8 @@ internal static class MapTiles
                 && plant is Tree or FruitTree && !plant.isPassable());
     }
 
-    /// <summary>The open tile closest to a spot, or the spot itself if the map has none. Doesn't choose exits, which
-    /// would send the player off the map.</summary>
+    // The open tile closest to a spot, or the spot itself if the map has none. Doesn't choose exits, which
+    // would send the player off the map.
     public static Point NearestOpen(GameLocation location, Point spot)
     {
         xTile.Layers.Layer back = location.Map.RequireLayer("Back");
@@ -51,7 +51,7 @@ internal static class MapTiles
         return spot;
     }
 
-    /// <summary>An open tile where someone arriving on the map would be: its usual spot, or else by an exit, or the middle.</summary>
+    // An open tile where someone arriving on the map would be: its usual spot, or else by an exit, or the middle.
     public static Point Entrance(GameLocation location)
     {
         int x = 0, y = 0;

@@ -1,6 +1,6 @@
 namespace VooDew.Core;
 
-/// <summary>Event commands and preconditions, loaded from assets/catalog.json.</summary>
+// Event commands and preconditions, loaded from assets/catalog.json.
 public sealed class Catalog
 {
     public string GameVersion { get; set; } = "";
@@ -11,14 +11,14 @@ public sealed class Catalog
         Commands.FirstOrDefault(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)
             || c.Aliases.Any(a => a.Equals(name, StringComparison.OrdinalIgnoreCase)));
 
-    /// <summary>Short aliases are case-sensitive: "f" and "F" are different preconditions.</summary>
+    // Short aliases are case-sensitive: "f" and "F" are different preconditions.
     public bool IsPrecondition(string name) =>
         Preconditions.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase) || p.Aliases.Contains(name));
 
     public PreconditionInfo? FindPrecondition(string name) =>
         Preconditions.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase) || p.Aliases.Contains(name));
 
-    /// <summary>The closest known command, for "did you mean" messages.</summary>
+    // The closest known command, for "did you mean" messages.
     public string? Suggest(string name)
     {
         string? best = null;
@@ -58,21 +58,21 @@ public sealed class CommandInfo
     public string Name { get; set; } = "";
     public string Category { get; set; } = "";
 
-    /// <summary>What the command does, in the player's language (from i18n/*/catalog.json).</summary>
+    // What the command does, in the player's language (from i18n/*/catalog.json).
     public string Description => I18n.Get("command." + Name);
     public List<string> Aliases { get; set; } = new();
 
-    /// <summary>English labels for each argument. They're translation keys too: see <see cref="I18n.Arg"/>.</summary>
+    // English labels for each argument. They're translation keys too: see I18n.Arg.
     public List<string> ArgNames { get; set; } = new();
 
-    /// <summary>Required argument types: actor, int, float, direction, bool, or text. Null means unchecked.</summary>
+    // Required argument types: actor, int, float, direction, bool, or text. Null means unchecked.
     public List<string>? Args { get; set; }
     public List<string> Optional { get; set; } = new();
 
-    /// <summary>Whether any number of extra arguments can follow.</summary>
+    // Whether any number of extra arguments can follow.
     public bool Rest { get; set; }
 
-    /// <summary>Whether the required arguments can repeat, as in a multi-actor move.</summary>
+    // Whether the required arguments can repeat, as in a multi-actor move.
     public bool Repeat { get; set; }
 }
 
@@ -80,7 +80,7 @@ public sealed class PreconditionInfo
 {
     public string Name { get; set; } = "";
 
-    /// <summary>What the precondition checks, in the player's language (from i18n/*/catalog.json).</summary>
+    // What the precondition checks, in the player's language (from i18n/*/catalog.json).
     public string Description => I18n.Get("trigger." + Name);
     public List<string> ArgNames { get; set; } = new();
     public List<string> Aliases { get; set; } = new();

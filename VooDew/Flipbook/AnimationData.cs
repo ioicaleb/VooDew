@@ -1,20 +1,20 @@
 namespace Flipbook;
 
-/// <summary>A named animation defined by a content pack.</summary>
+// A named animation defined by a content pack.
 public sealed class AnimationData
 {
-    /// <summary>The frames to play, like "16-19 18:900 17:flip".</summary>
+    // The frames to play, like "16-19 18:900 17:flip".
     public string Frames { get; set; } = "";
 
-    /// <summary>The default milliseconds per frame.</summary>
+    // The default milliseconds per frame.
     public int Duration { get; set; } = 100;
 
-    /// <summary>Whether the animation repeats until stopped.</summary>
+    // Whether the animation repeats until stopped.
     public bool Loop { get; set; }
 
-    /// <summary>Whether frames are mirrored by default.</summary>
+    // Whether frames are mirrored by default.
     public bool Flip { get; set; }
 }
 
-/// <summary>One frame ready to play.</summary>
+// One frame ready to play.
 public readonly record struct PlayableFrame(int Frame, int Duration, bool Flip);

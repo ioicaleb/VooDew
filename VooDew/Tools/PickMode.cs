@@ -8,10 +8,8 @@ using VooDew.Core;
 
 namespace VooDew.Tools;
 
-/// <summary>
-/// A tile grid over the map. Left-click copies the tile's coordinates; with an actor chosen, it places them there and
-/// copies their header line instead. Right-click turns the actor.
-/// </summary>
+// A tile grid over the map. Left-click copies the tile's coordinates; with an actor chosen, it places them there and
+// copies their header line instead. Right-click turns the actor.
 internal sealed class PickMode
 {
     private readonly IModHelper Helper;
@@ -21,18 +19,18 @@ internal sealed class PickMode
     private string? Actor;
     private int Facing = 2;
 
-    /// <summary>Set when the editor menu asked for a tile. The next left-click goes to it, then pick mode turns off.</summary>
+    // Set when the editor menu asked for a tile. The next left-click goes to it, then pick mode turns off.
     private Action<int, int, int>? OnPicked;
     private Action? OnCancel;
 
-    /// <summary>The event's maps, when there are several to move between, and which one the scene is on.</summary>
+    // The event's maps, when there are several to move between, and which one the scene is on.
     private List<string> Maps = new();
     private string? SceneMap;
     private Action<string>? GoTo;
     private Rectangle PreviousArrow, NextArrow;
 
-    /// <summary>The messages on screen, removed once a tile is picked. They'd stay behind the menu, since the game only
-    /// fades messages while no menu is open.</summary>
+    // The messages on screen, removed once a tile is picked. They'd stay behind the menu, since the game only
+    // fades messages while no menu is open.
     private readonly List<HUDMessage> Prompts = new();
 
     public PickMode(IModHelper helper, IMonitor monitor)
@@ -45,7 +43,7 @@ internal sealed class PickMode
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => Turn(false, null);
     }
 
-    /// <summary>Turns pick mode on or off. An actor name makes clicks place that actor.</summary>
+    // Turns pick mode on or off. An actor name makes clicks place that actor.
     public void Turn(bool on, string? actor)
     {
         IsOn = on;
@@ -61,7 +59,7 @@ internal sealed class PickMode
         Prompts.Clear();
     }
 
-    /// <summary>Picks one tile for the editor menu, then calls back with the tile and facing.</summary>
+    // Picks one tile for the editor menu, then calls back with the tile and facing.
     public void PickFor(string? actor, int facing, Action<int, int, int> onPicked, Action onCancel, string? warning = null)
     {
         Turn(true, actor);
@@ -76,7 +74,7 @@ internal sealed class PickMode
             Game1.addHUDMessage(prompt);
     }
 
-    /// <summary>Adds arrows for moving between the event's maps, if it has more than one.</summary>
+    // Adds arrows for moving between the event's maps, if it has more than one.
     public void OfferMaps(List<string> maps, string? sceneMap, Action<string> goTo)
     {
         if (maps.Count < 2)
@@ -158,7 +156,7 @@ internal sealed class PickMode
         Monitor.Log($"{Game1.currentLocation.Name}: {text}", LogLevel.Info);
     }
 
-    /// <summary>Moves the actor to the tile so the scene can be seen. Only in the sandbox, where nothing is saved.</summary>
+    // Moves the actor to the tile so the scene can be seen. Only in the sandbox, where nothing is saved.
     private void Place(int x, int y)
     {
         if (!Sandbox.IsActive || Game1.eventUp)
@@ -177,7 +175,7 @@ internal sealed class PickMode
         }
     }
 
-    /// <summary>The map's name between two arrows, at the top of the screen. It's red on a map other than the scene's.</summary>
+    // The map's name between two arrows, at the top of the screen. It's red on a map other than the scene's.
     private void OnRenderedHud(object? sender, RenderedHudEventArgs e)
     {
         if (!IsOn || Maps.Count < 2 || Game1.activeClickableMenu != null)

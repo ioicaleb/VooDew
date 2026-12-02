@@ -4,21 +4,21 @@ using StardewValley;
 
 namespace VooDew.Core;
 
-/// <summary>Warps to an event's location, plays it, and returns the player afterward.</summary>
+// Warps to an event's location, plays it, and returns the player afterward.
 public sealed class EventPlayer
 {
     public const string TestEventId = "ioicaleb.voodew_TestEvent";
 
-    /// <summary>The game finishes its header setup by moving to this command.</summary>
+    // The game finishes its header setup by moving to this command.
     private const int FirstCommandAfterSetup = 3;
 
-    /// <summary>How long a test may wait to start, in ticks (about ten seconds), before it's cancelled.</summary>
+    // How long a test may wait to start, in ticks (about ten seconds), before it's cancelled.
     private const int StartTimeout = 600;
 
-    /// <summary>The game leaves isWarping on after a warp to a location that doesn't exist, so a request must be pending too.</summary>
+    // The game leaves isWarping on after a warp to a location that doesn't exist, so a request must be pending too.
     private static bool IsWarping => Game1.isWarping && Game1.locationRequest != null;
 
-    /// <summary>Whether the screen is fading or the player is still warping.</summary>
+    // Whether the screen is fading or the player is still warping.
     public static bool IsChangingScreens => IsWarping || Game1.fadeToBlack || Game1.globalFade;
 
     private readonly IMonitor Monitor;
@@ -48,7 +48,7 @@ public sealed class EventPlayer
         }
     }
 
-    /// <summary>Ends the test through the game's skip path, without applying the event's skip rewards.</summary>
+    // Ends the test through the game's skip path, without applying the event's skip rewards.
     public void Stop()
     {
         Pending = null;

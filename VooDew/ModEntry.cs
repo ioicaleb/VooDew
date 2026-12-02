@@ -12,7 +12,7 @@ namespace VooDew;
 
 internal class ModEntry : Mod, IGameInfo, IEditorHost
 {
-    /// <summary>The console help. Commands stay in English because that's what gets typed; the explanations are translated.</summary>
+    // The console help. Commands stay in English because that's what gets typed; the explanations are translated.
     private string Usage() => string.Join("\n",
         I18n.Get("help.intro"),
         "",
@@ -48,10 +48,10 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     private DateTime DraftChangedAt;
     private bool ReplayQueued;
 
-    /// <summary>Saves from the editor menu shouldn't trigger auto-replay; it has its own Play button.</summary>
+    // Saves from the editor menu shouldn't trigger auto-replay; it has its own Play button.
     private DateTime IgnoreDraftChangesUntil;
 
-    /// <summary>SMAPI disposes each mod as the game closes. The game's own Exiting event isn't raised.</summary>
+    // SMAPI disposes each mod as the game closes. The game's own Exiting event isn't raised.
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -97,7 +97,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             WatchDrafts();
     }
 
-    /// <summary>Commands entered while the sandbox was still loading.</summary>
+    // Commands entered while the sandbox was still loading.
     private readonly Queue<string[]> Waiting = new();
     private bool RunningWaiting;
 
@@ -394,7 +394,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             Monitor.Log(I18n.Get("warn.export_no_triggers", new { location = script.Location }), LogLevel.Warn);
     }
 
-    /// <summary>Logs validation results and returns whether the event has no errors.</summary>
+    // Logs validation results and returns whether the event has no errors.
     private bool Report(EventScript script) => Log(Validator.Validate(script), script).All(i => i.Severity != IssueSeverity.Error);
 
     private List<ValidationIssue> Log(List<ValidationIssue> issues, EventScript script)
@@ -414,7 +414,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
 
     AnimationLibrary IEditorHost.Animations => Animations;
 
-    /// <summary>Named animations and the animation tool. Uses Flipbook when it's installed, or stands in for it.</summary>
+    // Named animations and the animation tool. Uses Flipbook when it's installed, or stands in for it.
     private AnimationLibrary Animations = null!;
 
     public string? AnimationError(string name) => Animations.TryGet(name, out _, out _, out string error) ? null : error;
@@ -443,7 +443,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         File.Move(path + ".tmp", path, overwrite: true);
     }
 
-    /// <summary>Copies a game event into a new draft so it can be edited.</summary>
+    // Copies a game event into a new draft so it can be edited.
     public Draft ImportEvent(string target)
     {
         if (target.IndexOf('/') <= 0)

@@ -1,12 +1,10 @@
 namespace VooDew.Core;
 
-/// <summary>Whether a tile can be walked on, as the running game sees it.</summary>
+// Whether a tile can be walked on, as the running game sees it.
 public enum TileState { Open, Blocked, OffMap }
 
-/// <summary>
-/// Follows actors through the header, move, warp, and addTemporaryActor commands, and warns when one stands on or
-/// walks through a blocked tile. Events don't stop actors at walls, so these show up as people walking through things.
-/// </summary>
+// Follows actors through the header, move, warp, and addTemporaryActor commands, and warns when one stands on or
+// walks through a blocked tile. Events don't stop actors at walls, so these show up as people walking through things.
 public static class PathChecker
 {
     public static void Check(EventScript script, Func<int, int, TileState> tileAt,
@@ -89,7 +87,7 @@ public static class PathChecker
         positions[actor] = at;
     }
 
-    /// <summary>The end of the message's translation key.</summary>
+    // The end of the message's translation key.
     private static string Describe(TileState state) => state == TileState.OffMap ? "offmap" : "blocked";
 
     private static ValidationIssue Warn(ScriptCommand command, string message) => ValidationIssue.At(command, IssueSeverity.Warning, message);
