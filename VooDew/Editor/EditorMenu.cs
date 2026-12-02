@@ -683,9 +683,7 @@ internal sealed class EditorMenu : IClickableMenu
             CommandScroll = SelectedRow - visible + 1;
     }
 
-    // ---------- forms ----------
-
-    // ---------- Animations ----------
+    // ---------- animations ----------
 
     /// <summary>The animation commands, which aren't in VooDew's catalog of game commands.</summary>
     private static readonly CommandInfo PlayAnimation = new()
@@ -778,6 +776,8 @@ internal sealed class EditorMenu : IClickableMenu
             SetStatus(error, error: true);
         }
     }
+
+    // ---------- forms ----------
 
     private void OpenCommandForm(CommandInfo? command, int editRow, string? prefill = null)
     {

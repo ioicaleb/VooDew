@@ -38,16 +38,8 @@ internal sealed class AnimationLibrary
     /// <summary>Where the tool saves animations. Outside the mod folder, so updating VooDew can't delete them.</summary>
     private static string DraftPath => Path.Combine(Constants.DataPath, "VooDew", "animations.json");
 
-    /// <summary>Where Flipbook 0.1 (then named Animator) saved them, before the tool moved to VooDew.</summary>
-    private static string OldDraftPath => Path.Combine(Constants.DataPath, "Animator", "animations.json");
-
     private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
     {
-        if (!File.Exists(DraftPath) && File.Exists(OldDraftPath))
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(DraftPath)!);
-            File.Copy(OldDraftPath, DraftPath);
-        }
         Drafts = ReadDrafts();
 
         Flipbook = Helper.ModRegistry.GetApi<IFlipbookApi>(FlipbookId);
@@ -154,9 +146,7 @@ internal sealed class AnimationLibrary
             return new();
         try
         {
-            // Flipbook 0.1 saved full IDs ("{{ModId}}_Name"); keep only the short name.
-            return (JsonSerializer.Deserialize<Dictionary<string, AnimationData>>(File.ReadAllText(DraftPath)) ?? new())
-                .GroupBy(p => ShortName(p.Key)).ToDictionary(g => g.Key, g => g.Last().Value);
+            return JsonSerializer.Deserialize<Dictionary<string, AnimationData>>(File.ReadAllText(DraftPath)) ?? new();
         }
         catch (Exception ex) when (ex is JsonException or IOException)
         {
