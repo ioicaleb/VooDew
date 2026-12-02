@@ -35,10 +35,6 @@ public sealed class EventScript
         return string.Join("/", Commands.Where(c => c.Index < HeaderLength || c.Index >= fromCommand).Select(c => c.Raw));
     }
 
-    /// <summary>Parses a raw game script such as a value from Data/Events.</summary>
-    public static EventScript FromGame(string location, string key, string script) =>
-        FromCommands(location, key, SplitOutsideQuotes(script, '/'));
-
     /// <summary>Builds a script from commands already split by the game's parser.</summary>
     public static EventScript FromCommands(string location, string key, IEnumerable<string> rawCommands)
     {
