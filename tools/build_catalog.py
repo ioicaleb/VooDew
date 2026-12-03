@@ -169,6 +169,8 @@ DESCRIPTIONS = {
 
 # Labels for commands and preconditions whose arguments repeat or are parsed by hand, so they can't be read from the code.
 COMMAND_LABELS = {
+    # The x y form, which Pick camera and Off screen fill in. The other forms fit in "more".
+    "viewport": ["x (or an actor, or move)", "y"],
     "move": ["actor name", "x tiles", "y tiles", "facing direction", "continue (true/false)"],
     "advancedMove": ["actor name", "loop (true/false)", "steps (x y pairs and pause times)"],
     "addFloorProp": ["prop index", "tile x", "tile y", "width", "height"],
