@@ -54,6 +54,9 @@
   "log.sandbox_started": "Sandbox started. Time is frozen and nothing will be saved.",
   "log.step_on": "Step mode on. Press {{key}} or type 'voodew next' to run each command.",
   "log.step_off": "Step mode off.",
+  "menu.step_on": "Step mode on. Tests pause before each command; press {{key}} to run it.",
+  "button.step": "Step",
+  "button.step_hover": "Step mode: tests pause before each command and show what's next. Press {{key}} to run it. Click again to turn it off.",
   "warn.skipped_commands": "Skipped commands don't run, so actors start at their header positions.",
 
   "error.command_failed": "Command failed: {{error}}",

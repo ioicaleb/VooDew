@@ -426,6 +426,8 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
 
     AnimationLibrary IEditorHost.Animations => Animations;
 
+    SButton IEditorHost.StepKey => Config.StepKey;
+
     // Named animations and the animation tool. Uses Flipbook when it's installed, or stands in for it.
     private AnimationLibrary Animations = null!;
 

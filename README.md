@@ -121,7 +121,7 @@ List Flipbook as a requirement on your mod page too. Players who don't have it g
 
 - **Pick mode** (F8, or `voodew pick`): shows a tile grid. Left-click a tile to copy its coordinates. With `voodew pick Lewis`, a left-click moves Lewis there and copies his header line (`Lewis 64 18 2`), and a right-click turns him.
 - **Path check:** `check` and `play` warn when an actor starts on a blocked tile or walks through one, since events don't stop actors at walls.
-- **Step mode** (`voodew step`): the event pauses before each command and shows what's next. Press F9 (or type `voodew next`) to run it.
+- **Step mode** (the editor's Step button, or `voodew step`): the event pauses before each command and shows what's next. Press F9 (or type `voodew next`) to run it. Click Step again to turn it off.
 - **Auto-replay:** saving the draft you're testing replays it. Turn this off in `config.json` with `"AutoReplay": false`.
 
 The keys can be changed in `config.json`.

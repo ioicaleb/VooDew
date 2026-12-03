@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Menus;
 using VooDew.Core;
@@ -16,6 +17,8 @@ internal interface IEditorHost
 
     // Named animations and the animation tool.
     AnimationLibrary Animations { get; }
+    // The key that runs the next command in step mode.
+    SButton StepKey { get; }
     IEnumerable<string> DraftNames();
     Draft LoadDraft(string name);
     void SaveDraft(Draft draft);
@@ -490,6 +493,13 @@ internal sealed class EditorMenu : IClickableMenu
             bx = AddButton(bx, by, I18n.Get("button.save"), () => { Save(); Layout(); }) + 8;
             bx = AddButton(bx, by, I18n.Get("button.check"), () => { Check(); Layout(); }) + 8;
             bx = AddButton(bx, by, I18n.Get("button.play"), () => Play(0)) + 8;
+            // Step mode, for players without the console: tests pause before each command until the step key.
+            bx = AddButton(bx, by, I18n.Get("button.step"), () =>
+            {
+                StepMode.IsOn = !StepMode.IsOn;
+                SetStatus(StepMode.IsOn ? I18n.Get("menu.step_on", new { key = Host.StepKey }) : I18n.Get("log.step_off"));
+                Layout();
+            }, selected: StepMode.IsOn, hover: I18n.Get("button.step_hover", new { key = Host.StepKey })) + 8;
             bx = AddButton(bx, by, I18n.Get("button.export"), Export) + 8;
             bx = AddButton(bx, by, I18n.Get("button.undo"), Undo, enabled: UndoSteps.Count > 0) + 8;
         }
