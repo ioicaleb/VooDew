@@ -307,8 +307,8 @@
   "setup.triggers": "Triggers (all must be true)",
   "setup.need_actor_name": "Type the actor's name first, like Lewis.",
 
-  "anim.new": "+ New animation...",
-  "anim.new_hover": "Opens the animation tool on the selected command's villager (or the first in the lineup, or the farmer). Saved animations show up here.",
+  "anim.new_for": "+ New animation: {{actor}}",
+  "anim.new_hover": "Opens the animation tool on this villager's sprite sheet, or your own farmer. There's one for each actor in the lineup. Saved animations show up here.",
   "anim.draft_hover": "Made in the animation tool. It plays in tests, and Export copies it into your pack.",
   "command.playAnimation": "Plays a named animation. Options after the name: loop, once, flip, or a speed, like speed 2.",
   "arg.actor": "actor",

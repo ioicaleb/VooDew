@@ -916,7 +916,10 @@ internal sealed class EditorMenu : IClickableMenu
     // The Animation category: make a new animation, stop one, or play any loaded animation.
     private IEnumerable<CatalogRow> AnimationRows()
     {
-        yield return new(I18n.Get("anim.new"), AnimationCategory, NewAnimation, I18n.Get("anim.new_hover"));
+        // One per actor in the lineup, plus the farmer, so anyone can be animated without a command for them first.
+        // The selected command's villager comes first.
+        foreach (string actor in AnimatableActors())
+            yield return new(I18n.Get("anim.new_for", new { actor }), AnimationCategory, () => NewAnimation(actor), I18n.Get("anim.new_hover"));
         yield return new(StopAnimation.Name, AnimationCategory,
             () => OpenCommandForm(StopAnimation, -1, $"stopAnimation {SelectedActor() ?? "farmer"}"), StopAnimation.Description);
         foreach (string id in Host.Animations.Ids())
@@ -928,9 +931,6 @@ internal sealed class EditorMenu : IClickableMenu
         }
     }
 
-    // The villager an animation is probably for: the one in the selected command, or the first in the lineup.
-    private string? DefaultActor() =>
-        SelectedActor() ?? Draft?.Actors.Select(a => a.Name).FirstOrDefault(n => !n.StartsWith("farmer", StringComparison.OrdinalIgnoreCase));
 
     // The villager the selected command is about, if any.
     private string? SelectedActor()
@@ -942,11 +942,20 @@ internal sealed class EditorMenu : IClickableMenu
             && Draft.Actors.Any(a => a.Name.Equals(t, StringComparison.OrdinalIgnoreCase)));
     }
 
-    // Hands over to the animation tool, then comes back to the editor.
-    private void NewAnimation()
+    private IEnumerable<string> AnimatableActors()
     {
-        // With no villagers in the lineup, animate the farmer.
-        string actor = DefaultActor() ?? "farmer";
+        var names = new List<string>();
+        if (SelectedActor() is { } selected)
+            names.Add(selected);
+        if (Draft != null)
+            names.AddRange(Draft.Actors.Select(a => a.Name).Where(n => !n.StartsWith("farmer", StringComparison.OrdinalIgnoreCase)));
+        names.Add("farmer");
+        return names.Distinct(StringComparer.OrdinalIgnoreCase);
+    }
+
+    // Hands over to the animation tool, then comes back to the editor.
+    private void NewAnimation(string actor)
+    {
         SaveChanges();
         if (!Host.Animations.TryOpenTool(actor, null, () =>
             {
