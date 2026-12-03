@@ -233,6 +233,13 @@ internal sealed class Form
             menu.CloseForm();
         }) + 8;
         bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.cancel"), menu.CloseForm) + 8;
+        // The camera: pick it while seeing the view, or send it off screen.
+        if (Name.Equals("viewport", StringComparison.OrdinalIgnoreCase))
+        {
+            bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.pick_camera"), () => menu.PickCamera((x, y) => SetCamera($"{x} {y}"))) + 8;
+            bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.off_screen"), () => { SetCamera(EditorMenu.OffScreen); menu.CloseFormLayout(); },
+                hover: I18n.Get("button.off_screen_hover")) + 8;
+        }
         if (Fields.Count > 0)
         {
             menu.AddButton(bx, bottom + 16, I18n.Get(RawMode ? "button.as_fields" : "button.as_text"), () =>
@@ -245,5 +252,18 @@ internal sealed class Form
                 menu.CloseFormLayout();
             });
         }
+    }
+
+    // Sets a viewport line to a spot, keeping options after it like clamp or true. A "viewport move" or "viewport
+    // <actor>" line is replaced, since a spot was asked for.
+    private void SetCamera(string spot)
+    {
+        string line = RawMode ? RawBox.Text : Build();
+        IReadOnlyList<string> tokens = Core.EventScript.Tokenize(line);
+        bool atSpot = tokens.Count >= 3 && int.TryParse(tokens[1], out _) && int.TryParse(tokens[2], out _);
+        string options = atSpot && tokens.Count > 3 ? " " + string.Join(" ", tokens.Skip(3)) : "";
+        string text = $"viewport {spot}{options}";
+        RawBox.Text = text;
+        Fill(text);
     }
 }

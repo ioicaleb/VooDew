@@ -23,6 +23,11 @@ internal sealed class PickMode
     private Action<int, int, int>? OnPicked;
     private Action? OnCancel;
 
+    // Picking where an event's camera goes. The first click moves the camera there to show what the event will
+    // show; clicking that same tile again uses it.
+    private bool CameraPick;
+    private Point? CameraPreview;
+
     // The event's maps, when there are several to move between, and which one the scene is on.
     private List<string> Maps = new();
     private string? SceneMap;
@@ -71,6 +76,10 @@ internal sealed class PickMode
         // Turned off by hand rather than by the editor finishing a pick: the scene is done with.
         if (!on && IsOn && OnPicked == null && OnCancel == null)
             RestoreMoved();
+        if (CameraPreview != null)
+            Game1.viewportFreeze = false;
+        CameraPick = false;
+        CameraPreview = null;
         IsOn = on;
         Actor = on ? actor : null;
         Facing = 2;
@@ -85,16 +94,17 @@ internal sealed class PickMode
     }
 
     // Picks one tile for the editor menu, then calls back with the tile and facing.
-    public void PickFor(string? actor, int facing, Action<int, int, int> onPicked, Action onCancel, string? warning = null)
+    public void PickFor(string? actor, int facing, Action<int, int, int> onPicked, Action onCancel, string? warning = null, bool camera = false)
     {
         Turn(true, actor);
+        CameraPick = camera;
         Facing = facing;
         OnPicked = onPicked;
         OnCancel = onCancel;
         // No type or icon, or the game merges repeats into an older message that couldn't be removed here.
         if (warning != null)
             Prompts.Add(new HUDMessage(warning) { noIcon = true });
-        Prompts.Add(new HUDMessage(actor == null ? I18n.Get("pick.click_tile") : I18n.Get("pick.click_actor", new { actor })) { noIcon = true });
+        Prompts.Add(new HUDMessage(camera ? I18n.Get("pick.click_camera") : actor == null ? I18n.Get("pick.click_tile") : I18n.Get("pick.click_actor", new { actor })) { noIcon = true });
         foreach (HUDMessage prompt in Prompts)
             Game1.addHUDMessage(prompt);
     }
@@ -166,6 +176,11 @@ internal sealed class PickMode
 
         Helper.Input.Suppress(e.Button);
         int x = (int)e.Cursor.Tile.X, y = (int)e.Cursor.Tile.Y;
+        if (CameraPick && CameraPreview != new Point(x, y))
+        {
+            ShowCamera(x, y);
+            return;
+        }
         string text = Actor == null ? $"{x} {y}" : $"{Actor} {x} {y} {Facing}";
         if (Actor != null)
             Place(x, y);
@@ -179,6 +194,27 @@ internal sealed class PickMode
         DesktopClipboard.SetText(text);
         Game1.addHUDMessage(new HUDMessage(I18n.Get("pick.copied", new { text })) { noIcon = true });
         Monitor.Log($"{Game1.currentLocation.Name}: {text}", LogLevel.Info);
+    }
+
+    // Puts the camera where an event's "viewport x y" would, so the view can be checked before it's used.
+    private void ShowCamera(int x, int y)
+    {
+        CameraPreview = new Point(x, y);
+        Game1.viewportFreeze = true;
+        Game1.viewport.X = x * 64 + 32 - Game1.viewport.Width / 2;
+        Game1.viewport.Y = y * 64 + 32 - Game1.viewport.Height / 2;
+        // A map smaller than the screen is centered, as the game does.
+        var map = Game1.currentLocation.Map;
+        if (Game1.viewport.X > 0 && Game1.viewport.Width > map.DisplayWidth)
+            Game1.viewport.X = (map.DisplayWidth - Game1.viewport.Width) / 2;
+        if (Game1.viewport.Y > 0 && Game1.viewport.Height > map.DisplayHeight)
+            Game1.viewport.Y = (map.DisplayHeight - Game1.viewport.Height) / 2;
+        Game1.playSound("shwip");
+        foreach (HUDMessage prompt in Prompts)
+            Game1.hudMessages.Remove(prompt);
+        Prompts.Clear();
+        Prompts.Add(new HUDMessage(I18n.Get("pick.camera_again", new { x, y })) { noIcon = true });
+        Game1.addHUDMessage(Prompts[0]);
     }
 
     // Moves the actor to the tile so the scene can be seen. Only in the sandbox, where nothing is saved.
@@ -242,6 +278,13 @@ internal sealed class PickMode
             b.Draw(Game1.staminaRect, new Rectangle(x * Game1.tileSize - view.X, 0, 1, view.Height), line);
         for (int y = firstY; y <= lastY; y++)
             b.Draw(Game1.staminaRect, new Rectangle(0, y * Game1.tileSize - view.Y, view.Width, 1), line);
+
+        // The camera's center, once a spot has been tried.
+        if (CameraPreview is { } center)
+        {
+            Vector2 at = Game1.GlobalToLocal(view, new Vector2(center.X, center.Y) * Game1.tileSize);
+            b.Draw(Game1.staminaRect, new Rectangle((int)at.X, (int)at.Y, Game1.tileSize, Game1.tileSize), Color.DeepSkyBlue * 0.45f);
+        }
 
         Vector2 tile = Game1.currentCursorTile;
         Vector2 pixel = Game1.GlobalToLocal(view, tile * Game1.tileSize);

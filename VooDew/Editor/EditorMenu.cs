@@ -323,7 +323,7 @@ internal sealed class EditorMenu : IClickableMenu
     }
 
     // Hides the menu while the player clicks on the map, then brings it back.
-    private void PickTile(string? actor, int facing, Action<int, int, int> done)
+    private void PickTile(string? actor, int facing, Action<int, int, int> done, bool camera = false)
     {
         // If it can't be saved, the reason is in the status line when the editor comes back.
         SaveChanges();
@@ -333,10 +333,10 @@ internal sealed class EditorMenu : IClickableMenu
         bool elsewhere = location != null && !location.Equals(Game1.currentLocation.Name, StringComparison.OrdinalIgnoreCase);
         if (elsewhere && Sandbox.IsActive && !Game1.eventUp && Game1.getLocationFromName(location) != null)
         {
-            GoTo(location!, () => StartPick(actor, facing, done, null));
+            GoTo(location!, () => StartPick(actor, facing, done, null, camera));
             return;
         }
-        StartPick(actor, facing, done, elsewhere ? I18n.Get("pick.other_map", new { location, here = Game1.currentLocation.Name }) : null);
+        StartPick(actor, facing, done, elsewhere ? I18n.Get("pick.other_map", new { location, here = Game1.currentLocation.Name }) : null, camera);
     }
 
     // The map the scene is on at the command being filled in, or at the start for the Setup tab. Null when it's
@@ -395,7 +395,7 @@ internal sealed class EditorMenu : IClickableMenu
         return MapTiles.Entrance(map);
     }
 
-    private void StartPick(string? actor, int facing, Action<int, int, int> done, string? warning)
+    private void StartPick(string? actor, int facing, Action<int, int, int> done, string? warning, bool camera = false)
     {
         Host.Pick.PickFor(actor, facing, (x, y, f) =>
         {
@@ -407,7 +407,7 @@ internal sealed class EditorMenu : IClickableMenu
         {
             Game1.activeClickableMenu = this;
             Layout();
-        }, warning);
+        }, warning, camera);
         // Moving between maps is only for the sandbox, like going to the scene's map. Setup has one map: everything
         // there is where the event starts, and a spot picked on a later map would replace it.
         if (Sandbox.IsActive && !Game1.eventUp && OpenForm != null && CurrentTab == Tab.Commands)
@@ -689,9 +689,11 @@ internal sealed class EditorMenu : IClickableMenu
         if (stacked)
             y += 112;
         Label(camera, rightLabelX, y + 10);
-        int cameraWidth = Math.Clamp(area.Right - rightFieldX - ButtonWidth(pick) - 16, 100, 180);
+        string offScreen = I18n.Get("button.off_screen");
+        int cameraWidth = Math.Clamp(area.Right - rightFieldX - ButtonWidth(pick) - ButtonWidth(offScreen) - 24, 100, 180);
         PlaceBox(ViewportBox, rightFieldX, y, cameraWidth);
-        AddButton(rightFieldX + cameraWidth + 16, y, pick, () => PickTile(null, 2, (x, ty, _) => ViewportBox.Text = $"{x} {ty}"));
+        int offX = AddButton(rightFieldX + cameraWidth + 16, y, pick, () => PickCamera((x, ty) => ViewportBox.Text = $"{x} {ty}")) + 8;
+        AddButton(offX, y, offScreen, () => { ViewportBox.Text = OffScreen; ReadFields(); Layout(); }, hover: I18n.Get("button.off_screen_hover"));
         y += 72;
 
         // Actors and triggers side by side.
@@ -1059,12 +1061,18 @@ internal sealed class EditorMenu : IClickableMenu
 
     internal void HidePick(string? actor, Action<int, int, int> done) => PickTile(actor, 2, done);
 
+    // Picks where the camera goes, showing the view before it's used.
+    internal void PickCamera(Action<int, int> done) => PickTile(null, 2, (x, y, _) => done(x, y), camera: true);
+
+    // Where a camera goes to show nothing, such as before a fade in. Any spot far off every map works.
+    internal const string OffScreen = "-1000 -1000";
+
     // ---------- widgets ----------
 
-    internal int AddButton(int x, int y, string label, Action onClick, bool enabled = true, bool selected = false, bool small = false)
+    internal int AddButton(int x, int y, string label, Action onClick, bool enabled = true, bool selected = false, bool small = false, string? hover = null)
     {
         var bounds = new Rectangle(x, y, ButtonWidth(label, small), small ? 40 : 48);
-        Buttons.Add(new Button(bounds, label, onClick, enabled, selected, Flat: false, Game1.textColor, null));
+        Buttons.Add(new Button(bounds, label, onClick, enabled, selected, Flat: false, Game1.textColor, hover));
         return bounds.Right;
     }
 

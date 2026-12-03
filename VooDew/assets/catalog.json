@@ -1432,10 +1432,8 @@
       "Name": "viewport",
       "Category": "Event",
       "ArgNames": [
-        "npctarget",
-        "direction x",
-        "direction y",
-        "duration"
+        "x (or an actor, or move)",
+        "y"
       ]
     },
     {
