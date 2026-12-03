@@ -98,7 +98,7 @@ Saving from the editor rewrites the draft file, so `#` comments you added by han
 ### Animations
 
 The Commands tab has an **Animation** category. Pick an animation to add a `playAnimation` line, or choose
-**+ New animation...** to make one from a villager's sprite sheet. **Change...** beside the tool's title switches to any other actor in the event, or the farmer. The editor comes back when the tool closes, and the
+**+ New animation** to make one from a villager's sprite sheet. **Change...** beside the tool's title switches to any other actor in the event, or the farmer. The editor comes back when the tool closes, and the
 new animation is in the list. You can also open the tool from the console: `voodew animate Abigail`, or
 `voodew animate Abigail Wave` to edit one (or start a new one with that name).
 
