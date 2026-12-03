@@ -83,10 +83,11 @@ public sealed class EventPlayer
 
     public void Update()
     {
-        // Waits for the trip back to finish, so the editor doesn't open over a fade or a warp.
+        // Opens as soon as the warp back is done. The fade-in carries on behind the menu, since the game keeps
+        // updating fades and warps while a menu is open.
         if (Returning)
         {
-            if (Context.IsPlayerFree && !IsChangingScreens)
+            if (Game1.CurrentEvent == null && !Game1.eventUp && !IsWarping && Game1.activeClickableMenu == null)
             {
                 Returning = false;
                 Action? done = OnFinished;
@@ -105,7 +106,8 @@ public sealed class EventPlayer
                 Game1.player.orientationBeforeEvent = back.Facing;
                 ExitLocationSet = true;
             }
-            if (Game1.CurrentEvent == null && Context.IsPlayerFree)
+            // When the editor is coming back, there's no need to wait for the player to be able to move again.
+            if (Game1.CurrentEvent == null && (Context.IsPlayerFree || (OnFinished != null && !Game1.eventUp)))
                 Finish();
             return;
         }
