@@ -49,6 +49,9 @@ internal sealed class EditorMenu : IClickableMenu
     // Dark enough to read on the menu's cream, and apart from the red of an error.
     private static readonly Color WarningColor = new(168, 84, 0);
 
+    // Multiplies the button's orange texture down to a dark brown.
+    private static readonly Color SelectedButton = new(150, 95, 60);
+
     private readonly IEditorHost Host;
     private readonly List<Button> Buttons = new();
     private readonly List<(string Text, Vector2 Position, Color Color)> Labels = new();
@@ -1250,11 +1253,12 @@ internal sealed class EditorMenu : IClickableMenu
                 b.DrawString(EditorFont.Small, button.Label, new Vector2(button.Bounds.X + 8, button.Bounds.Y + 6), button.Color);
                 continue;
             }
-            Color tint = !button.Enabled ? Color.Gray : button.Selected ? Color.Wheat : hovered ? Color.LightGoldenrodYellow : Color.White;
+            // The chosen tab or option is darker with light text, so it stands out from the orange buttons around it.
+            Color tint = !button.Enabled ? Color.Gray : button.Selected ? SelectedButton : hovered ? Color.LightGoldenrodYellow : Color.White;
             drawTextureBox(b, Game1.mouseCursors, new Rectangle(432, 439, 9, 9), button.Bounds.X, button.Bounds.Y, button.Bounds.Width, button.Bounds.Height, tint, 4f, drawShadow: false);
             Vector2 size = EditorFont.Small.MeasureString(button.Label);
             b.DrawString(EditorFont.Small, button.Label, new Vector2(button.Bounds.Center.X - size.X / 2, button.Bounds.Center.Y - size.Y / 2 + 2),
-                button.Enabled ? Game1.textColor : Game1.textColor * 0.5f);
+                !button.Enabled ? Game1.textColor * 0.5f : button.Selected ? Color.Cornsilk : Game1.textColor);
         }
         foreach ((string text, Vector2 position, Color color) in Labels)
             b.DrawString(EditorFont.Small, text, position, color);
