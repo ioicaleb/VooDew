@@ -410,7 +410,7 @@ internal sealed class AnimationTool : IClickableMenu
         {
             bool hovered = enabled && bounds.Contains(mx, my);
             drawTextureBox(b, Game1.mouseCursors, new Rectangle(432, 439, 9, 9), bounds.X, bounds.Y, bounds.Width, bounds.Height,
-                !enabled ? Color.Gray : hovered ? Color.LightGoldenrodYellow : Color.White, 4f, drawShadow: false);
+                !enabled ? Color.White * 0.4f : hovered ? Color.LightGoldenrodYellow : Color.White, 4f, drawShadow: false);
             Vector2 size = EditorFont.Small.MeasureString(label);
             b.DrawString(EditorFont.Small, label, new Vector2(bounds.Center.X - size.X / 2, bounds.Center.Y - size.Y / 2 + 2),
                 enabled ? Game1.textColor : Game1.textColor * 0.5f);
