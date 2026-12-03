@@ -93,6 +93,7 @@ internal sealed class EditorMenu : IClickableMenu
     private Form? OpenForm;
     private SongPicker? Songs;
     private PortraitPicker? Portraits;
+    private EmotePicker? Emotes;
     private EventBrowser? Browser;
 
     public EditorMenu(IEditorHost host, Draft? draft = null)
@@ -453,6 +454,11 @@ internal sealed class EditorMenu : IClickableMenu
         if (Portraits != null)
         {
             Portraits.Layout(this);
+            return;
+        }
+        if (Emotes != null)
+        {
+            Emotes.Layout(this);
             return;
         }
         if (Browser != null)
@@ -1059,10 +1065,20 @@ internal sealed class EditorMenu : IClickableMenu
         Layout();
     }
 
+    // Shows the game's emotes in place of the editor until one is chosen.
+    internal void PickEmote(string current, Action<string> picked)
+    {
+        ReadFields();
+        SetStatus("");
+        Emotes = new EmotePicker(current, picked);
+        Layout();
+    }
+
     internal void ClosePicker()
     {
         Songs = null;
         Portraits = null;
+        Emotes = null;
         Browser = null;
     }
 
@@ -1073,7 +1089,7 @@ internal sealed class EditorMenu : IClickableMenu
             box.Tick();
         Songs?.Update(this);
         Browser?.Update(this);
-        if (CommandSearchBox.Text != CommandSearched && CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && Browser == null)
+        if (CommandSearchBox.Text != CommandSearched && CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && Emotes == null && Browser == null)
         {
             CommandSearched = CommandSearchBox.Text;
             CatalogScroll = 0;
@@ -1230,7 +1246,7 @@ internal sealed class EditorMenu : IClickableMenu
     public override void receiveKeyPress(Keys key)
     {
         // Esc leaves a list or form even while typing in it. On the main tabs, it first leaves the box being typed in.
-        if (Typing && (key != Keys.Escape || (Songs == null && Portraits == null && Browser == null && OpenForm == null)))
+        if (Typing && (key != Keys.Escape || (Songs == null && Portraits == null && Emotes == null && Browser == null && OpenForm == null)))
         {
             if (key == Keys.Escape)
             {
@@ -1245,6 +1261,8 @@ internal sealed class EditorMenu : IClickableMenu
                 Songs.Cancel(this);
             else if (Portraits != null)
                 Portraits.Cancel(this);
+            else if (Emotes != null)
+                Emotes.Cancel(this);
             else if (Browser != null)
                 Browser.Cancel(this);
             else if (OpenForm != null)
@@ -1252,12 +1270,12 @@ internal sealed class EditorMenu : IClickableMenu
             else
                 exitThisMenu();
         }
-        else if (key == Keys.Z && Draft != null && OpenForm == null && Songs == null && Portraits == null && Browser == null
+        else if (key == Keys.Z && Draft != null && OpenForm == null && Songs == null && Portraits == null && Emotes == null && Browser == null
             && (Game1.GetKeyboardState().IsKeyDown(Keys.LeftControl) || Game1.GetKeyboardState().IsKeyDown(Keys.RightControl)))
         {
             Undo();
         }
-        else if (CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && Browser == null && key is Keys.Up or Keys.Down)
+        else if (CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && Emotes == null && Browser == null && key is Keys.Up or Keys.Down)
         {
             MoveSelection(key == Keys.Up ? -1 : 1);
         }
@@ -1272,6 +1290,7 @@ internal sealed class EditorMenu : IClickableMenu
         Songs?.Finish();
         Songs = null;
         Portraits = null;
+        Emotes = null;
         SaveChanges();
         Host.Pick.RestoreMoved();
     }
@@ -1306,6 +1325,7 @@ internal sealed class EditorMenu : IClickableMenu
         foreach ((string text, Vector2 position, Color color) in Labels)
             b.DrawString(EditorFont.Small, text, position, color);
         Portraits?.Draw(b);
+        Emotes?.Draw(b);
         foreach (EditBox box in VisibleBoxes)
             box.Draw(b, drawShadow: false);
 

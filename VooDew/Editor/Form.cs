@@ -199,14 +199,20 @@ internal sealed class Form
                 bool tilePair = field.Label.EndsWith(" x") && i + 1 < Fields.Count && Fields[i + 1].Label.EndsWith(" y") && field.Label.Contains("tile");
                 bool song = Name == "playMusic" && field.Label == "music id";
                 bool face = Name == "speak" && field.Label == "text or translation key";
+                bool emote = Name == "emote" && field.Label == "emote id";
                 int boxWidth = row.Width - labelWidth - (tilePair ? EditorMenu.ButtonWidth(pick, small: true) + 12
-                    : song ? EditorMenu.ButtonWidth(choose, small: true) + 12
+                    : song || emote ? EditorMenu.ButtonWidth(choose, small: true) + 12
                     : face ? EditorMenu.ButtonWidth(faceLabel, small: true) + 12 : 0);
                 menu.PlaceBox(field.Box, row.X + labelWidth, row.Y, boxWidth);
                 if (song)
                 {
                     menu.AddButton(row.X + labelWidth + boxWidth + 12, row.Y, choose,
                         () => menu.PickSong(field.Box.Text.Trim(), forCommand: true, id => field.Box.Text = id), small: true);
+                }
+                if (emote)
+                {
+                    menu.AddButton(row.X + labelWidth + boxWidth + 12, row.Y, choose,
+                        () => menu.PickEmote(field.Box.Text, id => field.Box.Text = id), small: true);
                 }
                 if (face)
                 {
