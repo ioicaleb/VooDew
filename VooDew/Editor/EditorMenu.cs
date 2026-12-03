@@ -1254,7 +1254,8 @@ internal sealed class EditorMenu : IClickableMenu
                 continue;
             }
             // The chosen tab or option is darker with light text, so it stands out from the orange buttons around it.
-            Color tint = !button.Enabled ? Color.Gray : button.Selected ? SelectedButton : hovered ? Color.LightGoldenrodYellow : Color.White;
+            // A button that can't be used is faded instead of darkened, so it isn't mistaken for a chosen one.
+            Color tint = !button.Enabled ? Color.White * 0.4f : button.Selected ? SelectedButton : hovered ? Color.LightGoldenrodYellow : Color.White;
             drawTextureBox(b, Game1.mouseCursors, new Rectangle(432, 439, 9, 9), button.Bounds.X, button.Bounds.Y, button.Bounds.Width, button.Bounds.Height, tint, 4f, drawShadow: false);
             Vector2 size = EditorFont.Small.MeasureString(button.Label);
             b.DrawString(EditorFont.Small, button.Label, new Vector2(button.Bounds.Center.X - size.X / 2, button.Bounds.Center.Y - size.Y / 2 + 2),
