@@ -44,6 +44,7 @@ internal sealed class AnimationTool : IClickableMenu
     public List<string> Choices { get; set; } = new();
     public Action<string>? SwitchTo { get; set; }
     private bool choosing;
+    private int choicePage;
 
     // actor: The character whose sheet is shown, as used in events.
     // texture: Their sprite sheet, or null for the farmer.
@@ -101,12 +102,28 @@ internal sealed class AnimationTool : IClickableMenu
             cx = Add(cx, yPositionOnScreen + 22, I18n.Get(choosing ? "button.cancel" : "tool.change_actor"), () => choosing = !choosing) + 8;
             if (choosing)
             {
-                foreach (string other in others)
+                // The farmer goes first, since it has no command row to select it by. When the names don't all fit,
+                // More shows the next ones.
+                others = others.OrderBy(o => o.StartsWith("farmer", StringComparison.OrdinalIgnoreCase) ? 0 : 1).ToList();
+                if (choicePage >= others.Count)
+                    choicePage = 0;
+                int right = xPositionOnScreen + width - 48;
+                string more = I18n.Get("tool.more_actors");
+                int moreWidth = (int)EditorFont.Small.MeasureString(more).X + 36;
+                int i = choicePage;
+                for (; i < others.Count; i++)
                 {
-                    if (cx + EditorFont.Small.MeasureString(other).X + 32 > xPositionOnScreen + width - 48)
+                    bool last = i == others.Count - 1;
+                    int needed = (int)EditorFont.Small.MeasureString(others[i]).X + 32 + (last && choicePage == 0 ? 0 : moreWidth);
+                    if (cx + needed > right && i > choicePage)
                         break;
-                    string chosen = other;
-                    cx = Add(cx, yPositionOnScreen + 22, other, () => SwitchTo(chosen)) + 4;
+                    string chosen = others[i];
+                    cx = Add(cx, yPositionOnScreen + 22, others[i], () => { choicePage = 0; SwitchTo(chosen); }) + 4;
+                }
+                if (i < others.Count || choicePage > 0)
+                {
+                    int next = i < others.Count ? i : 0;
+                    Add(cx, yPositionOnScreen + 22, more, () => choicePage = next);
                 }
             }
         }
