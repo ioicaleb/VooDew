@@ -26,7 +26,8 @@ internal interface IEditorHost
 
     // Checks a draft as it is now, without saving it or writing to the console.
     List<ValidationIssue> CheckQuietly(Draft draft);
-    void PlayDraft(string name, int fromCommand);
+    // onFinished runs when the test ends, whether it finished, was skipped, or couldn't start.
+    void PlayDraft(string name, int fromCommand, Action? onFinished = null);
     ExportResult ExportDraft(string name);
 }
 
@@ -233,7 +234,12 @@ internal sealed class EditorMenu : IClickableMenu
         string name = Draft!.Name;
         int from = fromRow <= 0 ? 0 : fromRow + EventScript.HeaderLength;
         exitThisMenu();
-        Host.PlayDraft(name, from);
+        // Comes back on the same draft, tab, and row afterward.
+        Host.PlayDraft(name, from, () =>
+        {
+            Game1.activeClickableMenu = this;
+            Layout();
+        });
     }
 
     // Writes the Content Patcher pack and says where, since not everyone can see the SMAPI console.

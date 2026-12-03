@@ -28,15 +28,22 @@ public sealed class EventPlayer
     private Event? Active;
     private bool ExitLocationSet;
 
+    // Runs once the test is over and the player is back, such as reopening the editor it was started from.
+    private Action? OnFinished;
+    private bool Returning;
+
     public EventPlayer(IMonitor monitor)
     {
         Monitor = monitor;
     }
 
-    public bool IsBusy => Pending != null || Active != null;
+    public bool IsBusy => Pending != null || Active != null || Returning;
 
-    public void Play(EventScript script, int fromCommand)
+    public void Play(EventScript script, int fromCommand, Action? onFinished = null)
     {
+        // A new test replaces one that's still on its way back, along with what it would have reopened.
+        OnFinished = onFinished;
+        Returning = false;
         Return ??= new ReturnPoint(Game1.currentLocation.NameOrUniqueName, Game1.player.TilePoint, Game1.player.FacingDirection);
         Pending = new PendingPlay(script.Location, script.ToGameScript(fromCommand));
         WaitedTicks = 0;
@@ -70,10 +77,25 @@ public sealed class EventPlayer
         Return = null;
         Active = null;
         ExitLocationSet = false;
+        OnFinished = null;
+        Returning = false;
     }
 
     public void Update()
     {
+        // Waits for the trip back to finish, so the editor doesn't open over a fade or a warp.
+        if (Returning)
+        {
+            if (Context.IsPlayerFree && !IsChangingScreens)
+            {
+                Returning = false;
+                Action? done = OnFinished;
+                OnFinished = null;
+                done?.Invoke();
+            }
+            return;
+        }
+
         if (Active != null)
         {
             // The game records the return position during setup, so it must be replaced afterward.
@@ -130,6 +152,7 @@ public sealed class EventPlayer
         Return = null;
         Active = null;
         ExitLocationSet = false;
+        Returning = OnFinished != null;
         Monitor.Log(I18n.Get("log.test_finished"), LogLevel.Info);
     }
 

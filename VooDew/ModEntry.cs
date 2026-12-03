@@ -300,7 +300,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         Monitor.Log(string.Join("\n", script.Commands.Select(c => $"{c.Index,3}: {c.Raw}")), LogLevel.Info);
     }
 
-    private void Play(string target, string? fromText)
+    private void Play(string target, string? fromText, Action? onFinished = null)
     {
         RequireFreePlayer();
         int from = 0;
@@ -319,7 +319,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         LastFrom = from;
         if (from > EventScript.HeaderLength)
             Monitor.Log(I18n.Get("warn.skipped_commands"), LogLevel.Warn);
-        Player.Play(script, from);
+        Player.Play(script, from, onFinished);
     }
 
     private void Replay()
@@ -502,11 +502,11 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
 
     public List<ValidationIssue> CheckQuietly(Draft draft) => Validator.Validate(EventScript.FromDraft(draft.ToText()));
 
-    public void PlayDraft(string name, int fromCommand)
+    public void PlayDraft(string name, int fromCommand, Action? onFinished = null)
     {
         try
         {
-            Play(name, fromCommand > 0 ? fromCommand.ToString() : null);
+            Play(name, fromCommand > 0 ? fromCommand.ToString() : null, onFinished);
         }
         catch (VooDewException ex)
         {
