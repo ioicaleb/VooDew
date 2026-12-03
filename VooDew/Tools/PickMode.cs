@@ -94,7 +94,9 @@ internal sealed class PickMode
     }
 
     // Picks one tile for the editor menu, then calls back with the tile and facing.
-    public void PickFor(string? actor, int facing, Action<int, int, int> onPicked, Action onCancel, string? warning = null, bool camera = false)
+    // cameraStart: for a camera pick, the spot it's set to now, which is shown first.
+    public void PickFor(string? actor, int facing, Action<int, int, int> onPicked, Action onCancel, string? warning = null, bool camera = false,
+        Point? cameraStart = null)
     {
         Turn(true, actor);
         CameraPick = camera;
@@ -107,6 +109,10 @@ internal sealed class PickMode
         Prompts.Add(new HUDMessage(camera ? I18n.Get("pick.click_camera") : actor == null ? I18n.Get("pick.click_tile") : I18n.Get("pick.click_actor", new { actor })) { noIcon = true });
         foreach (HUDMessage prompt in Prompts)
             Game1.addHUDMessage(prompt);
+        // Starts from the view the camera has now, when that's a spot on this map rather than off screen.
+        if (camera && cameraStart is { } start && start.X >= 0 && start.Y >= 0
+            && start.X * Game1.tileSize < Game1.currentLocation.Map.DisplayWidth && start.Y * Game1.tileSize < Game1.currentLocation.Map.DisplayHeight)
+            ShowCamera(start.X, start.Y, sound: false);
     }
 
     // Adds arrows for moving between the event's maps, if it has more than one.
@@ -197,7 +203,7 @@ internal sealed class PickMode
     }
 
     // Puts the camera where an event's "viewport x y" would, so the view can be checked before it's used.
-    private void ShowCamera(int x, int y)
+    private void ShowCamera(int x, int y, bool sound = true)
     {
         CameraPreview = new Point(x, y);
         Game1.viewportFreeze = true;
@@ -209,7 +215,8 @@ internal sealed class PickMode
             Game1.viewport.X = (map.DisplayWidth - Game1.viewport.Width) / 2;
         if (Game1.viewport.Y > 0 && Game1.viewport.Height > map.DisplayHeight)
             Game1.viewport.Y = (map.DisplayHeight - Game1.viewport.Height) / 2;
-        Game1.playSound("shwip");
+        if (sound)
+            Game1.playSound("shwip");
         foreach (HUDMessage prompt in Prompts)
             Game1.hudMessages.Remove(prompt);
         Prompts.Clear();

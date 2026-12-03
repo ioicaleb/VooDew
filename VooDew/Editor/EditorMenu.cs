@@ -323,7 +323,7 @@ internal sealed class EditorMenu : IClickableMenu
     }
 
     // Hides the menu while the player clicks on the map, then brings it back.
-    private void PickTile(string? actor, int facing, Action<int, int, int> done, bool camera = false)
+    private void PickTile(string? actor, int facing, Action<int, int, int> done, bool camera = false, Point? cameraStart = null)
     {
         // If it can't be saved, the reason is in the status line when the editor comes back.
         SaveChanges();
@@ -333,10 +333,10 @@ internal sealed class EditorMenu : IClickableMenu
         bool elsewhere = location != null && !location.Equals(Game1.currentLocation.Name, StringComparison.OrdinalIgnoreCase);
         if (elsewhere && Sandbox.IsActive && !Game1.eventUp && Game1.getLocationFromName(location) != null)
         {
-            GoTo(location!, () => StartPick(actor, facing, done, null, camera));
+            GoTo(location!, () => StartPick(actor, facing, done, null, camera, cameraStart));
             return;
         }
-        StartPick(actor, facing, done, elsewhere ? I18n.Get("pick.other_map", new { location, here = Game1.currentLocation.Name }) : null, camera);
+        StartPick(actor, facing, done, elsewhere ? I18n.Get("pick.other_map", new { location, here = Game1.currentLocation.Name }) : null, camera, cameraStart);
     }
 
     // The map the scene is on at the command being filled in, or at the start for the Setup tab. Null when it's
@@ -395,7 +395,7 @@ internal sealed class EditorMenu : IClickableMenu
         return MapTiles.Entrance(map);
     }
 
-    private void StartPick(string? actor, int facing, Action<int, int, int> done, string? warning, bool camera = false)
+    private void StartPick(string? actor, int facing, Action<int, int, int> done, string? warning, bool camera = false, Point? cameraStart = null)
     {
         Host.Pick.PickFor(actor, facing, (x, y, f) =>
         {
@@ -407,7 +407,7 @@ internal sealed class EditorMenu : IClickableMenu
         {
             Game1.activeClickableMenu = this;
             Layout();
-        }, warning, camera);
+        }, warning, camera, cameraStart);
         // Moving between maps is only for the sandbox, like going to the scene's map. Setup has one map: everything
         // there is where the event starts, and a spot picked on a later map would replace it.
         if (Sandbox.IsActive && !Game1.eventUp && OpenForm != null && CurrentTab == Tab.Commands)
@@ -692,7 +692,7 @@ internal sealed class EditorMenu : IClickableMenu
         string offScreen = I18n.Get("button.off_screen");
         int cameraWidth = Math.Clamp(area.Right - rightFieldX - ButtonWidth(pick) - ButtonWidth(offScreen) - 24, 100, 180);
         PlaceBox(ViewportBox, rightFieldX, y, cameraWidth);
-        int offX = AddButton(rightFieldX + cameraWidth + 16, y, pick, () => PickCamera((x, ty) => ViewportBox.Text = $"{x} {ty}")) + 8;
+        int offX = AddButton(rightFieldX + cameraWidth + 16, y, pick, () => PickCamera(ViewportBox.Text, (x, ty) => ViewportBox.Text = $"{x} {ty}")) + 8;
         AddButton(offX, y, offScreen, () => { ViewportBox.Text = OffScreen; ReadFields(); Layout(); }, hover: I18n.Get("button.off_screen_hover"));
         y += 72;
 
@@ -1062,7 +1062,17 @@ internal sealed class EditorMenu : IClickableMenu
     internal void HidePick(string? actor, Action<int, int, int> done) => PickTile(actor, 2, done);
 
     // Picks where the camera goes, showing the view before it's used.
-    internal void PickCamera(Action<int, int> done) => PickTile(null, 2, (x, y, _) => done(x, y), camera: true);
+    // current: the camera's spot now, as "x y" or a whole viewport line, which the pick starts from.
+    internal void PickCamera(string current, Action<int, int> done) =>
+        PickTile(null, 2, (x, y, _) => done(x, y), camera: true, cameraStart: CameraSpot(current));
+
+    private static Point? CameraSpot(string text)
+    {
+        List<string> tokens = EventScript.Tokenize(text).ToList();
+        if (tokens.Count > 0 && tokens[0].Equals("viewport", StringComparison.OrdinalIgnoreCase))
+            tokens.RemoveAt(0);
+        return tokens.Count >= 2 && int.TryParse(tokens[0], out int x) && int.TryParse(tokens[1], out int y) ? new Point(x, y) : null;
+    }
 
     // Where a camera goes to show nothing, such as before a fade in. Any spot far off every map works.
     internal const string OffScreen = "-1000 -1000";

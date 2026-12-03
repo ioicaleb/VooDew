@@ -236,7 +236,7 @@ internal sealed class Form
         // The camera: pick it while seeing the view, or send it off screen.
         if (Name.Equals("viewport", StringComparison.OrdinalIgnoreCase))
         {
-            bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.pick_camera"), () => menu.PickCamera((x, y) => SetCamera($"{x} {y}"))) + 8;
+            bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.pick_camera"), () => menu.PickCamera(RawMode ? RawBox.Text : Build(), (x, y) => SetCamera($"{x} {y}"))) + 8;
             bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.off_screen"), () => { SetCamera(EditorMenu.OffScreen); menu.CloseFormLayout(); },
                 hover: I18n.Get("button.off_screen_hover")) + 8;
         }
