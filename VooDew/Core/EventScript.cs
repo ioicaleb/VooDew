@@ -34,7 +34,10 @@ public sealed class EventScript
             return ToGameScript();
         IEnumerable<string> header = Commands.Where(c => c.Index < HeaderLength).Select(c => c.Raw);
         IEnumerable<string> rest = Commands.Where(c => c.Index >= fromCommand).Select(c => c.Raw);
-        return string.Join("/", header.Concat(CatchUp.Commands(Commands, HeaderLength, fromCommand)).Concat(rest));
+        // The skipped commands usually include pauses that let the screen fade in. Without one, the first line shows
+        // while the screen is still dark.
+        IEnumerable<string> fadeIn = new[] { "pause 500" };
+        return string.Join("/", header.Concat(CatchUp.Commands(Commands, HeaderLength, fromCommand)).Concat(fadeIn).Concat(rest));
     }
 
     // Builds a script from commands already split by the game's parser.
