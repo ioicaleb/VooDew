@@ -71,6 +71,7 @@ internal sealed class EditorMenu : IClickableMenu
     private readonly Dictionary<int, ValidationIssue> RowIssues = new();
     private Form? OpenForm;
     private SongPicker? Songs;
+    private PortraitPicker? Portraits;
 
     public EditorMenu(IEditorHost host, Draft? draft = null)
         : base(0, 0, 0, 0, showUpperRightCloseButton: true)
@@ -371,6 +372,11 @@ internal sealed class EditorMenu : IClickableMenu
         if (Songs != null)
         {
             Songs.Layout(this);
+            return;
+        }
+        if (Portraits != null)
+        {
+            Portraits.Layout(this);
             return;
         }
         if (OpenForm != null)
@@ -874,7 +880,26 @@ internal sealed class EditorMenu : IClickableMenu
         Layout();
     }
 
-    internal void ClosePicker() => Songs = null;
+    // Shows a villager's faces in place of the editor until one is chosen.
+    internal void PickPortrait(string actor, string text, Action<string> picked)
+    {
+        ReadFields();
+        var picker = new PortraitPicker(actor, text, picked);
+        if (!picker.Loaded)
+        {
+            SetStatus(I18n.Get(actor.Length == 0 ? "portrait.need_actor" : "portrait.not_found", new { actor }), error: true);
+            return;
+        }
+        SetStatus("");
+        Portraits = picker;
+        Layout();
+    }
+
+    internal void ClosePicker()
+    {
+        Songs = null;
+        Portraits = null;
+    }
 
     public override void update(GameTime time)
     {
@@ -882,7 +907,7 @@ internal sealed class EditorMenu : IClickableMenu
         foreach (EditBox box in VisibleBoxes)
             box.Tick();
         Songs?.Update(this);
-        if (CommandSearchBox.Text != CommandSearched && CurrentTab == Tab.Commands && OpenForm == null && Songs == null)
+        if (CommandSearchBox.Text != CommandSearched && CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null)
         {
             CommandSearched = CommandSearchBox.Text;
             CatalogScroll = 0;
@@ -1023,7 +1048,7 @@ internal sealed class EditorMenu : IClickableMenu
     public override void receiveKeyPress(Keys key)
     {
         // Esc leaves a list or form even while typing in it. On the main tabs, it first leaves the box being typed in.
-        if (Typing && (key != Keys.Escape || (Songs == null && OpenForm == null)))
+        if (Typing && (key != Keys.Escape || (Songs == null && Portraits == null && OpenForm == null)))
         {
             if (key == Keys.Escape)
             {
@@ -1036,12 +1061,14 @@ internal sealed class EditorMenu : IClickableMenu
         {
             if (Songs != null)
                 Songs.Cancel(this);
+            else if (Portraits != null)
+                Portraits.Cancel(this);
             else if (OpenForm != null)
                 CloseForm();
             else
                 exitThisMenu();
         }
-        else if (CurrentTab == Tab.Commands && OpenForm == null && Songs == null && key is Keys.Up or Keys.Down)
+        else if (CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && key is Keys.Up or Keys.Down)
         {
             MoveSelection(key == Keys.Up ? -1 : 1);
         }
@@ -1055,6 +1082,7 @@ internal sealed class EditorMenu : IClickableMenu
             box.Selected = false;
         Songs?.Finish();
         Songs = null;
+        Portraits = null;
         SaveChanges();
         Host.Pick.RestoreMoved();
     }
@@ -1086,6 +1114,7 @@ internal sealed class EditorMenu : IClickableMenu
         }
         foreach ((string text, Vector2 position, Color color) in Labels)
             b.DrawString(EditorFont.Small, text, position, color);
+        Portraits?.Draw(b);
         foreach (EditBox box in VisibleBoxes)
             box.Draw(b, drawShadow: false);
 

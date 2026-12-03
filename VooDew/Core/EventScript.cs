@@ -27,12 +27,14 @@ public sealed class EventScript
     // The script as the game reads it.
     public string ToGameScript() => string.Join("/", Commands.Select(c => c.Raw));
 
-    // Keeps the header and starts playback at the given command.
+    // Keeps the header, sets the scene as the skipped commands would have left it, and starts at the given command.
     public string ToGameScript(int fromCommand)
     {
         if (fromCommand <= HeaderLength)
             return ToGameScript();
-        return string.Join("/", Commands.Where(c => c.Index < HeaderLength || c.Index >= fromCommand).Select(c => c.Raw));
+        IEnumerable<string> header = Commands.Where(c => c.Index < HeaderLength).Select(c => c.Raw);
+        IEnumerable<string> rest = Commands.Where(c => c.Index >= fromCommand).Select(c => c.Raw);
+        return string.Join("/", header.Concat(CatchUp.Commands(Commands, HeaderLength, fromCommand)).Concat(rest));
     }
 
     // Builds a script from commands already split by the game's parser.
