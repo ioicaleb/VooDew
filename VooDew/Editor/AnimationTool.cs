@@ -93,7 +93,7 @@ internal sealed class AnimationTool : IClickableMenu
             Game1.mouseCursors, new Rectangle(337, 494, 12, 12), 4f);
         buttons.Clear();
 
-        // Beside the title: Change..., which lists the event's other actors to switch to.
+        // Beside the title: Change, which lists the event's other actors to switch to.
         List<string> others = Choices.Where(c => !c.Equals(actor, StringComparison.OrdinalIgnoreCase)).ToList();
         if (SwitchTo != null && others.Count > 0)
         {

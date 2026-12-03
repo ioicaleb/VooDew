@@ -88,7 +88,7 @@ Press **F7** (or type `voodew edit`) to open the editor. It works on the same dr
 Text boxes work like the ones in other programs: click or use the arrow keys to edit anywhere, drag or hold Shift to select, and copy, cut, and paste.
 
 - **Drafts:** create a draft where you're standing, open one of yours, or copy a game event (`Location/EventId`) into a new draft to edit.
-- **Setup:** the location, event ID, music (**Choose...** opens a searchable list by song name that plays each one, including songs from other mods), camera position, the actors at the start, and the triggers. **Pick** hides the editor so you can click the spot on the map, and Escape cancels. In the sandbox, it takes you to the scene's map first, and for a command, if the event visits several maps, arrows at the top of the screen (or the left and right arrow keys) move between them. Add an actor by typing their name and clicking where they stand. Triggers are chosen from a list with a description of each one.
+- **Setup:** the location, event ID, music (**Choose** opens a searchable list by song name that plays each one, including songs from other mods), camera position, the actors at the start, and the triggers. **Pick** hides the editor so you can click the spot on the map, and Escape cancels. In the sandbox, it takes you to the scene's map first, and for a command, if the event visits several maps, arrows at the top of the screen (or the left and right arrow keys) move between them. Add an actor by typing their name and clicking where they stand. Triggers are chosen from a list with a description of each one.
 - **Commands:** search every event command by its name or what it does, or use the button beside the search to list one category (Actor, Item, World, Speech, Event, or Animation). Commands are checked as you add or change them. Hover over a command to see what it does, and click it to fill in its form and add it after the selected line. Select a line to edit, delete, or move it, and use Play from here to test from that line. The arrow keys move the selection.
 - **Forms:** one labeled box per argument. Text with spaces is quoted for you. Tile fields have a Pick button. **As text** switches to editing the whole line, for anything the form doesn't cover.
 - **Save, Check, and Play** are at the bottom. Check marks problem lines in red (errors) or orange (warnings). Hover over a marked line to see why. An event with errors saves, but doesn't play until they're fixed. When the event ends or you skip it, the editor comes back where you left it. Your changes are also saved when you close the editor, press Pick, open another draft, or close the game.
@@ -98,14 +98,14 @@ Saving from the editor rewrites the draft file, so `#` comments you added by han
 ### Animations
 
 The Commands tab has an **Animation** category. Pick an animation to add a `playAnimation` line, or choose
-**+ New animation** to make one from a villager's sprite sheet. **Change...** beside the tool's title switches to any other actor in the event, or the farmer. The editor comes back when the tool closes, and the
+**+ New animation** to make one from a villager's sprite sheet. **Change** beside the tool's title switches to any other actor in the event, or the farmer. The editor comes back when the tool closes, and the
 new animation is in the list. You can also open the tool from the console: `voodew animate Abigail`, or
 `voodew animate Abigail Wave` to edit one (or start a new one with that name).
 
 In the tool, click frames on the sheet to add them, then select a frame in the list to change its time, flip it,
 copy it, move it, or remove it. The preview plays as you build. **Save** makes the animation playable right away
 (`playAnimation Abigail Wave`), stores it in `animations.json` in the VooDew data folder, and copies a ready-to-paste
-entry to your clipboard. For the farmer (`voodew animate farmer`, or Change... in the tool), the tool draws your own farmer frame by frame. Hair and arms follow the way each frame faces, here and in events. Empty frames are hidden. Swimsuit frames only look right in events while the farmer is swimming.
+entry to your clipboard. For the farmer (`voodew animate farmer`, or Change in the tool), the tool draws your own farmer frame by frame. Hair and arms follow the way each frame faces, here and in events. Empty frames are hidden. Swimsuit frames only look right in events while the farmer is swimming.
 
 `playAnimation` comes from **Flipbook**, a small separate mod. You don't need it to make or test animations, because
 VooDew plays them itself. Your players do need it, so `voodew export` handles that for you:

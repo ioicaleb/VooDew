@@ -916,7 +916,7 @@ internal sealed class EditorMenu : IClickableMenu
     // The Animation category: make a new animation, stop one, or play any loaded animation.
     private IEnumerable<CatalogRow> AnimationRows()
     {
-        // Opens on the likeliest actor. Change... in the tool switches to any other actor or the farmer.
+        // Opens on the likeliest actor. Change in the tool switches to any other actor or the farmer.
         yield return new(I18n.Get("anim.new"), AnimationCategory, () => NewAnimation(AnimatableActors().First()), I18n.Get("anim.new_hover"));
         yield return new(StopAnimation.Name, AnimationCategory,
             () => OpenCommandForm(StopAnimation, -1, $"stopAnimation {SelectedActor() ?? "farmer"}"), StopAnimation.Description);
