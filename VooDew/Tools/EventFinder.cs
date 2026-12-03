@@ -160,6 +160,17 @@ internal sealed class EventFinder
         return editors.Count == 1 ? editors[0] : null;
     }
 
+    // Big mods split into parts name them like "Ridgeside Village (Content Patcher component)" or "[CP] Sunberry
+    // Village". The part only matters to the mod's author, so the list shows "Ridgeside Village".
+    private static readonly Regex PartTag = new(@"^\s*\[(CP|CC|FTM|JA|MFM|AT|BFAV|DGA|STF|SC|CS)\]\s*|\s*\((Content Patcher|CP|SMAPI|C#|Custom Companions|Farm Type Manager|FTM|Json Assets)?[^()]*\b(component|pack|part)\)\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static string ShortName(string name)
+    {
+        string shorter = PartTag.Replace(name, "").Trim();
+        return shorter.Length > 0 ? shorter : name;
+    }
+
     private sealed record ModFiles(string Id, string Name, HashSet<string> Keys, HashSet<string> EventLocations);
 
     private List<ModFiles> ReadMods()
@@ -203,7 +214,7 @@ internal sealed class EventFinder
                 Monitor.Log($"Couldn't read {info.Manifest.Name}'s files for the event browser: {ex.Message}", LogLevel.Trace);
             }
             if (keys.Count > 0 || locations.Count > 0)
-                mods.Add(new ModFiles(info.Manifest.UniqueID, info.Manifest.Name, keys, locations));
+                mods.Add(new ModFiles(info.Manifest.UniqueID, ShortName(info.Manifest.Name), keys, locations));
         }
         return mods;
     }
