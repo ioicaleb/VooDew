@@ -35,8 +35,8 @@ public sealed class EventScript
         IEnumerable<string> header = Commands.Where(c => c.Index < HeaderLength).Select(c => c.Raw);
         IEnumerable<string> rest = Commands.Where(c => c.Index >= fromCommand).Select(c => c.Raw);
         // The skipped commands usually include pauses that let the screen fade in. Without one, the first line shows
-        // while the screen is still dark.
-        IEnumerable<string> fadeIn = new[] { "pause 500" };
+        // while the screen is still dark. An event's opening fade takes about 1.7 seconds (0.01 a tick).
+        IEnumerable<string> fadeIn = new[] { "pause 2000" };
         return string.Join("/", header.Concat(CatchUp.Commands(Commands, HeaderLength, fromCommand)).Concat(fadeIn).Concat(rest));
     }
 
