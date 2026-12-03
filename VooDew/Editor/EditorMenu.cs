@@ -56,6 +56,12 @@ internal sealed class EditorMenu : IClickableMenu
     private readonly EditBox NewDraftBox, ImportBox, LocationBox, IdBox, MusicBox, ViewportBox, ActorBox, CommandSearchBox;
 
     private Tab CurrentTab = Tab.Drafts;
+
+    // Undo: copies of the draft before each change, newest last. Changes are spotted by comparing the draft with how
+    // it looked at the last layout, so every kind of edit is covered without each one recording itself.
+    private const int UndoLimit = 100;
+    private readonly List<string> UndoSteps = new();
+    private string? LastState;
     private Draft? Draft;
     private bool Dirty;
     private string Status = "";
@@ -103,6 +109,8 @@ internal sealed class EditorMenu : IClickableMenu
         LastOpened = new WeakReference<EditorMenu>(this);
         Draft = draft;
         Dirty = false;
+        UndoSteps.Clear();
+        LastState = Snapshot(draft);
         SelectedRow = draft.Commands.Count > 0 ? 0 : -1;
         CommandScroll = TriggerScroll = ActorScroll = 0;
         RowIssues.Clear();
@@ -112,6 +120,51 @@ internal sealed class EditorMenu : IClickableMenu
         ViewportBox.Text = draft.Viewport;
         CurrentTab = Tab.Setup;
         SetStatus(I18n.Get("menu.opened", new { name = draft.Name }));
+    }
+
+    private static string Snapshot(Draft draft) => System.Text.Json.JsonSerializer.Serialize(draft);
+
+    // Records how the draft looked before a change, if it changed since the last layout.
+    private void TrackChanges()
+    {
+        if (Draft == null)
+        {
+            UndoSteps.Clear();
+            LastState = null;
+            return;
+        }
+        string now = Snapshot(Draft);
+        if (LastState != null && now != LastState)
+        {
+            UndoSteps.Add(LastState);
+            if (UndoSteps.Count > UndoLimit)
+                UndoSteps.RemoveAt(0);
+        }
+        LastState = now;
+    }
+
+    private void Undo()
+    {
+        ReadFields();
+        TrackChanges(); // typing in a setup box counts as a step of its own
+        if (Draft == null || UndoSteps.Count == 0)
+            return;
+        string before = UndoSteps[^1];
+        UndoSteps.RemoveAt(UndoSteps.Count - 1);
+        Draft? restored = System.Text.Json.JsonSerializer.Deserialize<Draft>(before);
+        if (restored == null)
+            return;
+        Draft = restored;
+        LastState = before;
+        Dirty = true;
+        LocationBox.Text = restored.Location;
+        IdBox.Text = restored.Id;
+        MusicBox.Text = restored.Music;
+        ViewportBox.Text = restored.Viewport;
+        SelectedRow = Math.Min(SelectedRow, restored.Commands.Count - 1);
+        Recheck();
+        SetStatus(I18n.Get("menu.undone", new { count = UndoSteps.Count }));
+        Layout();
     }
 
     // Copies the setup fields into the draft.
@@ -370,6 +423,7 @@ internal sealed class EditorMenu : IClickableMenu
         height = Math.Min(780, Game1.uiViewport.Height - 64);
         xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
         yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
+        TrackChanges();
         upperRightCloseButton = new ClickableTextureComponent(new Rectangle(xPositionOnScreen + width - 36, yPositionOnScreen - 8, 48, 48),
             Game1.mouseCursors, new Rectangle(337, 494, 12, 12), 4f);
 
@@ -425,6 +479,7 @@ internal sealed class EditorMenu : IClickableMenu
             bx = AddButton(bx, by, I18n.Get("button.check"), () => { Check(); Layout(); }) + 8;
             bx = AddButton(bx, by, I18n.Get("button.play"), () => Play(0)) + 8;
             bx = AddButton(bx, by, I18n.Get("button.export"), Export) + 8;
+            bx = AddButton(bx, by, I18n.Get("button.undo"), Undo, enabled: UndoSteps.Count > 0) + 8;
         }
         AddButton(bx, by, I18n.Get("button.close"), () => exitThisMenu());
     }
@@ -1118,6 +1173,11 @@ internal sealed class EditorMenu : IClickableMenu
                 CloseForm();
             else
                 exitThisMenu();
+        }
+        else if (key == Keys.Z && Draft != null && OpenForm == null && Songs == null && Portraits == null
+            && (Game1.GetKeyboardState().IsKeyDown(Keys.LeftControl) || Game1.GetKeyboardState().IsKeyDown(Keys.RightControl)))
+        {
+            Undo();
         }
         else if (CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && key is Keys.Up or Keys.Down)
         {

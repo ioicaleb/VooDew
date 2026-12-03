@@ -182,6 +182,7 @@
   "button.check": "Check",
   "button.play": "Play",
   "button.export": "Export",
+  "button.undo": "Undo",
   "button.close": "Close",
   "button.create": "Create",
   "button.import": "Import",
@@ -214,6 +215,7 @@
 
   "menu.unsaved": "(unsaved)",
   "menu.opened": "Opened {{name}}.",
+  "menu.undone": "Undone. {{count}} more step(s) can be undone. Ctrl+Z works too.",
   "menu.saved": "Saved {{name}}.",
   "menu.no_problems": "No problems found.",
   "menu.fix_before_play": "Saved, but can't play yet: {{error}}",
