@@ -754,11 +754,14 @@ internal sealed class EditorMenu : IClickableMenu
         {
             // The Animation category keeps its own order, with the tool first.
             return Category == AnimationCategory ? rows.Where(r => r.Category == Category).ToList()
-                : rows.Where(r => Category.Length == 0 || r.Category == Category).OrderBy(r => r.Label, StringComparer.OrdinalIgnoreCase).ToList();
+                : rows.Where(r => Category.Length == 0 || r.Category == Category).DistinctBy(r => r.Label, StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(r => r.Label, StringComparer.OrdinalIgnoreCase).ToList();
         }
         bool InName(CatalogRow r) => r.Label.Contains(term, StringComparison.CurrentCultureIgnoreCase);
+        // stopAnimation is in both the catalog and the Animation category, so the list shows it once.
         return rows
             .Where(r => InName(r) || r.Hover?.Contains(term, StringComparison.CurrentCultureIgnoreCase) == true)
+            .DistinctBy(r => r.Label, StringComparer.OrdinalIgnoreCase)
             .OrderBy(r => r.Label.StartsWith(term, StringComparison.CurrentCultureIgnoreCase) ? 0 : InName(r) ? 1 : 2)
             .ThenBy(r => r.Label, StringComparer.OrdinalIgnoreCase)
             .ToList();
