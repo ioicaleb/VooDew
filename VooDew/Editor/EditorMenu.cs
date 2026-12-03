@@ -965,6 +965,13 @@ internal sealed class EditorMenu : IClickableMenu
         {
             SetStatus(error, error: true);
         }
+        // The tool can switch to the event's other actors without coming back here.
+        else if (Game1.activeClickableMenu is AnimationTool tool)
+        {
+            tool.Choices = AnimatableActors().ToList();
+            tool.SwitchTo = NewAnimation;
+            tool.RefreshLayout();
+        }
     }
 
     // ---------- forms ----------

@@ -40,6 +40,11 @@ internal sealed class AnimationTool : IClickableMenu
     private double previewElapsed;
     private string status = "";
 
+    // The event's other actors, to switch to without leaving the tool. Set by the editor; empty from the console.
+    public List<string> Choices { get; set; } = new();
+    public Action<string>? SwitchTo { get; set; }
+    private bool choosing;
+
     // actor: The character whose sheet is shown, as used in events.
     // texture: Their sprite sheet, or null for the farmer.
     // frameWidth: Pixel width of one frame (16 for most villagers).
@@ -71,6 +76,9 @@ internal sealed class AnimationTool : IClickableMenu
         Layout();
     }
 
+    // Lays out again after Choices or SwitchTo are set.
+    public void RefreshLayout() => Layout();
+
     private int NewFrameTime => int.TryParse(timeBox.Text, out int ms) && ms > 0 ? ms : 150;
 
     // ---------- layout ----------
@@ -84,6 +92,24 @@ internal sealed class AnimationTool : IClickableMenu
         upperRightCloseButton = new ClickableTextureComponent(new Rectangle(xPositionOnScreen + width - 36, yPositionOnScreen - 8, 48, 48),
             Game1.mouseCursors, new Rectangle(337, 494, 12, 12), 4f);
         buttons.Clear();
+
+        // Beside the title: Change..., which lists the event's other actors to switch to.
+        List<string> others = Choices.Where(c => !c.Equals(actor, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (SwitchTo != null && others.Count > 0)
+        {
+            int cx = xPositionOnScreen + 48 + (int)Game1.dialogueFont.MeasureString(I18n.Get("tool.title", new { actor })).X;
+            cx = Add(cx, yPositionOnScreen + 22, I18n.Get(choosing ? "button.cancel" : "tool.change_actor"), () => choosing = !choosing) + 8;
+            if (choosing)
+            {
+                foreach (string other in others)
+                {
+                    if (cx + EditorFont.Small.MeasureString(other).X + 32 > xPositionOnScreen + width - 48)
+                        break;
+                    string chosen = other;
+                    cx = Add(cx, yPositionOnScreen + 22, other, () => SwitchTo(chosen)) + 4;
+                }
+            }
+        }
 
         int x = xPositionOnScreen + 32, top = yPositionOnScreen + 96, bottom = yPositionOnScreen + height - 100;
         int sheetWidth = columns * frameWidth * SheetScale + Gutter + 8;
