@@ -139,6 +139,7 @@
   "scene.not_hidden": "The player will see everyone jump to {{map}}. Before this, add globalFade and viewport -1000 -1000. After placing everyone, add viewport x y true to fade back in.",
   "scene.stays_dark": "The screen stays black in {{map}}. After placing everyone, add viewport x y true to fade back in.",
   "scene.off_map": "{{actor}} is still at ({{x}}, {{y}}), which isn't on the map in {{map}}, and can be seen from here. Add a warp before this.",
+  "check.two_faces": "A dialogue box can only show one face, and the game uses the first code. The others show up as text. To change faces, start a new box with #$b# before the next part.",
   "check.at_in_question": "Questions and their answers can't show the player's name: @ appears as an arrow. Leave it out, or use the name in a speak before this.",
   "check.unknown_location": "There's no location named '{{name}}'. Check the spelling, like Town or SeedShop.",
   "check.unclosed_quote": "This command has an unclosed quote.",
@@ -243,7 +244,7 @@
   "drafts.confirm_delete": "Click Sure? to delete {{name}}. It's moved to the deleted folder, so it can be brought back.",
   "drafts.deleted": "Deleted {{name}}. It's in {{folder}} if you want it back.",
   "log.draft_deleted": "Deleted draft {{name}}: moved to {{path}}.",
-  "portrait.heading": "Click {{actor}}'s face for this line. It's added to the end of the line.",
+  "portrait.heading": "Click {{actor}}'s face for this line. It replaces the face at the end of the line.",
   "portrait.use": "Use this face",
   "portrait.neutral": "Neutral",
   "portrait.h": "Happy",
@@ -324,5 +325,6 @@
   "form.values_optional": "values (optional)",
   "form.choose_trigger": "Choose a trigger (hover for what it checks):",
   "form.whole_line": "The whole line:",
+  "form.speak_faces": "One face per box. With no face code, the neutral face shows. #$b# starts a new box.",
   "form.nothing_to_fill": "This one has nothing to fill in."
 }

@@ -185,7 +185,14 @@ internal sealed class Form
             // As wide as the longest label, within limits, so translated labels line up without crowding the boxes.
             int labelWidth = Math.Clamp(Fields.Max(f => EditorMenu.TextWidth(f.Display)) + 24, 160, width / 2);
             string pick = I18n.Get("button.pick"), choose = I18n.Get("button.choose"), faceLabel = I18n.Get("button.face");
-            menu.AddList(new Rectangle(x, y, width, bottom - y), Fields.Count, () => Scroll, v => Scroll = v, (i, row) =>
+            // One face per dialogue box, and what shows when there's none.
+            int listBottom = bottom;
+            if (Name == "speak")
+            {
+                listBottom -= 48;
+                menu.Label(EditorMenu.Fit(I18n.Get("form.speak_faces"), width), x, listBottom + 8, Color.DimGray);
+            }
+            menu.AddList(new Rectangle(x, y, width, listBottom - y), Fields.Count, () => Scroll, v => Scroll = v, (i, row) =>
             {
                 Field field = Fields[i];
                 menu.Label(EditorMenu.Fit(field.Display, labelWidth - 16), row.X, row.Y + 10);

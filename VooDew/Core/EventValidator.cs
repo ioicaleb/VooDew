@@ -34,6 +34,8 @@ public interface IGameInfo
 // Finds problems in an event script without running it.
 public sealed class EventValidator
 {
+    // A portrait code: $h, $s, $u, $l, $a, or a number. The game matches these case-sensitively.
+    public static readonly System.Text.RegularExpressions.Regex FaceCode = new(@"\$([hsula]|\d+)");
     private static readonly string[] ActorAddingCommands = { "addTemporaryActor", "loadActors" };
     private readonly Catalog Catalog;
     private readonly IGameInfo Game;
@@ -159,6 +161,11 @@ public sealed class EventValidator
             if (command.Raw.Split("(break)")[0].Contains('@'))
                 issues.Add(ValidationIssue.At(command, IssueSeverity.Warning, I18n.Get("check.at_in_question")));
         }
+
+        // The game shows one face per dialogue box: the first code it finds. Any other code in the box shows as text.
+        if (command.Name.Equals("speak", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 2
+            && command.Tokens[2].Split('#').Any(box => FaceCode.Matches(box).Count > 1))
+            issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.two_faces")));
 
         // A location that doesn't exist breaks the event.
         if (command.Name.Equals("changeLocation", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 1 && !Game.IsLocation(command.Tokens[1]))

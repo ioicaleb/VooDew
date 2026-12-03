@@ -12,8 +12,6 @@ internal sealed class PortraitPicker
 {
     private const int Cell = 64;
 
-    // A portrait code at the end of a line: $h, $s, $u, $l, $a, or a number.
-    private static readonly Regex EndCode = new(@"\$(h|s|u|l|a|\d+)\s*$", RegexOptions.IgnoreCase);
     private static readonly string[] Letters = { "", "h", "s", "u", "l", "a" };
 
     private readonly string Actor;
@@ -53,13 +51,16 @@ internal sealed class PortraitPicker
         }
     }
 
-    // The face a line already uses: 0 for none, 1 to 5 for the letters, or its number.
+    // A line can hold several dialogue boxes split by #. The picker sets the face of the last one.
+    private static int LastBox(string text) => text.LastIndexOf('#') + 1;
+
+    // The face the last box already uses: 0 for none, 1 to 5 for the letters, or its number.
     private static int CurrentIndex(string text)
     {
-        Match match = EndCode.Match(text);
+        Match match = EventValidator.FaceCode.Match(text, LastBox(text));
         if (!match.Success)
             return 0;
-        string code = match.Groups[1].Value.ToLowerInvariant();
+        string code = match.Groups[1].Value;
         int letter = Array.IndexOf(Letters, code);
         return letter > 0 ? letter : int.TryParse(code, out int number) ? number : 0;
     }
@@ -67,7 +68,12 @@ internal sealed class PortraitPicker
     // The game's letter codes for the first six faces, which read more easily than numbers.
     public static string CodeFor(int index) => index == 0 ? "" : index < Letters.Length ? "$" + Letters[index] : "$" + index;
 
-    public static string WithFace(string text, int index) => EndCode.Replace(text, "").TrimEnd() + CodeFor(index);
+    // Replaces every face code in the last box, since the game only uses one per box.
+    public static string WithFace(string text, int index)
+    {
+        int start = LastBox(text);
+        return text[..start] + EventValidator.FaceCode.Replace(text[start..], "").TrimEnd() + CodeFor(index);
+    }
 
     private static string FaceName(int index) => index < Letters.Length
         ? I18n.Get("portrait." + (index == 0 ? "neutral" : Letters[index]))
