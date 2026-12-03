@@ -45,7 +45,8 @@ internal sealed class EmotePicker
 
         Cells.Clear();
         int top = y + 56;
-        int cellWidth = 150, cellHeight = Frame * Scale + 56;
+        // Wide enough for the longest name, so none are cut off.
+        int cellWidth = Math.Max(150, Ids.Max(id => EditorMenu.TextWidth($"{NameOf(id)} {id}")) + 24), cellHeight = Frame * Scale + 56;
         int columns = Math.Max(1, width / (cellWidth + 16));
         for (int i = 0; i < Ids.Length; i++)
         {
