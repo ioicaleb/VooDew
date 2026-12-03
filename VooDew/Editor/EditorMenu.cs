@@ -24,6 +24,9 @@ internal interface IEditorHost
     Draft ImportEvent(string target);
     List<ValidationIssue> CheckDraft(string name);
 
+    // Every event in the game, with the location and the mod that added it.
+    List<FoundEvent> FindEvents();
+
     // Checks a draft as it is now, without saving it or writing to the console.
     List<ValidationIssue> CheckQuietly(Draft draft);
     // onFinished runs when the test ends, whether it finished, was skipped, or couldn't start.
@@ -84,6 +87,7 @@ internal sealed class EditorMenu : IClickableMenu
     private Form? OpenForm;
     private SongPicker? Songs;
     private PortraitPicker? Portraits;
+    private EventBrowser? Browser;
 
     public EditorMenu(IEditorHost host, Draft? draft = null)
         : base(0, 0, 0, 0, showUpperRightCloseButton: true)
@@ -445,6 +449,11 @@ internal sealed class EditorMenu : IClickableMenu
             Portraits.Layout(this);
             return;
         }
+        if (Browser != null)
+        {
+            Browser.Layout(this);
+            return;
+        }
         if (OpenForm != null)
         {
             OpenForm.Layout(this);
@@ -491,6 +500,54 @@ internal sealed class EditorMenu : IClickableMenu
         Layout();
     }
 
+    // Opens a game event as a draft, or the draft with that name.
+    private void ImportTarget(string target)
+    {
+        if (!SaveChanges())
+            return;
+        try
+        {
+            // A draft's name works here too, even written like a game event (Town/Test3).
+            string afterSlash = target[(target.IndexOf('/') + 1)..];
+            string? draft = Host.DraftNames().FirstOrDefault(n => n.Equals(target, StringComparison.OrdinalIgnoreCase));
+            if (draft != null)
+                Open(Host.LoadDraft(draft));
+            else
+            {
+                try
+                {
+                    Open(Host.ImportEvent(target));
+                }
+                catch (Exception) when (Host.DraftNames().FirstOrDefault(n => n.Equals(afterSlash, StringComparison.OrdinalIgnoreCase)) is { } named)
+                {
+                    Open(Host.LoadDraft(named));
+                }
+            }
+            ImportBox.Text = "";
+        }
+        catch (Exception ex)
+        {
+            SetStatus(ex.Message, error: true);
+        }
+        Layout();
+    }
+
+    // Lists every event in the game, so one can be imported without knowing its ID.
+    private void BrowseEvents()
+    {
+        ReadFields();
+        try
+        {
+            Browser = new EventBrowser(Host.FindEvents(), target => ImportTarget(target));
+            SetStatus("");
+        }
+        catch (Exception ex)
+        {
+            SetStatus(ex.Message, error: true);
+        }
+        Layout();
+    }
+
     private void LayoutDrafts(Rectangle area)
     {
         int y = area.Y;
@@ -532,36 +589,8 @@ internal sealed class EditorMenu : IClickableMenu
         y += 56;
         Label(importLabel, area.X, y + 10);
         PlaceBox(ImportBox, fieldX, y, boxWidth);
-        AddButton(fieldX + boxWidth + 16, y, I18n.Get("button.import"), () =>
-        {
-            if (!SaveChanges())
-                return;
-            try
-            {
-                // A draft's name works here too, even written like a game event (Town/Test3).
-                string target = ImportBox.Text.Trim(), afterSlash = target[(target.IndexOf('/') + 1)..];
-                string? draft = Host.DraftNames().FirstOrDefault(n => n.Equals(target, StringComparison.OrdinalIgnoreCase));
-                if (draft != null)
-                    Open(Host.LoadDraft(draft));
-                else
-                {
-                    try
-                    {
-                        Open(Host.ImportEvent(target));
-                    }
-                    catch (Exception) when (Host.DraftNames().FirstOrDefault(n => n.Equals(afterSlash, StringComparison.OrdinalIgnoreCase)) is { } named)
-                    {
-                        Open(Host.LoadDraft(named));
-                    }
-                }
-                ImportBox.Text = "";
-            }
-            catch (Exception ex)
-            {
-                SetStatus(ex.Message, error: true);
-            }
-            Layout();
-        });
+        int importX = AddButton(fieldX + boxWidth + 16, y, I18n.Get("button.import"), () => ImportTarget(ImportBox.Text.Trim())) + 8;
+        AddButton(importX, y, I18n.Get("button.browse"), BrowseEvents);
         y += 72;
         Label(I18n.Get("drafts.yours"), area.X, y);
         y += 36;
@@ -1005,6 +1034,7 @@ internal sealed class EditorMenu : IClickableMenu
     {
         Songs = null;
         Portraits = null;
+        Browser = null;
     }
 
     public override void update(GameTime time)
@@ -1013,7 +1043,8 @@ internal sealed class EditorMenu : IClickableMenu
         foreach (EditBox box in VisibleBoxes)
             box.Tick();
         Songs?.Update(this);
-        if (CommandSearchBox.Text != CommandSearched && CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null)
+        Browser?.Update(this);
+        if (CommandSearchBox.Text != CommandSearched && CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && Browser == null)
         {
             CommandSearched = CommandSearchBox.Text;
             CatalogScroll = 0;
@@ -1154,7 +1185,7 @@ internal sealed class EditorMenu : IClickableMenu
     public override void receiveKeyPress(Keys key)
     {
         // Esc leaves a list or form even while typing in it. On the main tabs, it first leaves the box being typed in.
-        if (Typing && (key != Keys.Escape || (Songs == null && Portraits == null && OpenForm == null)))
+        if (Typing && (key != Keys.Escape || (Songs == null && Portraits == null && Browser == null && OpenForm == null)))
         {
             if (key == Keys.Escape)
             {
@@ -1169,17 +1200,19 @@ internal sealed class EditorMenu : IClickableMenu
                 Songs.Cancel(this);
             else if (Portraits != null)
                 Portraits.Cancel(this);
+            else if (Browser != null)
+                Browser.Cancel(this);
             else if (OpenForm != null)
                 CloseForm();
             else
                 exitThisMenu();
         }
-        else if (key == Keys.Z && Draft != null && OpenForm == null && Songs == null && Portraits == null
+        else if (key == Keys.Z && Draft != null && OpenForm == null && Songs == null && Portraits == null && Browser == null
             && (Game1.GetKeyboardState().IsKeyDown(Keys.LeftControl) || Game1.GetKeyboardState().IsKeyDown(Keys.RightControl)))
         {
             Undo();
         }
-        else if (CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && key is Keys.Up or Keys.Down)
+        else if (CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && Browser == null && key is Keys.Up or Keys.Down)
         {
             MoveSelection(key == Keys.Up ? -1 : 1);
         }

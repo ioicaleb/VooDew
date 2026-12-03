@@ -36,6 +36,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     private Catalog Catalog = new();
     private EventValidator Validator = null!;
     private EventPlayer Player = null!;
+    private EventFinder Events = null!;
     private string DraftFolder = "";
     private string ExportFolder = "";
     private string? LastTarget;
@@ -87,12 +88,14 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
         {
             Player.Reset();
+            Events.Forget();
             StepMode.IsOn = false;
             ReplayQueued = false;
             Waiting.Clear();
         };
         helper.Events.Input.ButtonPressed += OnButtonPressed;
         Animations = new AnimationLibrary(helper, Monitor);
+        Events = new EventFinder(helper, Monitor);
         if (Config.AutoReplay)
             WatchDrafts();
     }
@@ -499,6 +502,12 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     }
 
     public ExportResult ExportDraft(string name) => Export(name);
+
+    public List<FoundEvent> FindEvents()
+    {
+        RequireWorld();
+        return Events.All();
+    }
 
     public List<ValidationIssue> CheckQuietly(Draft draft) => Validator.Validate(EventScript.FromDraft(draft.ToText()));
 
