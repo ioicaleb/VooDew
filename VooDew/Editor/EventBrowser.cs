@@ -78,12 +78,14 @@ internal sealed class EventBrowser
             // The ID and who's in it, with the location or mod it isn't grouped by on the right.
             string other = ByMod ? e.Location : e.Source;
             int otherWidth = Math.Min(EditorMenu.TextWidth(other), row.Width / 3);
-            string left = e.Cast.Length > 0 ? $"{e.Id}   {e.Cast}" : e.Id;
+            string id = e.Version.Length > 0 ? $"{e.Id} ({e.Version})" : e.Id;
+            string left = e.Cast.Length > 0 ? $"{id}   {e.Cast}" : id;
             menu.AddRow(row, "    " + EditorMenu.Fit(left, row.Width - otherWidth - 64), () =>
             {
                 Selected = e;
                 menu.CloseFormLayout();
-            }, selected: e == Selected, hover: I18n.Get("browse.hover", new { target = e.Target, source = e.Source, cast = e.Cast.Length > 0 ? e.Cast : "-" }));
+            }, selected: e == Selected, hover: I18n.Get("browse.hover", new { target = $"{e.Location}/{e.Id}", source = e.Source, cast = e.Cast.Length > 0 ? e.Cast : "-" })
+                + (e.Triggers.Length > 0 ? "\n" + I18n.Get("browse.triggers", new { triggers = EditorMenu.Fit(e.Triggers, 900) }) : ""));
             string fitted = EditorMenu.Fit(other, otherWidth);
             menu.Label(fitted, row.Right - EditorMenu.TextWidth(fitted) - 8, row.Y + 10, Color.DimGray);
         });
@@ -97,7 +99,7 @@ internal sealed class EventBrowser
         }, enabled: Selected != null) + 16;
         bx = menu.AddButton(bx - 8, bottom + 16, I18n.Get("button.cancel"), () => Cancel(menu)) + 16;
         if (Selected != null)
-            menu.Label(EditorMenu.Fit(Selected.Target, x + width - bx), bx, bottom + 26);
+            menu.Label(EditorMenu.Fit($"{Selected.Location}/{Selected.Id} {Selected.Version}", x + width - bx), bx, bottom + 26);
     }
 
     // Filters the list as the player types.

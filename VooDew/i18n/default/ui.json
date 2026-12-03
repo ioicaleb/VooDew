@@ -193,6 +193,8 @@
   "browse.hover": "{{target}}\nAdded by: {{source}}\nIn it: {{cast}}",
   "browse.import": "Import this event",
   "browse.vanilla": "Stardew Valley",
+  "browse.version": "version {{number}} of {{count}}",
+  "browse.triggers": "Triggers: {{triggers}}",
   "browse.unknown_mod": "A mod (couldn't tell which)",
   "browse.none_found": "No events match that search.",
   "browse.no_events": "No events were found.",

@@ -6,9 +6,16 @@ using VooDew.Core;
 namespace VooDew.Tools;
 
 // An event the game knows about, for the event browser.
-internal sealed record FoundEvent(string Location, string Id, string Source, string Cast)
+// Key is the whole entry key, ID and triggers, since a mod can give several versions of an event the same ID.
+internal sealed record FoundEvent(string Location, string Id, string Key, string Source, string Cast)
 {
-    public string Target => $"{Location}/{Id}";
+    // The whole key, so importing picks this version and not the first one with the same ID.
+    public string Target => $"{Location}/{Key}";
+
+    public string Triggers => Key.Contains('/') ? Key[(Key.IndexOf('/') + 1)..] : "";
+
+    // Which version this is, when there's more than one with its ID: "2 of 4".
+    public string Version { get; init; } = "";
 }
 
 // Lists every event in the game, by location, and works out which mod added each one.
@@ -70,8 +77,15 @@ internal sealed class EventFinder
                 if (parsed.IsFragment)
                     continue;
                 string source = vanilla.Contains(key) ? I18n.Get("browse.vanilla") : SourceOf(parsed.Id, location, mods);
-                found.Add(new FoundEvent(location, parsed.Id, source, CastOf(parsed)));
+                found.Add(new FoundEvent(location, parsed.Id, key, source, CastOf(parsed)));
             }
+        }
+        // Numbers the versions of an event that share an ID.
+        foreach (var same in found.GroupBy(e => (e.Location, e.Id)).Where(g => g.Count() > 1).ToList())
+        {
+            List<FoundEvent> versions = same.ToList();
+            for (int i = 0; i < versions.Count; i++)
+                found[found.IndexOf(versions[i])] = versions[i] with { Version = I18n.Get("browse.version", new { number = i + 1, count = versions.Count }) };
         }
         Monitor.Log($"Found {found.Count} events in {watch.ElapsedMilliseconds} ms.", LogLevel.Trace);
         return found;
