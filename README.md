@@ -12,7 +12,7 @@ VooDew is an in-game event editor for Stardew Valley mod creators. Build a cutsc
 
 **Requirements:** Stardew Valley 1.6.15 or later and SMAPI 4.1.10 or later.
 
-<!-- DEMO VIDEO: on github.com, edit this file and drag "VooDew highlights.mp4" onto the line below this comment. -->
+https://github.com/user-attachments/assets/6ebdd1b0-85b4-48c3-b85c-5c090ba64f06
 
 ![An event made in VooDew playing in game, with Stardew Valley Expanded's Sophia](docs/images/event-playing.png)
 
