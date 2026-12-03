@@ -64,6 +64,9 @@ internal sealed class EventBrowser
         menu.AddButton(gx, y + 44, I18n.Get("browse.by_mod"), () => { ByMod = true; Scroll = 0; menu.CloseFormLayout(); }, selected: ByMod, small: true);
 
         List<Row> rows = Rows();
+        // A search that hides the chosen event also unchooses it, so Import never brings in one that isn't shown.
+        if (Selected != null && !rows.Any(r => r.Event == Selected))
+            Selected = null;
         Rectangle area = new(x, y + 104, width, bottom - y - 104);
         if (rows.Count == 0)
             menu.Label(I18n.Get(Events.Count == 0 ? "browse.no_events" : "browse.none_found"), x, area.Y + 6);
