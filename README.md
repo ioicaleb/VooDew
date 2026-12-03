@@ -1,6 +1,14 @@
 # VooDew
 
-VooDew helps Stardew Valley mod creators write, check, and replay events without restarting the game. It runs from the SMAPI console, inside a sandbox game that never touches your saves.
+VooDew is an in-game event editor for Stardew Valley mod creators. Build a cutscene by clicking instead of hand-writing event script: place actors on the real map, pick music by ear, choose portrait faces and emotes from pictures, and test the event right away in a sandbox that never touches your saves. When it works, export it as a Content Patcher pack.
+
+- **Every event command in one searchable list**, each with its own form, so there's no argument order to remember.
+- **Pick on the map:** click a tile to place an actor, turn them to face the right way, and preview the camera before you use it. Works on modded maps.
+- **A checker** that marks mistakes in red and warnings in orange as you work, and says how to fix each one.
+- **Fast testing:** play the whole event, play from any line, or step through it one command at a time. The editor comes back when the event ends.
+- **Works with other mods:** their villagers, maps, portraits and music are all available, and a browser lists every event in the game, grouped by location or by the mod that added it, ready to open as a draft.
+- **Animations:** click frames on any villager's sprite sheet, or the farmer's, and save them as named animations.
+- **Plain text underneath:** every draft is a text file you can also edit by hand, and the SMAPI console has tools for the same drafts. The editor has Undo (Ctrl+Z) too.
 
 **Requirements:** Stardew Valley 1.6.15 or later and SMAPI 4.1.10 or later.
 
@@ -10,7 +18,14 @@ VooDew helps Stardew Valley mod creators write, check, and replay events without
 
 ## Quick start
 
-On the title screen, click the cauldron (**VooDew Sandbox**, or type `voodew sandbox` in the SMAPI console). Then type:
+1. On the title screen, click the cauldron (**VooDew Sandbox**).
+2. Press **F7** to open the editor. Type a name under Drafts and click **Create**.
+3. On **Setup**, set the location, music and actors. On **Commands**, search for a command and click it to add it.
+4. Click **Play** to watch it. Click **Export** to create a Content Patcher pack.
+
+### From the console
+
+If you'd rather write events in a text editor, type `voodew sandbox` in the SMAPI console, then:
 
 ```text
 voodew new MyEvent Town
@@ -91,11 +106,11 @@ Press **F7** (or type `voodew edit`) to open the editor. It works on the same dr
 
 Text boxes work like the ones in other programs: click or use the arrow keys to edit anywhere, drag or hold Shift to select, and copy, cut, and paste.
 
-- **Drafts:** create a draft where you're standing, open one of yours, or copy a game event (`Location/EventId`) into a new draft to edit.
+- **Drafts:** create a draft where you're standing, open one of yours, or copy a game event (`Location/EventId`) into a new draft to edit. **Browse** lists every event in the game, grouped by location or by the mod that added it, so you don't need to know its ID.
 - **Setup:** the location, event ID, music (**Choose** opens a searchable list by song name that plays each one, including songs from other mods), camera position, the actors at the start, and the triggers. **Pick** hides the editor so you can click the spot on the map, and Escape cancels. In the sandbox, it takes you to the scene's map first, and for a command, if the event visits several maps, arrows at the top of the screen (or the left and right arrow keys) move between them. Add an actor by typing their name and clicking where they stand. Triggers are chosen from a list with a description of each one.
 - **Commands:** search every event command by its name or what it does, or use the button beside the search to list one category (Actor, Item, World, Speech, Event, or Animation). Commands are checked as you add or change them. Hover over a command to see what it does, and click it to fill in its form and add it after the selected line. Select a line to edit, delete, or move it, and use Play from here to test from that line. The arrow keys move the selection.
 - **Forms:** one labeled box per argument. Text with spaces is quoted for you. Tile fields have a Pick button. In `speak`, **Face** shows the speaker's portraits so you can click the face for the line. In `emote`, **Choose** shows every emote playing as it does in game. **As text** switches to editing the whole line, for anything the form doesn't cover.
-- **Save, Check, and Play** are at the bottom. Check marks problem lines in red (errors) or orange (warnings). Hover over a marked line to see why. An event with errors saves, but doesn't play until they're fixed. When the event ends or you skip it, the editor comes back where you left it. Your changes are also saved when you close the editor, press Pick, open another draft, or close the game.
+- **Save, Check, Play, Step, Export, and Undo** are at the bottom. **Step** pauses the test before each command until you press F9. **Undo** (or Ctrl+Z) takes back the last change. Check marks problem lines in red (errors) or orange (warnings). Hover over a marked line to see why. An event with errors saves, but doesn't play until they're fixed. When the event ends or you skip it, the editor comes back where you left it. Your changes are also saved when you close the editor, press Pick, open another draft, or close the game.
 
 Saving from the editor rewrites the draft file, so `#` comments you added by hand are lost.
 
