@@ -19,6 +19,8 @@ internal interface IEditorHost
     IEnumerable<string> DraftNames();
     Draft LoadDraft(string name);
     void SaveDraft(Draft draft);
+    // Moves a draft into the drafts/deleted folder and returns that folder.
+    string DeleteDraft(string name);
     Draft ImportEvent(string target);
     List<ValidationIssue> CheckDraft(string name);
 
@@ -60,6 +62,9 @@ internal sealed class EditorMenu : IClickableMenu
 
     // Shown when pointing at the status line, for messages too long to fit there.
     private string? StatusDetails;
+
+    // The draft whose Delete was clicked once. A second click deletes it.
+    private string? ConfirmDelete;
 
     // The category shown, or empty for every command.
     private string Category = "";
@@ -348,6 +353,7 @@ internal sealed class EditorMenu : IClickableMenu
         Status = text;
         StatusColor = error ? Color.DarkRed : Game1.textColor;
         StatusDetails = null;
+        ConfirmDelete = null;
     }
 
     // ---------- layout ----------
@@ -499,22 +505,61 @@ internal sealed class EditorMenu : IClickableMenu
         Label(I18n.Get("drafts.yours"), area.X, y);
         y += 36;
         var names = Host.DraftNames().OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+        string delete = I18n.Get("button.delete"), sure = I18n.Get("drafts.sure");
+        int deleteWidth = Math.Max(ButtonWidth(delete, small: true), ButtonWidth(sure, small: true));
         AddList(new Rectangle(area.X, y, area.Width, area.Bottom - y), names.Count, () => DraftScroll, v => DraftScroll = v,
-            (i, row) => AddRow(row, Fit(names[i], row.Width - 16), () =>
+            (i, row) =>
             {
-                // Before loading, in case it's the draft that's already open.
-                if (!SaveChanges())
-                    return;
-                try
+                // Added before the row, since a click goes to the first button under it.
+                string name = names[i];
+                bool confirming = name.Equals(ConfirmDelete, StringComparison.OrdinalIgnoreCase);
+                AddButton(row.Right - deleteWidth - 8, row.Y, confirming ? sure : delete, () => DeleteDraft(name), small: true);
+                AddRow(new Rectangle(row.X, row.Y, row.Width - deleteWidth - 16, row.Height), Fit(name, row.Width - deleteWidth - 32), () =>
                 {
-                    Open(Host.LoadDraft(names[i]));
-                }
-                catch (Exception ex)
-                {
-                    SetStatus(ex.Message, error: true);
-                }
-                Layout();
-            }));
+                    // Before loading, in case it's the draft that's already open.
+                    if (!SaveChanges())
+                        return;
+                    try
+                    {
+                        Open(Host.LoadDraft(name));
+                    }
+                    catch (Exception ex)
+                    {
+                        SetStatus(ex.Message, error: true);
+                    }
+                    Layout();
+                });
+            });
+    }
+
+    // The first click asks, the second moves the draft to drafts/deleted, where it can be brought back.
+    private void DeleteDraft(string name)
+    {
+        if (!name.Equals(ConfirmDelete, StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus(I18n.Get("drafts.confirm_delete", new { name }));
+            StatusColor = WarningColor;
+            ConfirmDelete = name;
+            Layout();
+            return;
+        }
+        try
+        {
+            // The open draft goes too, without saving its changes: throwing them away is the point.
+            if (Draft != null && Draft.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+            {
+                Draft = null;
+                Dirty = false;
+                RowIssues.Clear();
+            }
+            string folder = Host.DeleteDraft(name);
+            SetStatus(I18n.Get("drafts.deleted", new { name, folder }));
+        }
+        catch (Exception ex)
+        {
+            SetStatus(ex.Message, error: true);
+        }
+        Layout();
     }
 
     private void LayoutSetup(Rectangle area)

@@ -440,6 +440,28 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         catch { return null; }
     }
 
+    public string DeleteDraft(string name)
+    {
+        string path = DraftPath(name);
+        if (!File.Exists(path))
+            throw new VooDewException(I18n.Get("error.no_draft", new { name }));
+        string trash = Path.Combine(DraftFolder, "deleted");
+        Directory.CreateDirectory(trash);
+        // An older deleted copy with the same name is kept too.
+        string target = Path.Combine(trash, Path.GetFileName(path));
+        if (File.Exists(target))
+            target = Path.Combine(trash, $"{Path.GetFileNameWithoutExtension(path)} {DateTime.Now:yyyy-MM-dd HHmmss}.event");
+        IgnoreDraftChangesUntil = DateTime.UtcNow.AddSeconds(1);
+        File.Move(path, target);
+        if (name.Equals(LastTarget, StringComparison.OrdinalIgnoreCase))
+        {
+            LastTarget = null;
+            ReplayQueued = false;
+        }
+        Monitor.Log(I18n.Get("log.draft_deleted", new { name, path = target }), LogLevel.Info);
+        return trash;
+    }
+
     public void SaveDraft(Draft draft)
     {
         string path = DraftPath(draft.Name);
