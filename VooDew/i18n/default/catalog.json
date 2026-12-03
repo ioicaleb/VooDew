@@ -197,6 +197,8 @@
   "trigger.WorldState": "This world state ID is active anywhere.",
   "trigger.Year": "The current year is exactly 1 (if specified 1) or at least the given value (if specified any other value).",
   "arg.action": "action",
+  "arg.x (or an actor, or move)": "x (or an actor, or move)",
+  "arg.y": "y",
   "arg.actor name": "actor name",
   "arg.actor name (or a frame for the farmer)": "actor name (or a frame for the farmer)",
   "arg.add": "add",
