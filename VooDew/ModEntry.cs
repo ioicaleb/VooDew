@@ -34,6 +34,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         $"voodew next                     {I18n.Get("help.next")}");
 
     private Catalog Catalog = new();
+    private ModCommands ModCommands = null!;
     private EventValidator Validator = null!;
     private EventPlayer Player = null!;
     private EventFinder Events = null!;
@@ -75,6 +76,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         string root = Path.Combine(Constants.DataPath, "VooDew");
         DraftFolder = Path.Combine(root, "drafts");
         ExportFolder = Path.Combine(root, "exports");
+        ModCommands = new ModCommands(helper);
         Validator = new EventValidator(Catalog, this);
         Player = new EventPlayer(Monitor);
 
@@ -379,7 +381,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         // So do the mods that add the event's villagers, locations, music, sounds, and items.
         if (Context.IsWorldReady)
         {
-            ModFinder.Result needed = new ModFinder(Helper, Monitor).Find(script, packId);
+            ModFinder.Result needed = new ModFinder(Helper, Monitor, ModCommands).Find(script, packId);
             foreach ((string mod, string thing) in needed.Mods)
             {
                 otherMods.Add(mod);
@@ -421,6 +423,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     // ---------- editor host ----------
 
     Catalog IEditorHost.Catalog => Catalog;
+    ModCommands IEditorHost.ModCommands => ModCommands;
 
     PickMode IEditorHost.Pick => Pick;
 

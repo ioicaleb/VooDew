@@ -38,14 +38,15 @@ internal sealed class Form
         TriggerCatalog = triggerCatalog;
     }
 
-    public static Form ForCommand(CommandInfo? command, string? existing, Action<string> onOk)
+    // note: shown instead of the usual description when the command isn't in the catalog.
+    public static Form ForCommand(CommandInfo? command, string? existing, string? note, Action<string> onOk)
     {
         var form = new Form(onOk, null);
         if (command == null)
         {
             // Not in the catalog: edit the line as text.
             form.Name = existing != null ? EditorMenu.FirstWord(existing) : "";
-            form.Description = I18n.Get("form.command_not_in_catalog");
+            form.Description = note ?? I18n.Get("form.command_not_in_catalog");
             form.RawMode = true;
             form.RawBox.Text = existing ?? "";
             return form;

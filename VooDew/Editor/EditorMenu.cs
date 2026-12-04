@@ -13,6 +13,8 @@ namespace VooDew.Editor;
 internal interface IEditorHost
 {
     Catalog Catalog { get; }
+    // Event commands other mods add.
+    ModCommands ModCommands { get; }
     PickMode Pick { get; }
 
     // Named animations and the animation tool.
@@ -47,6 +49,8 @@ internal sealed class EditorMenu : IClickableMenu
 
     // The Animation category: the animation tool, playAnimation, and loaded animations.
     private const string AnimationCategory = "Animation";
+    // Commands added by other mods, which VooDew's catalog doesn't describe.
+    private const string ModsCategory = "Mods";
     private const int RowHeight = 40;
 
     // Dark enough to read on the menu's cream, and apart from the red of an error.
@@ -794,6 +798,8 @@ internal sealed class EditorMenu : IClickableMenu
         if (ChoosingCategory && term.Length == 0)
         {
             List<string> choices = Categories.Append(AnimationCategory).Prepend("").ToList();
+            if (ModRows().Any())
+                choices.Add(ModsCategory);
             AddList(catalogArea, choices.Count, () => CatalogScroll, v => CatalogScroll = v, (i, row) =>
                 AddRow(row, Fit(CategoryName(choices[i]), row.Width - 16), () =>
                 {
@@ -911,6 +917,7 @@ internal sealed class EditorMenu : IClickableMenu
         List<CatalogRow> rows = Host.Catalog.Commands
             .Select(c => new CatalogRow(c.Name, c.Category, () => OpenCommandForm(c, -1), c.Description))
             .Concat(AnimationRows())
+            .Concat(ModRows())
             .ToList();
         if (term.Length == 0)
         {
@@ -928,6 +935,14 @@ internal sealed class EditorMenu : IClickableMenu
             .ThenBy(r => r.Label, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
+
+    // The Mods category: commands other mods add that aren't in the catalog. VooDew doesn't know their arguments, so
+    // they open as text, with the command's name filled in.
+    private IEnumerable<CatalogRow> ModRows() =>
+        Host.ModCommands.All()
+            .Where(c => FindCommand(c.Name) == null)
+            .Select(c => new CatalogRow(c.Name, ModsCategory, () => OpenCommandForm(null, -1, c.Name + " "),
+                I18n.Get("commands.from_mod", new { mod = c.ModName })));
 
     // The Animation category: make a new animation, stop one, or play any loaded animation.
     private IEnumerable<CatalogRow> AnimationRows()
@@ -994,7 +1009,11 @@ internal sealed class EditorMenu : IClickableMenu
     {
         SetStatus("");
         string? existing = editRow >= 0 ? Draft!.Commands[editRow] : prefill;
-        OpenForm = Form.ForCommand(command, existing, text =>
+        // A command from another mod says which one, so its page can be found for how to use it.
+        string? note = command == null && Host.ModCommands.Find(FirstWord(existing ?? "")) is { } added
+            ? I18n.Get("form.command_from_mod", new { mod = added.ModName })
+            : null;
+        OpenForm = Form.ForCommand(command, existing, note, text =>
         {
             if (editRow >= 0)
             {

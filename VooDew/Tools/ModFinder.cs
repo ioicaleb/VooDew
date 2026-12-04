@@ -7,7 +7,7 @@ using VooDew.Core;
 
 namespace VooDew.Tools;
 
-// Finds the mods an event needs: the ones that add its villagers, locations, music, sounds, and items. The game doesn't
+// Finds the mods an event needs: the ones that add its commands, villagers, locations, music, sounds, and items. The game doesn't
 // record who added what, so IDs that start with a mod's own ID are matched to it, and for other names the installed
 // content packs are searched for the one that defines them.
 internal sealed class ModFinder
@@ -18,11 +18,13 @@ internal sealed class ModFinder
 
     private readonly IModHelper Helper;
     private readonly IMonitor Monitor;
+    private readonly ModCommands Commands;
 
-    public ModFinder(IModHelper helper, IMonitor monitor)
+    public ModFinder(IModHelper helper, IMonitor monitor, ModCommands commands)
     {
         Helper = helper;
         Monitor = monitor;
+        Commands = commands;
     }
 
     public Result Find(EventScript script, string? ownId)
@@ -40,6 +42,13 @@ internal sealed class ModFinder
         }
         var modCharacters = Game1.characterData.Keys.Where(k => !gameCharacters.Contains(k)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var modLocations = DataLoader.Locations(Game1.content).Keys.Where(k => !gameLocations.Contains(k)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        // Commands other mods add, like Farmer Yoga's changeFarmerSprite. Without the mod, the game skips them.
+        foreach (ScriptCommand command in script.Commands)
+        {
+            if (Commands.Find(command.Name) is { } added && !added.ModId.Equals(ownId, StringComparison.OrdinalIgnoreCase))
+                mods.TryAdd(added.ModId, command.Name);
+        }
 
         IEnumerable<string> words = script.Commands.SelectMany(c => c.Tokens)
             .Concat(script.Conditions.Split(new[] { '/', ' ' }, StringSplitOptions.RemoveEmptyEntries))

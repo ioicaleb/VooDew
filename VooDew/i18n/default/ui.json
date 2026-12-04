@@ -235,6 +235,7 @@
   "category.Speech": "Speech",
   "category.Event": "Event",
   "category.Animation": "Animation",
+  "category.Mods": "Mods",
 
   "menu.unsaved": "(unsaved)",
   "menu.opened": "Opened {{name}}.",
@@ -260,6 +261,7 @@
   "songs.selected": "Selected: {{song}}",
   "commands.search": "Search commands",
   "commands.none_found": "No commands match.",
+  "commands.from_mod": "Added by {{mod}}.",
   "songs.search": "Search",
   "songs.none_found": "No songs match.",
   "songs.use": "Use this song",
@@ -362,6 +364,7 @@
   "log.tool_file_unreadable": "{{path}} couldn't be read: {{error}}",
 
   "form.command_not_in_catalog": "This command isn't in VooDew's catalog, so it's edited as text.",
+  "form.command_from_mod": "{{mod}} adds this command. VooDew doesn't know its arguments, so it's edited as text. See {{mod}}'s page for how to use it.",
   "form.trigger_not_in_catalog": "This trigger isn't in VooDew's catalog, so it's edited as text.",
   "form.more_repeat": "more (repeat the fields above)",
   "form.more_optional": "more (optional)",
