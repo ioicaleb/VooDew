@@ -50,7 +50,7 @@ internal sealed class EditorMenu : IClickableMenu
     // The Animation category: the animation tool, playAnimation, and loaded animations.
     private const string AnimationCategory = "Animation";
     // Commands added by other mods, which VooDew's catalog doesn't describe.
-    private const string ModsCategory = "Mods";
+    private const string CustomCategory = "Custom";
     private const int RowHeight = 40;
 
     // Dark enough to read on the menu's cream, and apart from the red of an error.
@@ -799,7 +799,7 @@ internal sealed class EditorMenu : IClickableMenu
         {
             List<string> choices = Categories.Append(AnimationCategory).Prepend("").ToList();
             if (ModRows().Any())
-                choices.Add(ModsCategory);
+                choices.Add(CustomCategory);
             AddList(catalogArea, choices.Count, () => CatalogScroll, v => CatalogScroll = v, (i, row) =>
                 AddRow(row, Fit(CategoryName(choices[i]), row.Width - 16), () =>
                 {
@@ -936,12 +936,12 @@ internal sealed class EditorMenu : IClickableMenu
             .ToList();
     }
 
-    // The Mods category: commands other mods add that aren't in the catalog. VooDew doesn't know their arguments, so
+    // The Custom category: commands other mods add that aren't in the catalog. VooDew doesn't know their arguments, so
     // they open as text, with the command's name filled in.
     private IEnumerable<CatalogRow> ModRows() =>
         Host.ModCommands.All()
             .Where(c => FindCommand(c.Name) == null)
-            .Select(c => new CatalogRow(c.Name, ModsCategory, () => OpenCommandForm(null, -1, c.Name + " "),
+            .Select(c => new CatalogRow(c.Name, CustomCategory, () => OpenCommandForm(null, -1, c.Name + " "),
                 I18n.Get("commands.from_mod", new { mod = c.ModName })));
 
     // The Animation category: make a new animation, stop one, or play any loaded animation.

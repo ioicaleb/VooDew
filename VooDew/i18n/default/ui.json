@@ -235,7 +235,7 @@
   "category.Speech": "Speech",
   "category.Event": "Event",
   "category.Animation": "Animation",
-  "category.Mods": "Mods",
+  "category.Custom": "Custom",
 
   "menu.unsaved": "(unsaved)",
   "menu.opened": "Opened {{name}}.",
