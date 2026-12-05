@@ -372,5 +372,10 @@
   "form.choose_trigger": "Choose a trigger (hover for what it checks):",
   "form.whole_line": "The whole line:",
   "form.speak_faces": "One face per box. With no face code, the neutral face shows. #$b# starts a new box.",
-  "form.nothing_to_fill": "This one has nothing to fill in."
+  "form.nothing_to_fill": "This one has nothing to fill in.",
+  "form.quick_question": "question (can be blank)",
+  "form.quick_answer": "answer {{number}}",
+  "form.quick_answer_commands": "answer {{number}} runs",
+  "form.quick_hint": "Separate an answer's commands with \\, like: emote Sam 32 \\ speak Sam \"Thanks!\". Blank answers are dropped.",
+  "button.add_answer": "Add answer"
 }

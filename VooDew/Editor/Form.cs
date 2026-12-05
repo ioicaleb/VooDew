@@ -30,6 +30,12 @@ internal sealed class Form
     private readonly EditBox RawBox = new();
     private bool RawMode;
     private bool Choosing;
+
+    // quickQuestion gets its own boxes: the question, then each answer with the commands it runs.
+    private bool QuickQuestion;
+    private const string QuestionLabel = "question";
+    private const string AnswerLabel = "answer";
+    private const string AnswerCommandsLabel = "answer commands";
     private int Scroll;
 
     private Form(Action<string> onOk, Catalog? triggerCatalog)
@@ -53,6 +59,12 @@ internal sealed class Form
         }
         form.Name = command.Name;
         form.Description = command.Description;
+        if (command.Name.Equals("quickQuestion", StringComparison.OrdinalIgnoreCase))
+        {
+            form.QuickQuestion = true;
+            form.Fill(existing);
+            return form;
+        }
         int typed = (command.Args?.Count ?? 0) + command.Optional.Count;
         for (int i = 0; i < command.ArgNames.Count; i++)
         {
@@ -102,6 +114,11 @@ internal sealed class Form
     // Puts an existing line's arguments into the boxes.
     private void Fill(string? existing)
     {
+        if (QuickQuestion)
+        {
+            FillQuickQuestion(existing);
+            return;
+        }
         RawBox.Text = existing ?? Name;
         foreach (Field field in Fields)
             field.Box.Text = "";
@@ -122,6 +139,8 @@ internal sealed class Form
     {
         if (RawMode)
             return RawBox.Text.Trim();
+        if (QuickQuestion)
+            return BuildQuickQuestion();
         var parts = new List<string> { Name };
         foreach (Field field in Fields)
         {
@@ -133,6 +152,47 @@ internal sealed class Form
             parts.Add(value);
         }
         return string.Join(" ", parts);
+    }
+
+    // The game reads a quickQuestion as: quickQuestion question#answer 1#answer 2(break)commands for answer 1(break)...
+    // Each answer's commands are separated by \ instead of /. The question can be blank, and so can an answer's
+    // commands, as in the game's own events. The words aren't split at spaces, unlike other commands.
+    private void FillQuickQuestion(string? line)
+    {
+        RawBox.Text = line ?? Name;
+        string rest = line != null && line.IndexOf(' ') is int space and >= 0 ? line[(space + 1)..] : "";
+        string[] parts = rest.Split("(break)");
+        string[] question = parts[0].Split('#');
+        Fields = new List<Field> { new() { Label = QuestionLabel, Display = I18n.Get("form.quick_question") } };
+        Fields[0].Box.Text = question[0].Trim();
+        int answers = Math.Max(2, question.Length - 1);
+        for (int i = 0; i < answers; i++)
+        {
+            AddAnswer();
+            Fields[^2].Box.Text = i + 1 < question.Length ? question[i + 1].Trim() : "";
+            Fields[^1].Box.Text = i + 1 < parts.Length ? string.Join(" \\ ", parts[i + 1].Split('\\').Select(c => c.Trim()).Where(c => c.Length > 0)) : "";
+        }
+    }
+
+    private void AddAnswer()
+    {
+        int number = Fields.Count(f => f.Label == AnswerLabel) + 1;
+        Fields.Add(new Field { Label = AnswerLabel, Display = I18n.Get("form.quick_answer", new { number }) });
+        Fields.Add(new Field { Label = AnswerCommandsLabel, Display = I18n.Get("form.quick_answer_commands", new { number }) });
+    }
+
+    private string BuildQuickQuestion()
+    {
+        var answers = new List<(string Text, string Commands)>();
+        for (int i = 1; i + 1 < Fields.Count; i += 2)
+        {
+            string text = Fields[i].Box.Text.Trim();
+            string commands = string.Join("\\", Fields[i + 1].Box.Text.Split('\\').Select(c => c.Trim()).Where(c => c.Length > 0));
+            if (text.Length > 0 || commands.Length > 0)
+                answers.Add((text, commands));
+        }
+        return $"{Name} {Fields[0].Box.Text.Trim()}#{string.Join("#", answers.Select(a => a.Text))}"
+            + string.Concat(answers.Select(a => "(break)" + a.Commands));
     }
 
     public void Layout(EditorMenu menu)
@@ -188,10 +248,10 @@ internal sealed class Form
             string pick = I18n.Get("button.pick"), choose = I18n.Get("button.choose"), faceLabel = I18n.Get("button.face");
             // One face per dialogue box, and what shows when there's none.
             int listBottom = bottom;
-            if (Name == "speak")
+            if (Name == "speak" || QuickQuestion)
             {
                 listBottom -= 48;
-                menu.Label(EditorMenu.Fit(I18n.Get("form.speak_faces"), width), x, listBottom + 8, Color.DimGray);
+                menu.Label(EditorMenu.Fit(I18n.Get(QuickQuestion ? "form.quick_hint" : "form.speak_faces"), width), x, listBottom + 8, Color.DimGray);
             }
             menu.AddList(new Rectangle(x, y, width, listBottom - y), Fields.Count, () => Scroll, v => Scroll = v, (i, row) =>
             {
@@ -246,6 +306,15 @@ internal sealed class Form
             bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.pick_camera"), () => menu.PickCamera(RawMode ? RawBox.Text : Build(), (x, y) => SetCamera($"{x} {y}"))) + 8;
             bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.off_screen"), () => { SetCamera(EditorMenu.OffScreen); menu.CloseFormLayout(); },
                 hover: I18n.Get("button.off_screen_hover")) + 8;
+        }
+        if (QuickQuestion && !RawMode)
+        {
+            bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.add_answer"), () =>
+            {
+                AddAnswer();
+                Scroll = Math.Max(0, Fields.Count - 2);
+                menu.CloseFormLayout();
+            }) + 8;
         }
         if (Fields.Count > 0)
         {
