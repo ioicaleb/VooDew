@@ -10,6 +10,9 @@ public static class I18n
     public static string Get(string key, object? tokens = null) => Translator(key, tokens);
 
     // A command or trigger argument label. Labels are keyed by their English text, which the editor also uses internally.
+    // Whether the key has a translation; SMAPI shows "(no translation:key)" for a missing one.
+    public static bool Has(string key) => !Get(key).StartsWith("(no translation", StringComparison.Ordinal);
+
     public static string Arg(string label) => Get("arg." + label);
 
     // The name of a facing direction: 0 up, 1 right, 2 down, 3 left.

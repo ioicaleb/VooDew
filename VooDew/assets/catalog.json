@@ -93,7 +93,7 @@
         "int"
       ],
       "ArgNames": [
-        "initial parent sheet index",
+        "light sprite index",
         "tile x",
         "tile y",
         "light radius"
@@ -211,7 +211,7 @@
       "Category": "Actor",
       "ArgNames": [
         "actor name",
-        "loop (true/false)",
+        "loop",
         "steps (x y pairs and pause times)"
       ]
     },
@@ -255,9 +255,9 @@
       ],
       "ArgNames": [
         "actor name",
-        "raw height",
-        "raw gravity",
-        "raw velocity"
+        "height (or keep)",
+        "gravity (or keep)",
+        "upward speed (or keep)"
       ]
     },
     {
@@ -338,8 +338,8 @@
       ],
       "ArgNames": [
         "layer id",
-        "tile pos x",
-        "tile pos y",
+        "tile x",
+        "tile y",
         "new tile index"
       ]
     },
@@ -406,7 +406,7 @@
       ],
       "ArgNames": [
         "actor name",
-        "y source rect offset"
+        "sprite row offset (pixels)"
       ]
     },
     {
@@ -452,7 +452,7 @@
         "text"
       ],
       "ArgNames": [
-        "which"
+        "which (girls or guys)"
       ]
     },
     {
@@ -744,8 +744,8 @@
       ],
       "ArgNames": [
         "actor name",
-        "jump v",
-        "no sound"
+        "jump strength",
+        "silent"
       ]
     },
     {
@@ -849,7 +849,7 @@
         "x tiles",
         "y tiles",
         "facing direction",
-        "continue (true/false)"
+        "continue"
       ]
     },
     {
@@ -1115,7 +1115,7 @@
         "float"
       ],
       "ArgNames": [
-        "flash alpha"
+        "flash strength (0 to 1)"
       ]
     },
     {

@@ -142,9 +142,14 @@ internal sealed class Form
         if (QuickQuestion)
             return BuildQuickQuestion();
         var parts = new List<string> { Name };
-        foreach (Field field in Fields)
+        int lastFilled = Fields.FindLastIndex(f => f.Box.Text.Trim().Length > 0);
+        for (int i = 0; i < Fields.Count; i++)
         {
+            Field field = Fields[i];
             string value = field.Box.Text.Trim();
+            // A yes/no left at its default is written only when the game needs it there.
+            if (value.Length == 0 && Flags.For(Name, field.Label) is { } flag && (flag.Required || i < lastFilled))
+                value = flag.Default ? "true" : "false";
             if (value.Length == 0)
                 continue;
             if (field.Quote && value.Any(char.IsWhiteSpace) && !value.StartsWith('"'))
@@ -253,6 +258,14 @@ internal sealed class Form
                 listBottom -= 48;
                 menu.Label(EditorMenu.Fit(I18n.Get(QuickQuestion ? "form.quick_hint" : "form.speak_faces"), width), x, listBottom + 8, Color.DimGray);
             }
+            // What the less obvious arguments do, under the boxes, a few lines at most.
+            else if (I18n.Has("hint." + Name))
+            {
+                string[] lines = Game1.parseText(I18n.Get("hint." + Name), EditorFont.Small, width).Split('\n').Take(4).ToArray();
+                listBottom -= lines.Length * 34 + 16;
+                for (int l = 0; l < lines.Length; l++)
+                    menu.Label(lines[l], x, listBottom + 12 + l * 34, Color.DimGray);
+            }
             menu.AddList(new Rectangle(x, y, width, listBottom - y), Fields.Count, () => Scroll, v => Scroll = v, (i, row) =>
             {
                 Field field = Fields[i];
@@ -262,6 +275,17 @@ internal sealed class Form
                 bool face = Name == "speak" && field.Label == "text or translation key";
                 bool emote = Name == "emote" && field.Label == "emote id";
                 bool listed = !song && !emote && Choices.Has(field.Label, Name);
+                // A yes/no is a button that flips it, unless the box holds something else (then it stays a box).
+                if (Flags.For(Name, field.Label) is { } flag && Flags.Read(field.Box.Text, flag) is bool on)
+                {
+                    string shown = I18n.Get(on ? "flag.yes" : "flag.no") + (on == flag.Default ? " " + I18n.Get("flag.default") : "");
+                    menu.AddButton(row.X + labelWidth, row.Y, shown, () =>
+                    {
+                        field.Box.Text = !on == flag.Default && !flag.Required ? "" : (!on ? "true" : "false");
+                        menu.CloseFormLayout();
+                    }, small: true, hover: I18n.Get("flag.hover"));
+                    return;
+                }
                 int boxWidth = row.Width - labelWidth - (tilePair ? EditorMenu.ButtonWidth(pick, small: true) + 12
                     : song || emote || listed ? EditorMenu.ButtonWidth(choose, small: true) + 12
                     : face ? EditorMenu.ButtonWidth(faceLabel, small: true) + 12 : 0);

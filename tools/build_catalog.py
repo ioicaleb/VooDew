@@ -32,7 +32,7 @@ DESCRIPTIONS = {
     "changeYSourceRectOffset": "Shifts which row of an actor's sprite sheet is drawn.",
     "doAction": "Acts as if the farmer interacted with a tile, such as opening a door.",
     "drawOffset": "Draws an actor shifted by some pixels without moving them.",
-    "dump": "Plays one of the Community Center or Joja reveal scenes.",
+    "dump": "Sets up the scene where the girls or the guys confront a farmer who dated several of them.",
     "emote": "Shows an emote bubble above an actor.",
     "extendSourceRect": "Makes an actor's sprite frame taller or wider, for oversized poses.",
     "eyes": "Sets the farmer's eyes (open, closed, and so on) and how long the blink lasts.",
@@ -171,8 +171,8 @@ DESCRIPTIONS = {
 COMMAND_LABELS = {
     # The x y form, which Pick camera and Off screen fill in. The other forms fit in "more".
     "viewport": ["x (or an actor, or move)", "y"],
-    "move": ["actor name", "x tiles", "y tiles", "facing direction", "continue (true/false)"],
-    "advancedMove": ["actor name", "loop (true/false)", "steps (x y pairs and pause times)"],
+    "move": ["actor name", "x tiles", "y tiles", "facing direction", "continue"],
+    "advancedMove": ["actor name", "loop", "steps (x y pairs and pause times)"],
     "addFloorProp": ["prop index", "tile x", "tile y", "width", "height"],
     "end": ["where (blank, bed, newDay, warpOut, dialogue, position)"],
     "fade": ["unfade (blank or unfade)"],
@@ -189,6 +189,14 @@ PRECONDITION_LABELS = {
     "SawEvent": ["event ids"], "NotSawEvent": ["event ids"], "Season": ["seasons"], "NotSeason": ["seasons"],
     "NotSpouse": ["npc name"], "NotUpcomingFestival": ["days ahead"], "Shipped": ["item id and count, repeated"],
     "Tile": ["tile x and y, repeated"],
+}
+
+# Labels read from the code that only make sense to a programmer, in plain words.
+RENAMES = {
+    "jump v": "jump strength", "no sound": "silent", "raw height": "height (or keep)", "raw gravity": "gravity (or keep)",
+    "raw velocity": "upward speed (or keep)", "y source rect offset": "sprite row offset (pixels)", "tile pos x": "tile x",
+    "tile pos y": "tile y", "initial parent sheet index": "light sprite index", "flash alpha": "flash strength (0 to 1)",
+    "which": "which (girls or guys)",
 }
 
 POINT_TYPES = {"Point": ["x", "y"], "Vector2": ["x", "y"], "Rectangle": ["x", "y", "width", "height"]}
@@ -244,7 +252,7 @@ def main():
     for c in catalog["Commands"]:
         c["Category"] = category.get(c["Name"], c["Category"])
         c.pop("Description", None)
-        c["ArgNames"] = COMMAND_LABELS.get(c["Name"]) or labels.get(c["Name"], [])
+        c["ArgNames"] = [RENAMES.get(a, a) for a in COMMAND_LABELS.get(c["Name"]) or labels.get(c["Name"], [])]
         text[f"command.{c['Name']}"] = DESCRIPTIONS.get(c["Name"], "")
     pre = precondition_info()
     for p in catalog["Preconditions"]:
