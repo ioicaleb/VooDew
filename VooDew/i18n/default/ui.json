@@ -292,6 +292,8 @@
   "hint.eventSeen": "Seen: yes marks the event as seen; no marks it unseen, so it can play again.",
   "hint.questionAnswered": "Seen: yes marks the answer as chosen; no unmarks it.",
   "hint.animateHeight": "Height in pixels above the ground, gravity (how fast they fall back) and upward speed. Type keep for any of them to leave it as it is.",
+  "choices.shadow_brute": "Shadow Brute",
+  "choices.written_as": "(written {{id}} in the event)",
   "choices.heading": "Choose the {{what}}. Type to search.",
   "choices.none_found": "Nothing matches.",
   "choices.use": "Use this one",

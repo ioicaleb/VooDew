@@ -75,8 +75,7 @@ internal static class Choices
         {
             case "actor name":
             case "actor name (or a frame for the farmer)":
-                return cast.Prepend("farmer").Distinct(StringComparer.OrdinalIgnoreCase)
-                    .Select(name => new Choice(name)).ToList();
+                return cast.Prepend("farmer").Distinct(StringComparer.OrdinalIgnoreCase).Select(Villager).ToList();
             case "npc name":
                 return Villagers();
             case "item id":
@@ -128,12 +127,16 @@ internal static class Choices
     }
 
     public static List<Choice> Villagers() =>
-        Game1.characterData.Select(p =>
-            {
-                string shown = TokenParser.ParseText(p.Value.DisplayName ?? p.Key);
-                return new Choice(p.Key, shown == p.Key ? "" : shown);
-            })
-            .OrderBy(c => c.Id, StringComparer.OrdinalIgnoreCase).ToList();
+        Game1.characterData.Keys.Select(Villager).OrderBy(c => c.Shown.Length > 0 ? c.Shown : c.Id, StringComparer.OrdinalIgnoreCase).ToList();
+
+    // The game's hidden "???" villager has the Shadow Brute's sprite and no real name, so it's listed by that.
+    private static Choice Villager(string name)
+    {
+        if (name == "???")
+            return new Choice(name, I18n.Get("choices.written_as", new { id = name }), Shown: I18n.Get("choices.shadow_brute"));
+        string shown = Game1.characterData.TryGetValue(name, out var data) ? TokenParser.ParseText(data.DisplayName ?? name) : name;
+        return new Choice(name, shown == name ? "" : shown);
+    }
 
     // Every item in the game by its qualified ID, like (O)128, with its name to search by.
     private static List<Choice> Items()

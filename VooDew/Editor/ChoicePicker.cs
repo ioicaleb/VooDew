@@ -8,9 +8,10 @@ namespace VooDew.Editor;
 internal sealed class ChoicePicker
 {
     // Id: what goes in the event. Note: what it is, shown beside it. Marked: shown first in the label, like "(on)".
-    public sealed record Choice(string Id, string Note = "", string Marked = "")
+    // Shown: a friendlier name to list it by, when the ID isn't one.
+    public sealed record Choice(string Id, string Note = "", string Marked = "", string Shown = "")
     {
-        public string Label => string.Join("  ", new[] { Id, Marked, Note }.Where(p => p.Length > 0));
+        public string Label => string.Join("  ", new[] { Shown.Length > 0 ? Shown : Id, Marked, Note }.Where(p => p.Length > 0));
     }
 
     private readonly string Heading;
