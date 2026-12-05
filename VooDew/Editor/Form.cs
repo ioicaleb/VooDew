@@ -261,14 +261,20 @@ internal sealed class Form
                 bool song = Name == "playMusic" && field.Label == "music id";
                 bool face = Name == "speak" && field.Label == "text or translation key";
                 bool emote = Name == "emote" && field.Label == "emote id";
+                bool listed = !song && !emote && Choices.Has(field.Label, Name);
                 int boxWidth = row.Width - labelWidth - (tilePair ? EditorMenu.ButtonWidth(pick, small: true) + 12
-                    : song || emote ? EditorMenu.ButtonWidth(choose, small: true) + 12
+                    : song || emote || listed ? EditorMenu.ButtonWidth(choose, small: true) + 12
                     : face ? EditorMenu.ButtonWidth(faceLabel, small: true) + 12 : 0);
                 menu.PlaceBox(field.Box, row.X + labelWidth, row.Y, boxWidth);
                 if (song)
                 {
                     menu.AddButton(row.X + labelWidth + boxWidth + 12, row.Y, choose,
                         () => menu.PickSong(field.Box.Text.Trim(), forCommand: true, id => field.Box.Text = id), small: true);
+                }
+                if (listed)
+                {
+                    menu.AddButton(row.X + labelWidth + boxWidth + 12, row.Y, choose, () => menu.PickChoice(field.Label, Name, field.Box.Text.Trim(),
+                        id => field.Box.Text = Choices.AddsTo(field.Label) && field.Box.Text.Trim().Length > 0 ? $"{field.Box.Text.Trim()} {id}" : id), small: true);
                 }
                 if (emote)
                 {

@@ -32,6 +32,9 @@ internal interface IEditorHost
     // Every event in the game, with the location and the mod that added it.
     List<FoundEvent> FindEvents();
 
+    // World states events use, each with the first event that uses it.
+    IReadOnlyDictionary<string, string> FindWorldStates();
+
     // Checks a draft as it is now, without saving it or writing to the console.
     List<ValidationIssue> CheckQuietly(Draft draft);
     // onFinished runs when the test ends, whether it finished, was skipped, or couldn't start.
@@ -98,6 +101,7 @@ internal sealed class EditorMenu : IClickableMenu
     private SongPicker? Songs;
     private PortraitPicker? Portraits;
     private EmotePicker? Emotes;
+    private ChoicePicker? Picker;
     private EventBrowser? Browser;
 
     public EditorMenu(IEditorHost host, Draft? draft = null)
@@ -463,6 +467,11 @@ internal sealed class EditorMenu : IClickableMenu
         if (Emotes != null)
         {
             Emotes.Layout(this);
+            return;
+        }
+        if (Picker != null)
+        {
+            Picker.Layout(this);
             return;
         }
         if (Browser != null)
@@ -1093,9 +1102,20 @@ internal sealed class EditorMenu : IClickableMenu
         Layout();
     }
 
+    // Shows the values an argument can take (Choices.cs), in place of the editor until one is chosen.
+    internal void PickChoice(string label, string command, string current, Action<string> picked)
+    {
+        ReadFields();
+        SetStatus("");
+        var cast = Draft?.Actors.Select(a => a.Name) ?? Enumerable.Empty<string>();
+        Picker = new ChoicePicker(Choices.Heading(label), Choices.For(label, command, Host, cast), current, picked);
+        Layout();
+    }
+
     internal void ClosePicker()
     {
         Songs = null;
+        Picker = null;
         Portraits = null;
         Emotes = null;
         Browser = null;
@@ -1107,8 +1127,9 @@ internal sealed class EditorMenu : IClickableMenu
         foreach (EditBox box in VisibleBoxes)
             box.Tick();
         Songs?.Update(this);
+        Picker?.Update(this);
         Browser?.Update(this);
-        if (CommandSearchBox.Text != CommandSearched && CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && Emotes == null && Browser == null)
+        if (CommandSearchBox.Text != CommandSearched && CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && Emotes == null && Picker == null && Browser == null)
         {
             CommandSearched = CommandSearchBox.Text;
             CatalogScroll = 0;
@@ -1265,7 +1286,7 @@ internal sealed class EditorMenu : IClickableMenu
     public override void receiveKeyPress(Keys key)
     {
         // Esc leaves a list or form even while typing in it. On the main tabs, it first leaves the box being typed in.
-        if (Typing && (key != Keys.Escape || (Songs == null && Portraits == null && Emotes == null && Browser == null && OpenForm == null)))
+        if (Typing && (key != Keys.Escape || (Songs == null && Portraits == null && Emotes == null && Picker == null && Browser == null && OpenForm == null)))
         {
             if (key == Keys.Escape)
             {
@@ -1282,6 +1303,8 @@ internal sealed class EditorMenu : IClickableMenu
                 Portraits.Cancel(this);
             else if (Emotes != null)
                 Emotes.Cancel(this);
+            else if (Picker != null)
+                Picker.Cancel(this);
             else if (Browser != null)
                 Browser.Cancel(this);
             else if (OpenForm != null)
@@ -1289,12 +1312,12 @@ internal sealed class EditorMenu : IClickableMenu
             else
                 exitThisMenu();
         }
-        else if (key == Keys.Z && Draft != null && OpenForm == null && Songs == null && Portraits == null && Emotes == null && Browser == null
+        else if (key == Keys.Z && Draft != null && OpenForm == null && Songs == null && Portraits == null && Emotes == null && Picker == null && Browser == null
             && (Game1.GetKeyboardState().IsKeyDown(Keys.LeftControl) || Game1.GetKeyboardState().IsKeyDown(Keys.RightControl)))
         {
             Undo();
         }
-        else if (CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && Emotes == null && Browser == null && key is Keys.Up or Keys.Down)
+        else if (CurrentTab == Tab.Commands && OpenForm == null && Songs == null && Portraits == null && Emotes == null && Picker == null && Browser == null && key is Keys.Up or Keys.Down)
         {
             MoveSelection(key == Keys.Up ? -1 : 1);
         }
@@ -1310,6 +1333,7 @@ internal sealed class EditorMenu : IClickableMenu
         Songs = null;
         Portraits = null;
         Emotes = null;
+        Picker = null;
         SaveChanges();
         Host.Pick.RestoreMoved();
     }

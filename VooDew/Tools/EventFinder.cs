@@ -32,6 +32,20 @@ internal sealed class EventFinder
     private readonly IMonitor Monitor;
     private List<FoundEvent>? Found;
 
+    // World states that events set, remove or check, like saloonSportsRoom: each ID and the first event that uses it.
+    private static readonly Regex WorldStateCommand = new(@"(?:^|/|\\)\s*(?:add|remove)WorldState\s+([^\s/\\]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Regex WorldStateTrigger = new(@"/\s*!?(?:\*|WorldState)\s+([^\s/]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private Dictionary<string, string> FoundWorldStates = new(StringComparer.OrdinalIgnoreCase);
+
+    public IReadOnlyDictionary<string, string> WorldStates
+    {
+        get
+        {
+            All();
+            return FoundWorldStates;
+        }
+    }
+
     public EventFinder(IModHelper helper, IMonitor monitor)
     {
         Helper = helper;
@@ -42,7 +56,11 @@ internal sealed class EventFinder
     public List<FoundEvent> All() => Found ??= Build();
 
     // Mods can add events as the game goes on, so the list is rebuilt for a new save.
-    public void Forget() => Found = null;
+    public void Forget()
+    {
+        Found = null;
+        FoundWorldStates = new(StringComparer.OrdinalIgnoreCase);
+    }
 
     private List<FoundEvent> Build()
     {
@@ -64,6 +82,8 @@ internal sealed class EventFinder
             HashSet<string> vanilla = VanillaKeys(vanillaContent, location);
             foreach ((string key, string script) in events)
             {
+                foreach (Match match in WorldStateCommand.Matches(script).Concat(WorldStateTrigger.Matches("/" + key)))
+                    FoundWorldStates.TryAdd(match.Groups[1].Value, $"{location}/{key.Split('/')[0]}");
                 EventScript parsed;
                 try
                 {

@@ -514,6 +514,12 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         return Events.All();
     }
 
+    public IReadOnlyDictionary<string, string> FindWorldStates()
+    {
+        RequireWorld();
+        return Events.WorldStates;
+    }
+
     public List<ValidationIssue> CheckQuietly(Draft draft) => Validator.Validate(EventScript.FromDraft(draft.ToText()));
 
     public void PlayDraft(string name, int fromCommand, Action? onFinished = null)
