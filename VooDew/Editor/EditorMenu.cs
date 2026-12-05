@@ -69,7 +69,7 @@ internal sealed class EditorMenu : IClickableMenu
     private readonly List<EditBox> VisibleBoxes = new();
 
     // Persistent text fields, so typing survives a layout rebuild.
-    private readonly EditBox NewDraftBox, ImportBox, LocationBox, IdBox, MusicBox, ViewportBox, ActorBox, CommandSearchBox;
+    private readonly EditBox NewDraftBox, ImportBox, LocationBox, IdBox, MusicBox, ViewportBox, CommandSearchBox;
 
     private Tab CurrentTab = Tab.Drafts;
 
@@ -114,7 +114,6 @@ internal sealed class EditorMenu : IClickableMenu
         IdBox = new EditBox();
         MusicBox = new EditBox();
         ViewportBox = new EditBox();
-        ActorBox = new EditBox();
         CommandSearchBox = new EditBox { Placeholder = I18n.Get("commands.search") };
         if (draft != null)
             Open(draft);
@@ -749,28 +748,15 @@ internal sealed class EditorMenu : IClickableMenu
             if (i > 0)
                 AddButton(ax, ry, remove, () => { d.Actors.Remove(actor); Dirty = true; Layout(); }, small: true);
         });
-        PlaceBox(ActorBox, area.X, listBottom + 8, 240);
-        AddButton(area.X + 256, listBottom + 8, I18n.Get("button.add_actor"), () =>
+        // Chosen from a list, so only real villagers (the game's and mods') can be added, each once.
+        AddButton(area.X, listBottom + 8, I18n.Get("button.add_actor"), () =>
         {
-            string name = ActorBox.Text.Trim();
-            if (name.Length == 0)
-            {
-                SetStatus(I18n.Get("setup.need_actor_name"), error: true);
-                return;
-            }
-            // The game needs the exact name, so a match in other capitals is corrected.
-            if (!EventValidator.IsFarmer(name))
-            {
-                string? known = Game1.characterData.Keys.FirstOrDefault(k => k.Equals(name, StringComparison.OrdinalIgnoreCase));
-                if (known == null && !Game1.content.DoesAssetExist<Texture2D>($"Characters\\{name}"))
-                {
-                    SetStatus(I18n.Get("setup.unknown_actor", new { name }), error: true);
-                    return;
-                }
-                name = known ?? name;
-            }
-            ActorBox.Text = "";
-            PickTile(name, 2, (x, ty, f) => d.Actors.Add(new ActorPlacement { Name = name, X = x, Y = ty, Facing = f }));
+            ReadFields();
+            SetStatus("");
+            var inCast = d.Actors.Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            Picker = new ChoicePicker(I18n.Get("setup.choose_actor"), Choices.Villagers().Where(c => !inCast.Contains(c.Id)).ToList(), "",
+                name => PickTile(name, 2, (x, ty, f) => d.Actors.Add(new ActorPlacement { Name = name, X = x, Y = ty, Facing = f })));
+            Layout();
         });
 
         Rectangle triggerArea = new(area.X + half + 32, y, half, listBottom - y);

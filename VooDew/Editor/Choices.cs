@@ -76,7 +76,7 @@ internal static class Choices
             case "actor name":
             case "actor name (or a frame for the farmer)":
                 return cast.Prepend("farmer").Distinct(StringComparer.OrdinalIgnoreCase)
-                    .Select(name => new Choice(name, I18n.Get("choices.in_cast"))).ToList();
+                    .Select(name => new Choice(name)).ToList();
             case "npc name":
                 return Villagers();
             case "item id":
@@ -127,7 +127,7 @@ internal static class Choices
         }
     }
 
-    private static List<Choice> Villagers() =>
+    public static List<Choice> Villagers() =>
         Game1.characterData.Select(p =>
             {
                 string shown = TokenParser.ParseText(p.Value.DisplayName ?? p.Key);
