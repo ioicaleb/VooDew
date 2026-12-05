@@ -294,6 +294,7 @@
   "hint.animateHeight": "Height in pixels above the ground, gravity (how fast they fall back) and upward speed. Type keep for any of them to leave it as it is.",
   "choices.shadow_brute": "Shadow Brute",
   "choices.written_as": "(written {{id}} in the event)",
+  "choices.from_mod": "From {{mod}}",
   "choices.heading": "Choose the {{what}}. Type to search.",
   "choices.none_found": "Nothing matches.",
   "choices.use": "Use this one",

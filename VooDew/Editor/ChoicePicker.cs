@@ -8,8 +8,8 @@ namespace VooDew.Editor;
 internal sealed class ChoicePicker
 {
     // Id: what goes in the event. Note: what it is, shown beside it. Marked: shown first in the label, like "(on)".
-    // Shown: a friendlier name to list it by, when the ID isn't one.
-    public sealed record Choice(string Id, string Note = "", string Marked = "", string Shown = "")
+    // Shown: a friendlier name to list it by, when the ID isn't one. Hover: shown on hover instead of the note.
+    public sealed record Choice(string Id, string Note = "", string Marked = "", string Shown = "", string Hover = "")
     {
         public string Label => string.Join("  ", new[] { Shown.Length > 0 ? Shown : Id, Marked, Note }.Where(p => p.Length > 0));
     }
@@ -44,7 +44,8 @@ internal sealed class ChoicePicker
         menu.PlaceBox(SearchBox, x + boxX, y + 44, Math.Min(420, width - boxX));
 
         string term = SearchBox.Text.Trim();
-        List<Choice> shown = Choices.Where(c => c.Label.Contains(term, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        List<Choice> shown = Choices.Where(c => c.Label.Contains(term, StringComparison.CurrentCultureIgnoreCase)
+            || c.Id.Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
         Rectangle area = new(x, y + 104, width, bottom - y - 104);
         if (shown.Count == 0)
             menu.Label(I18n.Get("choices.none_found"), x, area.Y + 6);
@@ -55,7 +56,7 @@ internal sealed class ChoicePicker
             {
                 Selected = choice.Id;
                 menu.CloseFormLayout();
-            }, selected: choice.Id == Selected, hover: choice.Note.Length > 0 ? choice.Note : null);
+            }, selected: choice.Id == Selected, hover: choice.Hover.Length > 0 ? choice.Hover : choice.Note.Length > 0 ? choice.Note : null);
         });
 
         int bx = menu.AddButton(x, bottom + 16, I18n.Get("choices.use"), () =>

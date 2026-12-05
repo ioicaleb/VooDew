@@ -64,6 +64,10 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     public override void Entry(IModHelper helper)
     {
         helper.Events.GameLoop.GameLaunched += (_, _) => Flipbook.FarmerFrames.Connect(helper.ModRegistry);
+        // Which mod a villager comes from, for the villager lists. "[CP] " is dropped so packs read by their mod's name.
+        helper.Events.GameLoop.GameLaunched += (_, _) => Editor.Choices.Mods = helper.ModRegistry.GetAll()
+            .Select(m => (m.Manifest.UniqueID, System.Text.RegularExpressions.Regex.Replace(m.Manifest.Name, @"^\[CP\]\s*", "")))
+            .OrderByDescending(m => m.UniqueID.Length).ToList();
         I18n.Translator = (key, tokens) => helper.Translation.Get(key, tokens).ToString();
         // The animation code shared with Flipbook has its own text, under "flipbook." in i18n/default/flipbook.json.
         global::Flipbook.Text.Translator = (key, tokens) => helper.Translation.Get("flipbook." + key, tokens) is { } t && t.HasValue() ? t.ToString() : null;

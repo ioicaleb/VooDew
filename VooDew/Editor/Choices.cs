@@ -129,14 +129,26 @@ internal static class Choices
     public static List<Choice> Villagers() =>
         Game1.characterData.Keys.Select(Villager).OrderBy(c => c.Shown.Length > 0 ? c.Shown : c.Id, StringComparer.OrdinalIgnoreCase).ToList();
 
+    // Installed mods (ID, name), longest ID first, to tell which mod a villager comes from. Set when the game launches.
+    public static List<(string Id, string Name)> Mods = new();
+
+    // A villager listed by the name players know. Mods' villagers have long IDs (like ioicaleb.townlegacies.content_Rhodes),
+    // so they're listed by their display name, and hovering says which mod they're from.
     // The game's hidden "???" villager has the Shadow Brute's sprite and no real name, so it's listed by that.
     private static Choice Villager(string name)
     {
         if (name == "???")
             return new Choice(name, I18n.Get("choices.written_as", new { id = name }), Shown: I18n.Get("choices.shadow_brute"));
-        string shown = Game1.characterData.TryGetValue(name, out var data) ? TokenParser.ParseText(data.DisplayName ?? name) : name;
-        return new Choice(name, shown == name ? "" : shown);
+        string shown = ShownName(name);
+        string? mod = Mods.FirstOrDefault(m => name.StartsWith(m.Id + "_", StringComparison.OrdinalIgnoreCase)
+            || name.StartsWith(m.Id + ".", StringComparison.OrdinalIgnoreCase)).Name;
+        return new Choice(name, Shown: shown == name ? "" : shown, Hover: mod != null ? I18n.Get("choices.from_mod", new { mod }) : "");
     }
+
+    // A villager's display name, for showing a cast. The ID if it has none.
+    public static string ShownName(string name) =>
+        name == "???" ? I18n.Get("choices.shadow_brute")
+        : Game1.characterData.TryGetValue(name, out var data) && data.DisplayName != null ? TokenParser.ParseText(data.DisplayName) : name;
 
     // Every item in the game by its qualified ID, like (O)128, with its name to search by.
     private static List<Choice> Items()

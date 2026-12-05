@@ -737,7 +737,7 @@ internal sealed class EditorMenu : IClickableMenu
         {
             ActorPlacement actor = d.Actors[i];
             int ry = row.Y;
-            Label(Fit($"{actor.Name} {actor.X} {actor.Y} ({I18n.Facing(actor.Facing)})", half - actorButtons - 16), area.X, ry + 8);
+            Label(Fit($"{Choices.ShownName(actor.Name)} {actor.X} {actor.Y} ({I18n.Facing(actor.Facing)})", half - actorButtons - 16), area.X, ry + 8);
             int ax = AddButton(area.X + half - actorButtons, ry, pick, () => PickTile(actor.Name, actor.Facing, (x, ty, f) =>
             {
                 actor.X = x;
