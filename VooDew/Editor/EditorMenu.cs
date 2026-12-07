@@ -842,7 +842,7 @@ internal sealed class EditorMenu : IClickableMenu
         {
             Color color = RowIssues.TryGetValue(i, out ValidationIssue? issue) ? (issue.Severity == IssueSeverity.Error ? Color.DarkRed : WarningColor) : Game1.textColor;
             string number = (i + EventScript.HeaderLength).ToString().PadLeft(3);
-            AddRow(row, Fit($"{number}  {d.Commands[i]}", row.Width - 16), () => { SelectedRow = i; Layout(); }, selected: i == SelectedRow, color: color,
+            AddRow(row, Fit($"{number}  {Readable(d.Commands[i])}", row.Width - 16), () => { SelectedRow = i; Layout(); }, selected: i == SelectedRow, color: color,
                 hover: issue?.Message ?? FindCommand(FirstWord(d.Commands[i]))?.Description);
         });
 
@@ -1216,6 +1216,17 @@ internal sealed class EditorMenu : IClickableMenu
     internal static int ButtonWidth(string label, bool small = false) => TextWidth(label) + (small ? 24 : 40);
 
     // Cuts text to fit a width in pixels, so longer translations don't run over the next column.
+    // A command as shown in the list. A speak that asks a question is summed up, since its raw text is hard to read.
+    private static string Readable(string line)
+    {
+        if (!line.StartsWith("speak ", StringComparison.Ordinal))
+            return line;
+        IReadOnlyList<string> words = EventScript.Tokenize(line);
+        if (words.Count != 3 || DialogueQuestion.Parse(words[2]) is not { } question)
+            return line;
+        return I18n.Get("list.dialogue_question", new { actor = words[1], question = question.Question, count = question.Answers.Count });
+    }
+
     internal static string Fit(string text, int maxWidth)
     {
         if (TextWidth(text) <= maxWidth)

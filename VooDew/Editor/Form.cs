@@ -36,6 +36,12 @@ internal sealed class Form
     private const string QuestionLabel = "question";
     private const string AnswerLabel = "answer";
     private const string AnswerCommandsLabel = "answer commands";
+
+    // A speak whose dialogue asks a question ($q and $r, see DialogueQuestion.cs) gets a box per part.
+    private bool DialogQ;
+    private List<Field> SpeakFields = new();
+    private const string DqBefore = "dq before", DqIds = "dq ids", DqIfAnswered = "dq if answered", DqQuestion = "dq question",
+        DqAnswer = "dq answer", DqAnswerId = "dq answer id", DqFriendship = "dq friendship", DqReply = "dq reply";
     private int Scroll;
 
     private Form(Action<string> onOk, Catalog? triggerCatalog)
@@ -73,6 +79,7 @@ internal sealed class Form
         }
         if (command.Rest || command.Repeat || command.Args == null)
             form.Fields.Add(new Field { Label = "more", Display = I18n.Get(command.Repeat ? "form.more_repeat" : "form.more_optional") });
+        form.SpeakFields = form.Fields;
         form.Fill(existing);
         return form;
     }
@@ -119,6 +126,18 @@ internal sealed class Form
             FillQuickQuestion(existing);
             return;
         }
+        if (Name == "speak" && existing != null)
+        {
+            IReadOnlyList<string> words = EventScript.Tokenize(existing);
+            if (words.Count == 3 && DialogueQuestion.Parse(words[2]) is { } question)
+            {
+                RawBox.Text = existing;
+                FillDialogueQuestion(words[1], question);
+                return;
+            }
+            DialogQ = false;
+            Fields = SpeakFields;
+        }
         RawBox.Text = existing ?? Name;
         foreach (Field field in Fields)
             field.Box.Text = "";
@@ -141,6 +160,8 @@ internal sealed class Form
             return RawBox.Text.Trim();
         if (QuickQuestion)
             return BuildQuickQuestion();
+        if (DialogQ)
+            return BuildDialogueQuestion();
         var parts = new List<string> { Name };
         int lastFilled = Fields.FindLastIndex(f => f.Box.Text.Trim().Length > 0);
         for (int i = 0; i < Fields.Count; i++)
@@ -177,6 +198,59 @@ internal sealed class Form
             Fields[^2].Box.Text = i + 1 < question.Length ? question[i + 1].Trim() : "";
             Fields[^1].Box.Text = i + 1 < parts.Length ? string.Join(" \\ ", parts[i + 1].Split('\\').Select(c => c.Trim()).Where(c => c.Length > 0)) : "";
         }
+    }
+
+    private void FillDialogueQuestion(string actor, DialogueQuestion question)
+    {
+        DialogQ = true;
+        Fields = new List<Field> { new() { Label = "actor name", Display = I18n.Arg("actor name") } };
+        Fields[0].Box.Text = actor;
+        void Add(string label, string key, string value, object? tokens = null)
+        {
+            Fields.Add(new Field { Label = label, Display = I18n.Get(key, tokens) });
+            Fields[^1].Box.Text = value;
+        }
+        Add(DqBefore, "form.dq_before", question.Before);
+        Add(DqQuestion, "form.dq_question", question.Question);
+        Add(DqIds, "form.dq_ids", question.Ids);
+        Add(DqIfAnswered, "form.dq_if_answered", question.IfAnswered);
+        foreach (DialogueQuestion.Answer answer in question.Answers.DefaultIfEmpty(new DialogueQuestion.Answer()))
+            AddDialogueAnswer(answer);
+    }
+
+    private void AddDialogueAnswer(DialogueQuestion.Answer answer)
+    {
+        int number = Fields.Count(f => f.Label == DqAnswer) + 1;
+        void Add(string label, string key, string value)
+        {
+            Fields.Add(new Field { Label = label, Display = I18n.Get(key, new { number }) });
+            Fields[^1].Box.Text = value;
+        }
+        Add(DqAnswer, "form.dq_answer", answer.Text);
+        Add(DqFriendship, "form.dq_friendship", answer.Friendship);
+        Add(DqReply, "form.dq_reply", answer.ReplyKey);
+        Add(DqAnswerId, "form.dq_answer_id", answer.Id);
+    }
+
+    private string BuildDialogueQuestion()
+    {
+        string Get(string label) => Fields.First(f => f.Label == label).Box.Text.Trim();
+        var question = new DialogueQuestion
+        {
+            Before = Get(DqBefore), Ids = Get(DqIds), IfAnswered = Get(DqIfAnswered), Question = Get(DqQuestion)
+        };
+        for (int i = 0; i < Fields.Count; i++)
+        {
+            if (Fields[i].Label != DqAnswer)
+                continue;
+            question.Answers.Add(new DialogueQuestion.Answer
+            {
+                Text = Fields[i].Box.Text.Trim(), Friendship = Fields[i + 1].Box.Text.Trim(),
+                ReplyKey = Fields[i + 2].Box.Text.Trim(), Id = Fields[i + 3].Box.Text.Trim()
+            });
+        }
+        string text = question.Build().Replace("\"", "\\\"");
+        return $"speak {Fields[0].Box.Text.Trim()} \"{text}\"";
     }
 
     private void AddAnswer()
@@ -253,15 +327,15 @@ internal sealed class Form
             string pick = I18n.Get("button.pick"), choose = I18n.Get("button.choose"), faceLabel = I18n.Get("button.face");
             // One face per dialogue box, and what shows when there's none.
             int listBottom = bottom;
-            if (Name == "speak" || QuickQuestion)
+            if ((Name == "speak" && !DialogQ) || QuickQuestion)
             {
                 listBottom -= 48;
                 menu.Label(EditorMenu.Fit(I18n.Get(QuickQuestion ? "form.quick_hint" : "form.speak_faces"), width), x, listBottom + 8, Color.DimGray);
             }
             // What the less obvious arguments do, under the boxes, a few lines at most.
-            else if (I18n.Has("hint." + Name))
+            else if (I18n.Has(DialogQ ? "form.dq_hint" : "hint." + Name))
             {
-                string[] lines = Game1.parseText(I18n.Get("hint." + Name), EditorFont.Small, width).Split('\n').Take(4).ToArray();
+                string[] lines = Game1.parseText(I18n.Get(DialogQ ? "form.dq_hint" : "hint." + Name), EditorFont.Small, width).Split('\n').Take(4).ToArray();
                 listBottom -= lines.Length * 34 + 16;
                 for (int l = 0; l < lines.Length; l++)
                     menu.Label(lines[l], x, listBottom + 12 + l * 34, Color.DimGray);
@@ -336,6 +410,30 @@ internal sealed class Form
             bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.pick_camera"), () => menu.PickCamera(RawMode ? RawBox.Text : Build(), (x, y) => SetCamera($"{x} {y}"))) + 8;
             bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.off_screen"), () => { SetCamera(EditorMenu.OffScreen); menu.CloseFormLayout(); },
                 hover: I18n.Get("button.off_screen_hover")) + 8;
+        }
+        if (Name == "speak" && !RawMode)
+        {
+            if (DialogQ)
+            {
+                bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.add_answer"), () =>
+                {
+                    AddDialogueAnswer(new DialogueQuestion.Answer { Id = Fields.First(f => f.Label == DqIds).Box.Text.Trim().Split('/')[0] });
+                    Scroll = Math.Max(0, Fields.Count - 4);
+                    menu.CloseFormLayout();
+                }) + 8;
+            }
+            else
+            {
+                // Turns this speak into one that asks a question; what's already typed is said first.
+                bx = menu.AddButton(bx, bottom + 16, I18n.Get("button.ask_question"), () =>
+                {
+                    string actor = Fields[0].Box.Text.Trim();
+                    string before = Fields.Count > 1 ? Fields[1].Box.Text.Trim().Trim('"') : "";
+                    FillDialogueQuestion(actor, new DialogueQuestion { Before = before });
+                    Scroll = 0;
+                    menu.CloseFormLayout();
+                }, hover: I18n.Get("button.ask_question_hover")) + 8;
+            }
         }
         if (QuickQuestion && !RawMode)
         {
