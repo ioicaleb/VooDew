@@ -60,7 +60,7 @@ DESCRIPTIONS = {
     "specificTemporarySprite": "Plays one of the game's built-in sprite effects by name.",
     "speed": "Sets how fast an actor walks.",
     "startJittering": "Makes the farmer shake in place.",
-    "stopAdvancedMoves": "Stops all advanced moves.",
+    "stopAdvancedMoves": "Stops all advanced moves. Add next to let them finish walking to their next turn first.",
     "stopAnimation": "Stops an actor's animation.",
     "stopJittering": "Stops the farmer shaking.",
     "stopRunning": "Makes the farmer walk again.",
@@ -78,11 +78,11 @@ DESCRIPTIONS = {
     "addLantern": "Adds a lit lantern sprite.",
     "addObject": "Places an object on a tile.",
     "addProp": "Places a furniture prop.",
-    "restoreStashedItem": "Gives back the farmer's stashed tool or item.",
+    "restoreStashedItem": "Takes away the item the farmer was holding up for the event, so their own is back in hand.",
     "showItemsLost": "Shows the menu of items lost after passing out.",
     "removeItem": "Takes an item from the farmer.",
     "removeObject": "Removes the object on a tile.",
-    "itemAboveHead": "Shows an item held above the farmer's head.",
+    "itemAboveHead": "The farmer holds an item up over their head, with the message saying what they got.",
     "tossConcession": "Makes an actor toss a movie snack.",
     "awardFestivalPrize": "Gives the festival prize.",
     # World
@@ -95,7 +95,7 @@ DESCRIPTIONS = {
     "removeTile": "Removes a map tile.",
     "grandpaCandles": "Lights Grandpa's shrine candles.",
     "locationSpecificCommand": "Runs a special effect built into the current location.",
-    "moveToSoup": "Moves the farmer to the Luau soup.",
+    "moveToSoup": "Walks villagers around the Luau soup pot on the game's set paths (different in odd and even years).",
     "glow": "Makes the screen glow a color.",
     "stopGlowing": "Stops the screen glow.",
     "screenFlash": "Flashes the screen white.",
@@ -107,7 +107,7 @@ DESCRIPTIONS = {
     "spriteText": "Shows text in the game's large title font.",
     "addConversationTopic": "Starts a conversation topic so villagers comment on it for some days.",
     "animalNaming": "Opens the menu to name a new animal.",
-    "catQuestion": "Asks whether the farmer wants a cat or dog.",
+    "catQuestion": "Asks whether the farmer wants to adopt the pet (the pet type they chose for the farm).",
     "cave": "Asks the Demetrius cave question (mushrooms or fruit bats).",
     "fork": "Jumps to another event script if an answer or flag was set.",
     "question": "Asks a question with answers. Use fork to branch on the answer.",
@@ -124,7 +124,7 @@ DESCRIPTIONS = {
     "friendship": "Changes friendship with an NPC.",
     "money": "Gives or takes money.",
     "pause": "Waits some milliseconds.",
-    "resetVariable": "Resets the event's internal state.",
+    "resetVariable": "Clears the flag a question sets, so a later fork with no ID won't jump.",
     "grandpaEvaluation": "Runs Grandpa's evaluation.",
     "grandpaEvaluation2": "Runs Grandpa's second evaluation.",
     "addQuest": "Gives the farmer a quest.",
@@ -158,13 +158,13 @@ DESCRIPTIONS = {
     "stopMusic": "Stops the music.",
     "stopSound": "Stops a looping sound.",
     "switchEvent": "Replaces the rest of the event with another event script.",
-    "tutorialMenu": "Opens the pet or tutorial menu.",
+    "tutorialMenu": "Opens the tutorial menu.",
     "unskippable": "Stops the player skipping the event.",
     "updateMinigame": "Sends data to the running minigame.",
     "viewport": "Moves the camera to a tile, or sets it to follow the farmer.",
     "waitForAllStationary": "Waits until every actor stops moving.",
     "waitForOtherPlayers": "Waits for other players, in multiplayer.",
-    "waitForTempSprite": "Waits until the last temporary sprite finishes.",
+    "waitForTempSprite": "Waits until the temporary sprite with this ID appears.",
 }
 
 # Labels for commands and preconditions whose arguments repeat or are parsed by hand, so they can't be read from the code.
@@ -177,10 +177,12 @@ COMMAND_LABELS = {
     "end": ["where (blank, bed, newDay, warpOut, dialogue, position)"],
     "fade": ["unfade (blank or unfade)"],
     "gainSkill": ["skill", "level"],
-    "itemAboveHead": ["item (blank, pan, hero, sculpture, joja, slimeKid, rod, ...)"],
+    "itemAboveHead": ["item id", "show message"],
     "quickQuestion": ["question#answer 1#answer 2(break)commands for answer 1(break)commands for answer 2"],
-    "showFrame": ["actor name (or a frame for the farmer)", "frame"],
-    "tutorialMenu": ["menu"],
+    "showFrame": ["actor name (or a frame for the farmer)", "frame", "flip"],
+    "extendSourceRect": ["actor name", "extra width (or reset)", "extra height", "keep size when frames change"],
+    "moveToSoup": [],
+    "tutorialMenu": [],
 }
 PRECONDITION_LABELS = {
     "ChoseDialogueAnswers": ["answer ids"], "DayOfMonth": ["days"], "DayOfWeek": ["days"], "NotDayOfWeek": ["days"],
@@ -188,7 +190,8 @@ PRECONDITION_LABELS = {
     "NotActiveDialogueEvent": ["id"], "NotHostOrLocalMail": ["mail id"], "NotLocalMail": ["mail id"],
     "SawEvent": ["event ids"], "NotSawEvent": ["event ids"], "Season": ["seasons"], "NotSeason": ["seasons"],
     "NotSpouse": ["npc name"], "NotUpcomingFestival": ["days ahead"], "Shipped": ["item id and count, repeated"],
-    "Tile": ["tile x and y, repeated"],
+    "Tile": ["tile x and y, repeated"], "Time": ["from time", "to time"], "Skill": ["name", "min level"],
+    "SendMail": ["mail id", "in mailbox today"],
 }
 
 # Labels read from the code that only make sense to a programmer, in plain words.
@@ -252,7 +255,7 @@ def main():
     for c in catalog["Commands"]:
         c["Category"] = category.get(c["Name"], c["Category"])
         c.pop("Description", None)
-        c["ArgNames"] = [RENAMES.get(a, a) for a in COMMAND_LABELS.get(c["Name"]) or labels.get(c["Name"], [])]
+        c["ArgNames"] = [RENAMES.get(a, a) for a in (COMMAND_LABELS[c["Name"]] if c["Name"] in COMMAND_LABELS else labels.get(c["Name"], []))]
         text[f"command.{c['Name']}"] = DESCRIPTIONS.get(c["Name"], "")
     pre = precondition_info()
     for p in catalog["Preconditions"]:

@@ -7,6 +7,9 @@ public enum IssueSeverity { Warning, Error }
 // A problem found by the checks. Command is the command's index, or -1 when it isn't about one command.
 public sealed record ValidationIssue(IssueSeverity Severity, string Where, string Message, int Command = -1)
 {
+    // A line that fixes it when added just before the command, like doAction for a closed door. Null if there's none.
+    public string? Fix { get; init; }
+
     public static ValidationIssue At(ScriptCommand command, IssueSeverity severity, string message) =>
         new(severity, WhereIs(command), message, command.Index);
 

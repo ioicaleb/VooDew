@@ -835,6 +835,19 @@ internal sealed class EditorMenu : IClickableMenu
             new(I18n.Get("button.next"), () => MoveSelection(1), hasRow && SelectedRow < d.Commands.Count - 1),
             new(I18n.Get("button.play_from_here"), () => Play(SelectedRow), hasRow),
         };
+        // A warning with a known fix, like a closed door: adds the line that fixes it just before the row.
+        if (hasRow && RowIssues.TryGetValue(SelectedRow, out ValidationIssue? fixable) && fixable.Fix is { } fix)
+        {
+            actions.Insert(0, new(I18n.Get("button.fix"), () =>
+            {
+                d.Commands.Insert(SelectedRow, fix);
+                SelectedRow++;
+                Dirty = true;
+                Recheck();
+                SetStatus(I18n.Get("status.fixed", new { line = fix }));
+                Layout();
+            }));
+        }
         int actionsHeight = FlowHeight(actions, rightWidth);
         Rectangle listArea = new(rx, y, rightWidth, area.Bottom - y - actionsHeight - 8);
         VisibleCommands = Math.Max(1, listArea.Height / RowHeight);

@@ -13,6 +13,9 @@ internal static class MapTiles
     {
         xTile.Layers.Layer back = location.Map.RequireLayer("Back");
         return x < 0 || y < 0 || x >= back.LayerWidth || y >= back.LayerHeight || back.Tiles[x, y] == null ? TileState.OffMap
+            // From the map, not the doors' current state: they're shut when an event starts, and the list is empty until
+            // someone has been inside.
+            : !location.IsOutdoors && InteriorDoorDictionary.GetDoorTilesFromMapProperty(location).Contains(new Point(x, y)) ? TileState.Door
             : location.isTilePassable(new Vector2(x, y)) && !HasPlant(location, x, y) ? TileState.Open
             : TileState.Blocked;
     }
