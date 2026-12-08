@@ -33,6 +33,10 @@ internal static class Flags
         [("eventSeen", "seen")] = new(true, false),
         [("questionAnswered", "seen")] = new(true, false),
         [("glow", "hold")] = new(false, false),
+        [("itemAboveHead", "show message")] = new(true, false),
+        [("SendMail", "in mailbox today")] = new(false, false),
+        [("showFrame", "flip")] = new(false, false),
+        [("extendSourceRect", "keep size when frames change")] = new(false, false),
         [("temporaryAnimatedSprite", "flicker")] = new(false, true),
         [("temporaryAnimatedSprite", "flip")] = new(false, true),
     };

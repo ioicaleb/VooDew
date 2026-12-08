@@ -511,7 +511,13 @@
       ],
       "ArgNames": [
         "actor name",
-        "raw option"
+        "extra width (or reset)",
+        "extra height",
+        "keep size when frames change"
+      ],
+      "Optional": [
+        "int",
+        "bool"
       ]
     },
     {
@@ -729,7 +735,8 @@
       "Name": "itemAboveHead",
       "Category": "Item",
       "ArgNames": [
-        "item (blank, pan, hero, sculpture, joja, slimeKid, rod, ...)"
+        "item id",
+        "show message"
       ]
     },
     {
@@ -855,16 +862,8 @@
     {
       "Name": "moveToSoup",
       "Category": "World",
-      "ArgNames": [
-        "actor name",
-        "npc name",
-        "dialogue",
-        "shake",
-        "tile x",
-        "tile y",
-        "id",
-        "layer depth"
-      ]
+      "ArgNames": [],
+      "Args": []
     },
     {
       "Name": "null",
@@ -1149,7 +1148,8 @@
       "Category": "Actor",
       "ArgNames": [
         "actor name (or a frame for the farmer)",
-        "frame"
+        "frame",
+        "flip"
       ]
     },
     {
@@ -1409,9 +1409,8 @@
     {
       "Name": "tutorialMenu",
       "Category": "Event",
-      "ArgNames": [
-        "menu"
-      ]
+      "ArgNames": [],
+      "Args": []
     },
     {
       "Name": "unskippable",
@@ -1851,7 +1850,8 @@
         "x"
       ],
       "ArgNames": [
-        "mail id"
+        "mail id",
+        "in mailbox today"
       ]
     },
     {
@@ -1866,7 +1866,8 @@
     {
       "Name": "Skill",
       "ArgNames": [
-        "name"
+        "name",
+        "min level"
       ]
     },
     {
@@ -1900,7 +1901,8 @@
         "t"
       ],
       "ArgNames": [
-        "min time"
+        "from time",
+        "to time"
       ]
     },
     {
