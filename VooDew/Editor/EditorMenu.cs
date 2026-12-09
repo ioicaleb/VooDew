@@ -853,6 +853,9 @@ internal sealed class EditorMenu : IClickableMenu
         int actionsHeight = FlowHeight(actions, rightWidth);
         Rectangle listArea = new(rx, y, rightWidth, area.Bottom - y - actionsHeight - 8);
         VisibleCommands = Math.Max(1, listArea.Height / RowHeight);
+        // AddList gives up a row to say more are hidden.
+        if (d.Commands.Count > VisibleCommands && VisibleCommands > 1)
+            VisibleCommands--;
         AddList(listArea, d.Commands.Count, () => CommandScroll, v => CommandScroll = v, (i, row) =>
         {
             Color color = RowIssues.TryGetValue(i, out ValidationIssue? issue) ? (issue.Severity == IssueSeverity.Error ? Color.DarkRed : WarningColor) : Game1.textColor;
@@ -1218,11 +1221,20 @@ internal sealed class EditorMenu : IClickableMenu
     internal void AddList(Rectangle area, int count, Func<int> getScroll, Action<int> setScroll, Action<int, Rectangle> addRow, int rowHeight = RowHeight)
     {
         int visible = Math.Max(1, area.Height / rowHeight);
+        // When it doesn't all fit, the last row says how many are hidden, so nobody misses that it scrolls.
+        if (count > visible && visible > 1)
+            visible--;
         int max = Math.Max(0, count - visible);
         int scroll = Math.Clamp(getScroll(), 0, max);
         setScroll(scroll);
         for (int i = scroll; i < count && i < scroll + visible; i++)
             addRow(i, new Rectangle(area.X, area.Y + (i - scroll) * rowHeight, area.Width, rowHeight - 4));
+        if (max > 0)
+        {
+            int below = count - scroll - visible;
+            string more = I18n.Get(below > 0 && scroll > 0 ? "list.more_both" : below > 0 ? "list.more_below" : "list.more_above", new { above = scroll, below });
+            Label(Fit(more, area.Width - 8), area.X + 8, area.Y + visible * rowHeight + 8, Color.DimGray);
+        }
         Lists.Add(new ScrollList(area, max, getScroll, setScroll));
     }
 
