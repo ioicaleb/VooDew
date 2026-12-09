@@ -127,7 +127,19 @@ internal static class Choices
     }
 
     public static List<Choice> Villagers() =>
-        Game1.characterData.Keys.Select(Villager).OrderBy(c => c.Shown.Length > 0 ? c.Shown : c.Id, StringComparer.OrdinalIgnoreCase).ToList();
+        Distinct(Game1.characterData.Keys.Select(Villager)).OrderBy(c => c.Shown.Length > 0 ? c.Shown : c.Id, StringComparer.OrdinalIgnoreCase).ToList();
+
+    // Choices shown by a name that others share (several locations are all called "Farm", say) also show their ID,
+    // so they can be told apart without hovering.
+    private static IEnumerable<Choice> Distinct(IEnumerable<Choice> choices)
+    {
+        List<Choice> list = choices.ToList();
+        var shared = list.Where(c => c.Shown.Length > 0).GroupBy(c => c.Shown, StringComparer.CurrentCultureIgnoreCase)
+            .Where(g => g.Count() > 1 || list.Any(o => o.Shown.Length == 0 && o.Id.Equals(g.Key, StringComparison.CurrentCultureIgnoreCase)))
+            .Select(g => g.Key).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+        return list.Select(c => c.Shown.Length > 0 && shared.Contains(c.Shown)
+            ? c with { Note = c.Note.Length > 0 ? $"({c.Id})  {c.Note}" : $"({c.Id})" } : c);
+    }
 
     // Installed mods (ID, name), longest ID first, to tell which mod a villager comes from. Set when the game launches.
     public static List<(string Id, string Name)> Mods = new();
@@ -179,14 +191,14 @@ internal static class Choices
         foreach (string name in data.Keys)
             names.Add(name);
         // Listed by the name players see, like Caroline's Cottage. Hovering shows the ID the event uses, and the mod.
-        return names.Select(name =>
+        return Distinct(names.Select(name =>
         {
             string shown = data.TryGetValue(name, out var location) && !string.IsNullOrWhiteSpace(location.DisplayName)
                 ? TokenParser.ParseText(location.DisplayName) : "";
             string? mod = ModOf(name);
             string hover = mod != null ? I18n.Get("choices.location_from_mod", new { id = name, mod }) : I18n.Get("choices.location_id", new { id = name });
             return new Choice(name, Shown: shown == name ? "" : shown, Hover: hover);
-        }).OrderBy(c => c.Shown.Length > 0 ? c.Shown : c.Id, StringComparer.CurrentCultureIgnoreCase).ToList();
+        })).OrderBy(c => c.Shown.Length > 0 ? c.Shown : c.Id, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
     // The game's own, with what each does, then any that mods' events use.
