@@ -437,8 +437,8 @@ internal sealed class EditorMenu : IClickableMenu
 
     private void Layout()
     {
-        width = Math.Min(1280, Game1.uiViewport.Width - 64);
-        height = Math.Min(780, Game1.uiViewport.Height - 64);
+        width = Math.Min(1600, Game1.uiViewport.Width - 64);
+        height = Math.Min(920, Game1.uiViewport.Height - 64);
         xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
         yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
         TrackChanges();
