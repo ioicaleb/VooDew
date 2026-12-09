@@ -168,13 +168,20 @@ internal sealed class Form
         {
             Field field = Fields[i];
             string value = field.Box.Text.Trim();
+            // The boxes hold words as the game reads them, so backslashes are written back as \\ (like LooseSprites\\Cursors).
+            if (!field.Quote)
+                value = value.Replace("\\", "\\\\");
             // A yes/no left at its default is written only when the game needs it there.
             if (value.Length == 0 && Flags.For(Name, field.Label) is { } flag && (flag.Required || i < lastFilled))
                 value = flag.Default ? "true" : "false";
             if (value.Length == 0)
                 continue;
-            if (field.Quote && value.Any(char.IsWhiteSpace) && !value.StartsWith('"'))
-                value = $"\"{value.Replace("\"", "\\\"")}\"";
+            if (field.Quote && !value.StartsWith('"'))
+            {
+                value = value.Replace("\\", "\\\\").Replace("\"", "\\\"");
+                if (value.Any(char.IsWhiteSpace))
+                    value = $"\"{value}\"";
+            }
             parts.Add(value);
         }
         return string.Join(" ", parts);

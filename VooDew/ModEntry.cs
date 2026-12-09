@@ -553,7 +553,10 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         foreach ((string key, string value) in events)
         {
             if (key == id || key.Split('/')[0] == id)
-                return EventScript.FromCommands(location, key, Event.ParseCommands(value, Game1.player));
+                // Split only, as the game does, keeping quotes and escapes. Event.ParseCommands would also fill in
+                // gender switches (${a^b}$) and text tokens for this farmer, losing them from the draft.
+                return EventScript.FromCommands(location, key, ArgUtility.SplitQuoteAware(value, '/',
+                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries, keepQuotesAndEscapes: true));
         }
         // Drafts aren't part of the game's events, so a draft's name needs no location.
         throw new VooDewException(I18n.Get(File.Exists(DraftPath(id)) ? "error.draft_not_event" : "error.no_event", new { id, location }));

@@ -1196,7 +1196,8 @@
       ],
       "ArgNames": [
         "sprite id"
-      ]
+      ],
+      "Rest": true
     },
     {
       "Name": "speed",
