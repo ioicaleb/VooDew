@@ -31,29 +31,30 @@ public static class ContentPatcherExporter
 
     // script: The event.
     // animations: Animations to define in the pack, by short name.
-    // leaveOut: Branches to leave out, since they match the game's.
-    public static string ToJson(EventScript script, IReadOnlyDictionary<string, AnimationData>? animations = null, ICollection<string>? leaveOut = null)
+    // leaveOut: Branches to leave out (location and key), since they match the game's.
+    public static string ToJson(EventScript script, IReadOnlyDictionary<string, AnimationData>? animations = null, ICollection<(string Location, string Key)>? leaveOut = null)
     {
         // The slash stays even without triggers: the game never starts an event whose key has none.
         string key = $"{script.Id}/{script.Conditions}".TrimEnd();
-        // The event, then each branch as its own entry.
-        var entries = new Dictionary<string, string>();
+        // The event, then each branch as its own entry, in the location the scene is in when it's reached.
+        var byLocation = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase) { [script.Location] = new() };
         foreach (EventScript.Section section in script.Sections())
         {
-            if (section.Key != null && (section.Key.Length == 0 || leaveOut?.Contains(section.Key) == true))
+            string location = section.Key == null ? script.Location : script.LocationAt(section.Start);
+            if (section.Key != null && (section.Key.Length == 0 || leaveOut?.Contains((location, section.Key)) == true))
                 continue;
-            IEnumerable<ScriptCommand> commands = script.Commands.Skip(section.Key == null ? 0 : section.Start).Take(section.End - (section.Key == null ? 0 : section.Start));
+            int start = section.Key == null ? 0 : section.Start;
+            IEnumerable<ScriptCommand> commands = script.Commands.Skip(start).Take(section.End - start);
+            if (!byLocation.TryGetValue(location, out Dictionary<string, string>? entries))
+                byLocation[location] = entries = new();
             entries[section.Key ?? key] = string.Join("/", commands.Select(c => WithFullAnimationId(c, animations)));
         }
-        var changes = new List<object>
+        var changes = new List<object>();
+        foreach ((string location, Dictionary<string, string> entries) in byLocation)
         {
-            new
-            {
-                Action = "EditData",
-                Target = $"Data/Events/{script.Location}",
-                Entries = entries
-            }
-        };
+            if (entries.Count > 0)
+                changes.Add(new { Action = "EditData", Target = $"Data/Events/{location}", Entries = entries });
+        }
         if (animations?.Count > 0)
         {
             changes.Add(new

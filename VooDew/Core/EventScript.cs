@@ -56,13 +56,26 @@ public sealed class EventScript
     public Section SectionOf(int index) =>
         Sections().LastOrDefault(s => index >= s.Start || (s.Marker != null && index == s.Marker.Index)) ?? Sections()[0];
 
-    // Each branch's script as the game reads it, by key.
-    public Dictionary<string, string> BranchScripts()
+    // A branch's entry: the location whose events it's in, its key, and its script as the game reads it.
+    public sealed record Branch(string Location, string Key, string Script);
+
+    // Each branch, in the location the scene is in when the game reaches it.
+    public List<Branch> Branches() => Sections()
+        .Where(s => !string.IsNullOrEmpty(s.Key))
+        .Select(s => new Branch(LocationAt(s.Start), s.Key!, string.Join("/", Commands.Skip(s.Start).Take(s.End - s.Start).Select(c => c.Raw))))
+        .ToList();
+
+    // The location the scene is in when the game runs this command. switchEvent and fork load their entry from this
+    // location's events, so after a changeLocation they look in the new one (Town 191393's fork Punch is CommunityCenter's).
+    public string LocationAt(int index)
     {
-        var branches = new Dictionary<string, string>();
-        foreach (Section section in Sections().Where(s => !string.IsNullOrEmpty(s.Key)))
-            branches[section.Key!] = string.Join("/", Commands.Skip(section.Start).Take(section.End - section.Start).Select(c => c.Raw));
-        return branches;
+        string location = Location;
+        foreach (ScriptCommand command in PathTo(index).Skip(HeaderLength))
+        {
+            if (command.Name.Equals("changeLocation", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 1)
+                location = command.Tokens[1];
+        }
+        return location;
     }
 
     // The entries a command can continue with: switchEvent's, and fork's when it isn't a translation key.

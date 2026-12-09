@@ -100,8 +100,11 @@ public sealed class EventValidator
         {
             foreach (string key in EventScript.Targets(command))
             {
-                if (!branches.Contains(key) && !Game.HasEvent(script.Location, key))
-                    issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.no_branch", new { key, location = script.Location })));
+                if (branches.Contains(key))
+                    continue;
+                string location = script.LocationAt(command.Index);
+                if (!Game.HasEvent(location, key))
+                    issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.no_branch", new { key, location })));
             }
         }
 

@@ -412,20 +412,18 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             Note(I18n.Get("warn.export_no_world"), LogLevel.Warn);
 
         // Branches that still match the game's are left out, so the game's translations of them keep working.
-        var unchanged = new List<string>();
-        Dictionary<string, string>? events = null;
+        var unchanged = new List<(string Location, string Key)>();
         if (Context.IsWorldReady)
         {
-            try { events = LoadEvents(script.Location); }
-            catch (VooDewException) { }
-        }
-        foreach ((string key, string text) in script.BranchScripts())
-        {
-            if (events != null && events.TryGetValue(key, out string? game) && string.Join("/", SplitScript(game)) == text)
-                unchanged.Add(key);
+            Func<string, Dictionary<string, string>?> eventsFor = EventsCache();
+            foreach (EventScript.Branch branch in script.Branches())
+            {
+                if (eventsFor(branch.Location)?.TryGetValue(branch.Key, out string? game) == true && string.Join("/", SplitScript(game)) == branch.Script)
+                    unchanged.Add((branch.Location, branch.Key));
+            }
         }
         if (unchanged.Count > 0)
-            Note(I18n.Get("log.export_branches_unchanged", new { keys = string.Join(", ", unchanged) }), LogLevel.Info);
+            Note(I18n.Get("log.export_branches_unchanged", new { keys = string.Join(", ", unchanged.Select(u => u.Key)) }), LogLevel.Info);
 
         string path = Path.Combine(folder, "content.json");
         File.WriteAllText(path, ContentPatcherExporter.ToJson(script, copied, unchanged));
@@ -522,15 +520,31 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         if (target.IndexOf('/') <= 0)
             throw new VooDewException(I18n.Get("error.import_format"));
         EventScript script = Resolve(target);
-        Dictionary<string, string> events = LoadEvents(script.Location);
-        // A branch is imported with the event that leads to it, since it can't play alone.
+        Func<string, Dictionary<string, string>?> eventsFor = EventsCache();
+        // A branch is imported with the event that leads to it, since it can't play alone. That's usually an event in
+        // the same location, but it can be one that moves there with changeLocation (CommunityCenter's Punch is
+        // reached from Town 191393).
         if (script.IsFragment)
         {
-            string branch = script.Id;
-            script = events.Where(p => p.Key != branch)
-                .Select(p => EventScript.FromCommands(script.Location, p.Key, SplitScript(p.Value)))
-                .FirstOrDefault(e => !e.IsFragment && BranchesOf(e, events).Contains(branch))
-                ?? throw new VooDewException(I18n.Get("error.import_fragment", new { key = branch }));
+            string branch = script.Id, location = script.Location;
+            IEnumerable<(string Location, string Key)> candidates = (eventsFor(location) ?? new())
+                .Where(p => p.Key != branch).Select(p => (location, p.Key))
+                .Concat(Events.All().Where(e => !e.Location.Equals(location, StringComparison.OrdinalIgnoreCase)).Select(e => (e.Location, e.Key)));
+            EventScript? parent = null;
+            foreach ((string candidateLocation, string key) in candidates)
+            {
+                if (eventsFor(candidateLocation)?.TryGetValue(key, out string? value) != true)
+                    continue;
+                if (candidateLocation != location && !value!.Contains("changeLocation " + location, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                EventScript candidate = EventScript.FromCommands(candidateLocation, key, SplitScript(value!));
+                if (!candidate.IsFragment && BranchesOf(candidate, eventsFor).Any(b => b.Key == branch && b.Location.Equals(location, StringComparison.OrdinalIgnoreCase)))
+                {
+                    parent = candidate;
+                    break;
+                }
+            }
+            script = parent ?? throw new VooDewException(I18n.Get("error.import_fragment", new { key = branch }));
             Monitor.Log(I18n.Get("log.import_parent", new { key = branch, @event = $"{script.Location}/{script.Id}" }), LogLevel.Info);
         }
         string baseName = new string($"{script.Location}_{script.Id}".Select(c => char.IsLetterOrDigit(c) || c is '_' or '-' or '.' ? c : '_').ToArray());
@@ -539,16 +553,16 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             name = $"{baseName}_{i}";
         Draft draft = Draft.FromScript(name, script);
         // The entries its switchEvent and fork commands go to come along after it, so they can be edited too.
-        List<string> branches = BranchesOf(script, events);
-        foreach (string key in branches)
+        List<(string Location, string Key, string Value)> branches = BranchesOf(script, eventsFor);
+        foreach ((_, string key, string value) in branches)
         {
             draft.Commands.Add($"{EventScript.BranchCommand} {key}");
-            draft.Commands.AddRange(SplitScript(events[key]));
+            draft.Commands.AddRange(SplitScript(value));
         }
         SaveDraft(draft);
         Monitor.Log(I18n.Get("log.imported", new { target, name }), LogLevel.Info);
         if (branches.Count > 0)
-            Monitor.Log(I18n.Get("log.imported_branches", new { keys = string.Join(", ", branches) }), LogLevel.Info);
+            Monitor.Log(I18n.Get("log.imported_branches", new { keys = string.Join(", ", branches.Select(b => b.Location.Equals(script.Location, StringComparison.OrdinalIgnoreCase) ? b.Key : $"{b.Key} ({b.Location})")) }), LogLevel.Info);
         return draft;
     }
 
@@ -614,23 +628,46 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries, keepQuotesAndEscapes: true);
 
     // The entries an event's switchEvent and fork commands go to, and the ones those go to, in the order they're
-    // first reached. Only entries that aren't events themselves (no "/" in the key).
-    private static List<string> BranchesOf(EventScript script, Dictionary<string, string> events)
+    // first reached. Each comes from the events of the location the scene is in at that command, since that's where
+    // the game looks. Only entries that aren't events themselves (no "/" in the key).
+    private static List<(string Location, string Key, string Value)> BranchesOf(EventScript script, Func<string, Dictionary<string, string>?> eventsFor)
     {
-        var found = new List<string>();
-        var queue = new Queue<IEnumerable<ScriptCommand>>();
-        queue.Enqueue(script.Commands);
+        var found = new List<(string Location, string Key, string Value)>();
+        var queue = new Queue<(IReadOnlyList<ScriptCommand> Commands, string Location)>();
+        queue.Enqueue((script.Commands, script.Location));
         while (queue.Count > 0)
         {
-            foreach (string key in queue.Dequeue().SelectMany(EventScript.Targets).ToList())
+            (IReadOnlyList<ScriptCommand> commands, string location) = queue.Dequeue();
+            foreach (ScriptCommand command in commands)
             {
-                if (found.Contains(key) || key.Contains('/') || !events.TryGetValue(key, out string? value))
-                    continue;
-                found.Add(key);
-                queue.Enqueue(EventScript.FromCommands(script.Location, key, SplitScript(value)).Commands);
+                if (command.Name.Equals("changeLocation", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 1)
+                    location = command.Tokens[1];
+                foreach (string key in EventScript.Targets(command))
+                {
+                    if (found.Any(f => f.Key == key) || key.Contains('/') || eventsFor(location)?.TryGetValue(key, out string? value) != true)
+                        continue;
+                    found.Add((location, key, value!));
+                    queue.Enqueue((EventScript.FromCommands(location, key, SplitScript(value!)).Commands, location));
+                }
             }
         }
         return found;
+    }
+
+    // Loads locations' events once each, or null for a location without any.
+    private Func<string, Dictionary<string, string>?> EventsCache()
+    {
+        var cache = new Dictionary<string, Dictionary<string, string>?>(StringComparer.OrdinalIgnoreCase);
+        return location =>
+        {
+            if (!cache.TryGetValue(location, out Dictionary<string, string>? events))
+            {
+                try { events = LoadEvents(location); }
+                catch (VooDewException) { events = null; }
+                cache[location] = events;
+            }
+            return events;
+        };
     }
 
     private EventScript ReadDraft(string name)

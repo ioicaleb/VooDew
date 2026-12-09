@@ -25,8 +25,8 @@ public sealed class EventPlayer
     private readonly IMonitor Monitor;
     private readonly IModHelper Helper;
 
-    // The draft's branches, added to its location's events while a test runs so switchEvent and fork find them.
-    private (string Asset, Dictionary<string, string> Entries)? Branches;
+    // The draft's branches by event asset (Data/Events/<location>), added while a test runs so switchEvent and fork find them.
+    private Dictionary<string, Dictionary<string, string>> Branches = new(StringComparer.OrdinalIgnoreCase);
     private int WaitedTicks;
     private PendingPlay? Pending;
     private ReturnPoint? Return;
@@ -46,23 +46,32 @@ public sealed class EventPlayer
 
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
     {
-        if (Branches is not { } branches || !e.NameWithoutLocale.IsEquivalentTo(branches.Asset))
-            return;
-        e.Edit(asset =>
+        foreach ((string name, Dictionary<string, string> entries) in Branches)
         {
-            IDictionary<string, string> data = asset.AsDictionary<string, string>().Data;
-            foreach ((string key, string script) in branches.Entries)
-                data[key] = script;
-        }, AssetEditPriority.Late);
+            if (!e.NameWithoutLocale.IsEquivalentTo(name))
+                continue;
+            e.Edit(asset =>
+            {
+                IDictionary<string, string> data = asset.AsDictionary<string, string>().Data;
+                foreach ((string key, string script) in entries)
+                    data[key] = script;
+            }, AssetEditPriority.Late);
+        }
     }
 
     // Swaps the branches in the game's events, reloading the events they leave and the ones they go into.
     private void SetBranches(EventScript? script)
     {
-        string? old = Branches?.Asset;
-        Dictionary<string, string>? entries = script?.BranchScripts();
-        Branches = script != null && entries!.Count > 0 ? ($"Data/Events/{script.Location}", entries) : null;
-        foreach (string asset in new[] { old, Branches?.Asset }.OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase))
+        List<string> old = Branches.Keys.ToList();
+        Branches = new(StringComparer.OrdinalIgnoreCase);
+        foreach (EventScript.Branch branch in script?.Branches() ?? new())
+        {
+            string asset = $"Data/Events/{branch.Location}";
+            if (!Branches.TryGetValue(asset, out Dictionary<string, string>? entries))
+                Branches[asset] = entries = new();
+            entries[branch.Key] = branch.Script;
+        }
+        foreach (string asset in old.Concat(Branches.Keys).Distinct(StringComparer.OrdinalIgnoreCase))
             Helper.GameContent.InvalidateCache(a => a.NameWithoutLocale.IsEquivalentTo(asset));
     }
 
@@ -103,7 +112,7 @@ public sealed class EventPlayer
 
     public void Reset()
     {
-        if (Branches != null)
+        if (Branches.Count > 0)
             SetBranches(null);
         Pending = null;
         Return = null;
@@ -186,7 +195,7 @@ public sealed class EventPlayer
         Return = null;
         Active = null;
         ExitLocationSet = false;
-        if (Branches != null)
+        if (Branches.Count > 0)
             SetBranches(null);
         Returning = OnFinished != null;
         Monitor.Log(I18n.Get("log.test_finished"), LogLevel.Info);
