@@ -123,7 +123,9 @@ internal sealed class Form
         Name = precondition.Name;
         Description = precondition.Description;
         Fields = precondition.ArgNames.Select(label => new Field { Label = label, Display = I18n.Arg(label) }).ToList();
-        Fields.Add(new Field { Label = "more", Display = I18n.Get(Fields.Count == 0 ? "form.values_optional" : "form.more_optional") });
+        // A list box (seasons, days, event ids) already takes several values, so it needs no "more" after it.
+        if (Fields.Count == 0 || !Choices.AddsTo(Fields[^1].Label))
+            Fields.Add(new Field { Label = "more", Display = I18n.Get(Fields.Count == 0 ? "form.values_optional" : "form.more_optional") });
         Scroll = 0;
     }
 

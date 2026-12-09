@@ -306,6 +306,7 @@
   "choices.written_as": "(written {{id}} in the event)",
   "choices.from_mod": "From {{mod}}",
   "list.branch": "------ Part: {{key}} ------",
+  "choices.heading_add": "Choose one of the {{what}} to add to the box. Choose again to add another. Type to search.",
   "choices.location_id": "ID: {{id}}",
   "choices.location_from_mod": "ID: {{id}}. From {{mod}}",
   "list.dialogue_question": "speak {{actor}} asks: {{question}}  ({{count}} answers)",

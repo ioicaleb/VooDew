@@ -66,7 +66,8 @@ internal static class Choices
     // Whether a choice is added to the box's text instead of replacing it.
     public static bool AddsTo(string label) => Several.Contains(label);
 
-    public static string Heading(string label) => I18n.Get("choices.heading", new { what = I18n.Arg(label) });
+    // A list box adds each pick to what's there, so its heading says so.
+    public static string Heading(string label) => I18n.Get(AddsTo(label) ? "choices.heading_add" : "choices.heading", new { what = I18n.Arg(label) });
 
     // cast: the actors in the event being edited.
     public static List<Choice> For(string label, string command, IEditorHost host, IEnumerable<string> cast)
