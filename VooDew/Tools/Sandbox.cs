@@ -41,6 +41,9 @@ internal sealed class Sandbox
         // events start another way, so only the game's and other mods' events are kept out.
         harmony.Patch(AccessTools.Method(typeof(GameLocation), nameof(GameLocation.checkEventPrecondition), new[] { typeof(string) }),
             prefix: new HarmonyMethod(typeof(Sandbox), nameof(BeforeEventCheck)));
+        // Beds don't ask to sleep: a new day would only fade out and in (nothing is saved), even over the editor.
+        harmony.Patch(AccessTools.Method(typeof(GameLocation), nameof(GameLocation.performTouchAction), new[] { typeof(string[]), typeof(Vector2) }),
+            prefix: new HarmonyMethod(typeof(Sandbox), nameof(BeforeTouchAction)));
         helper.Events.Display.RenderedActiveMenu += OnRenderedActiveMenu;
         helper.Events.Input.ButtonPressed += OnButtonPressed;
         helper.Events.GameLoop.UpdateTicking += (_, _) =>
@@ -236,6 +239,9 @@ internal sealed class Sandbox
         __result = "-1";
         return false;
     }
+
+    private static bool BeforeTouchAction(string[] action) =>
+        !IsActive || action.Length == 0 || !action[0].Equals("Sleep", StringComparison.OrdinalIgnoreCase);
 
     private static bool BeforeSave(ref IEnumerator<int> __result)
     {
