@@ -28,7 +28,15 @@ internal sealed class EventBrowser
     private List<Row> Rows()
     {
         string term = SearchBox.Text.Trim();
+        // Location/ID, the way events are written elsewhere (Town/4): that location's events whose ID starts with it,
+        // the exact one first.
+        int slash = term.IndexOf('/');
+        string? atLocation = slash > 0 ? term[..slash].Trim() : null;
+        string idStart = slash > 0 ? term[(slash + 1)..].Trim() : "";
+        bool IsExact(FoundEvent e) => atLocation != null && e.Id.Equals(idStart, StringComparison.OrdinalIgnoreCase);
         IEnumerable<FoundEvent> shown = Events.Where(e => term.Length == 0
+            || (atLocation != null && e.Location.Equals(atLocation, StringComparison.OrdinalIgnoreCase)
+                && e.Id.StartsWith(idStart, StringComparison.OrdinalIgnoreCase))
             || e.Id.Contains(term, StringComparison.CurrentCultureIgnoreCase)
             || e.Location.Contains(term, StringComparison.CurrentCultureIgnoreCase)
             || e.Source.Contains(term, StringComparison.CurrentCultureIgnoreCase)
@@ -39,7 +47,7 @@ internal sealed class EventBrowser
             .ThenBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase))
         {
             rows.Add(new Row(I18n.Get("browse.group", new { name = group.Key, count = group.Count() }), null));
-            foreach (FoundEvent e in group.OrderBy(e => ByMod ? e.Location : "", StringComparer.OrdinalIgnoreCase).ThenBy(e => e.Id, StringComparer.OrdinalIgnoreCase))
+            foreach (FoundEvent e in group.OrderBy(e => IsExact(e) ? 0 : 1).ThenBy(e => ByMod ? e.Location : "", StringComparer.OrdinalIgnoreCase).ThenBy(e => e.Id, StringComparer.OrdinalIgnoreCase))
                 rows.Add(new Row("", e));
         }
         return rows;
