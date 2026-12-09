@@ -32,6 +32,9 @@ public interface IGameInfo
 
     // Why playAnimation can't find this animation, or null if it can.
     string? AnimationError(string name) => null;
+
+    // Whether a location's events have this entry, for switchEvent and fork. True when that can't be known yet.
+    bool HasEvent(string location, string key) => true;
 }
 
 // Finds problems in an event script without running it.
@@ -77,18 +80,47 @@ public sealed class EventValidator
 
         HashSet<string> actors = CheckHeader(script, issues);
         bool addsActors = script.Commands.Any(c => ActorAddingCommands.Any(a => a.Equals(c.Name, StringComparison.OrdinalIgnoreCase)));
+        List<EventScript.Section> sections = script.Sections();
+        var branches = new HashSet<string>();
         foreach (ScriptCommand command in script.Commands.Skip(EventScript.HeaderLength))
-            CheckCommand(command, actors, addsActors, issues);
-        if (Game.TilesFor(script.Location) is { } tileAt)
-            PathChecker.Check(script, tileAt, Game.TilesFor, issues);
-
-        SceneChecker.Check(script, Game.TilesFor, issues);
-
-        string last = script.Commands[^1].Name;
-        if (script.Commands.Count == EventScript.HeaderLength
-            || !(last.Equals("end", StringComparison.OrdinalIgnoreCase) || last.Equals("switchEvent", StringComparison.OrdinalIgnoreCase)))
         {
-            issues.Add(ValidationIssue.At(script.Commands[^1], IssueSeverity.Warning, I18n.Get("check.no_end")));
+            if (EventScript.IsBranch(command))
+            {
+                if (command.Tokens.Count != 2)
+                    issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.branch_name")));
+                else if (!branches.Add(command.Tokens[1]))
+                    issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.branch_twice", new { key = command.Tokens[1] })));
+                continue;
+            }
+            CheckCommand(command, actors, addsActors, issues);
+        }
+        // Where switchEvent and fork go: a branch in the draft, or an entry the location already has. An export only
+        // adds the draft's branches, so an event moved to a new location needs its branches with it.
+        foreach (ScriptCommand command in script.Commands.Skip(EventScript.HeaderLength))
+        {
+            foreach (string key in EventScript.Targets(command))
+            {
+                if (!branches.Contains(key) && !Game.HasEvent(script.Location, key))
+                    issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.no_branch", new { key, location = script.Location })));
+            }
+        }
+
+        // Each part is checked from where the game would reach it, with everyone where the event left them there.
+        // Problems in the commands on the way are reported with their own part.
+        foreach (EventScript.Section section in sections)
+        {
+            EventScript view = sections.Count == 1 ? script : script.ViewOf(section);
+            var found = new List<ValidationIssue>();
+            if (Game.TilesFor(script.Location) is { } tileAt)
+                PathChecker.Check(view, tileAt, Game.TilesFor, found);
+            SceneChecker.Check(view, Game.TilesFor, found);
+            issues.AddRange(found.Where(i => i.Command < 0 || (section.Key == null && i.Command < EventScript.HeaderLength)
+                || (i.Command >= section.Start && i.Command < section.End)));
+
+            ScriptCommand? lastCommand = section.End > section.Start ? script.Commands[section.End - 1] : null;
+            string last = lastCommand?.Name ?? "";
+            if (!(last.Equals("end", StringComparison.OrdinalIgnoreCase) || last.Equals("switchEvent", StringComparison.OrdinalIgnoreCase)))
+                issues.Add(ValidationIssue.At(lastCommand ?? section.Marker ?? script.Commands[EventScript.HeaderLength - 1], IssueSeverity.Warning, I18n.Get("check.no_end")));
         }
         return issues;
     }

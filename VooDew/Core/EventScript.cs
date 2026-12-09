@@ -24,21 +24,118 @@ public sealed class EventScript
     // A fork or switch branch: it continues another event, so it has no header and can't play alone.
     public bool IsFragment { get; init; }
 
-    // The script as the game reads it.
-    public string ToGameScript() => string.Join("/", Commands.Select(c => c.Raw));
+    // ---------- branches ----------
+    // switchEvent and fork continue with another entry in the location's events (like SebastianRoom's enterRobin).
+    // A draft keeps those entries after the event, each starting with a "branch <key>" line. VooDew adds them to the
+    // game's events while testing and writes each as its own entry when exporting. The game never sees the line itself.
+    public const string BranchCommand = "branch";
+
+    public static bool IsBranch(ScriptCommand command) => command.Name.Equals(BranchCommand, StringComparison.OrdinalIgnoreCase);
+
+    // A run of commands: the event itself (Key null), or a branch. Start is its first command and End is just past its
+    // last; a branch's own "branch" line is Marker, just before Start.
+    public sealed record Section(string? Key, int Start, int End, ScriptCommand? Marker);
+
+    public List<Section> Sections()
+    {
+        var sections = new List<Section>();
+        string? key = null;
+        ScriptCommand? marker = null;
+        int start = HeaderLength;
+        foreach (ScriptCommand command in Commands.Skip(HeaderLength).Where(IsBranch))
+        {
+            sections.Add(new Section(key, start, command.Index, marker));
+            key = command.Tokens.ElementAtOrDefault(1) ?? "";
+            marker = command;
+            start = command.Index + 1;
+        }
+        sections.Add(new Section(key, Math.Min(start, Commands.Count), Commands.Count, marker));
+        return sections;
+    }
+
+    public Section SectionOf(int index) =>
+        Sections().LastOrDefault(s => index >= s.Start || (s.Marker != null && index == s.Marker.Index)) ?? Sections()[0];
+
+    // Each branch's script as the game reads it, by key.
+    public Dictionary<string, string> BranchScripts()
+    {
+        var branches = new Dictionary<string, string>();
+        foreach (Section section in Sections().Where(s => !string.IsNullOrEmpty(s.Key)))
+            branches[section.Key!] = string.Join("/", Commands.Skip(section.Start).Take(section.End - section.Start).Select(c => c.Raw));
+        return branches;
+    }
+
+    // The entries a command can continue with: switchEvent's, and fork's when it isn't a translation key.
+    // A quickQuestion's answers can switch too, after (break).
+    public static IEnumerable<string> Targets(ScriptCommand command)
+    {
+        IReadOnlyList<string> t = command.Tokens;
+        switch (command.Name.ToLowerInvariant())
+        {
+            case "switchevent" when t.Count > 1:
+                yield return t[1];
+                break;
+            case "fork" when t.Count == 2:
+                yield return t[1];
+                break;
+            case "fork" when t.Count > 2 && !(t.Count > 3 && t[3].Equals("true", StringComparison.OrdinalIgnoreCase)):
+                yield return t[2];
+                break;
+            case "quickquestion":
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(command.Raw, @"switchEvent\s+([^\s/\\""]+)"))
+                    yield return m.Groups[1].Value;
+                break;
+        }
+    }
+
+    // The header and the commands the game runs before this one: up to the switchEvent or fork that leads into its
+    // branch (the first one in the draft), then the branch up to it.
+    public List<ScriptCommand> PathTo(int index)
+    {
+        return Commands.Take(HeaderLength).Concat(RunBefore(index, new HashSet<string>())).ToList();
+
+        List<ScriptCommand> RunBefore(int at, HashSet<string> visited)
+        {
+            Section section = SectionOf(at);
+            List<ScriptCommand> own = Commands.Skip(section.Start).Take(Math.Max(0, at - section.Start)).ToList();
+            if (section.Key == null || !visited.Add(section.Key))
+                return own;
+            ScriptCommand? from = Commands.Skip(HeaderLength)
+                .FirstOrDefault(c => (c.Index < section.Start - 1 || c.Index >= section.End) && Targets(c).Contains(section.Key));
+            return from == null ? own : RunBefore(from.Index, visited).Append(from).Concat(own).ToList();
+        }
+    }
+
+    // The script as the game reads it: the event, without its branches.
+    public string ToGameScript() => string.Join("/", Commands.TakeWhile(c => c.Index < HeaderLength || !IsBranch(c)).Select(c => c.Raw));
 
     // Keeps the header, sets the scene as the skipped commands would have left it, and starts at the given command.
+    // From inside a branch, the skipped commands are the ones on the way there.
     public string ToGameScript(int fromCommand)
     {
+        if (fromCommand < Commands.Count && fromCommand >= HeaderLength && IsBranch(Commands[fromCommand]))
+            fromCommand++;
         if (fromCommand <= HeaderLength)
             return ToGameScript();
-        IEnumerable<string> header = Commands.Where(c => c.Index < HeaderLength).Select(c => c.Raw);
-        IEnumerable<string> rest = Commands.Where(c => c.Index >= fromCommand).Select(c => c.Raw);
+        List<ScriptCommand> path = PathTo(fromCommand);
+        IEnumerable<string> header = path.Take(HeaderLength).Select(c => c.Raw);
+        Section section = SectionOf(fromCommand);
+        IEnumerable<string> rest = Commands.Skip(fromCommand).Take(Math.Max(0, section.End - fromCommand)).Select(c => c.Raw);
         // The skipped commands usually include pauses that let the screen fade in. Without one, the first line shows
         // while the screen is still dark. An event's opening fade takes about 1.7 seconds (0.01 a tick).
         IEnumerable<string> fadeIn = new[] { "pause 2000" };
-        return string.Join("/", header.Concat(CatchUp.Commands(Commands, HeaderLength, fromCommand)).Concat(fadeIn).Concat(rest));
+        return string.Join("/", header.Concat(CatchUp.Commands(path, HeaderLength, int.MaxValue)).Concat(fadeIn).Concat(rest));
     }
+
+    // The header and the path to a section, then the section: what the checks follow, so a branch starts with
+    // everyone where the event left them.
+    public EventScript ViewOf(Section section) => new()
+    {
+        Location = Location,
+        Id = Id,
+        Conditions = Conditions,
+        Commands = PathTo(section.Start).Concat(Commands.Skip(section.Start).Take(section.End - section.Start)).ToList()
+    };
 
     // Builds a script from commands already split by the game's parser.
     public static EventScript FromCommands(string location, string key, IEnumerable<string> rawCommands)

@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
+using StardewModdingAPI.Events;
 using StardewValley;
 
 namespace VooDew.Core;
@@ -22,6 +23,10 @@ public sealed class EventPlayer
     public static bool IsChangingScreens => IsWarping || Game1.fadeToBlack || Game1.globalFade;
 
     private readonly IMonitor Monitor;
+    private readonly IModHelper Helper;
+
+    // The draft's branches, added to its location's events while a test runs so switchEvent and fork find them.
+    private (string Asset, Dictionary<string, string> Entries)? Branches;
     private int WaitedTicks;
     private PendingPlay? Pending;
     private ReturnPoint? Return;
@@ -32,9 +37,33 @@ public sealed class EventPlayer
     private Action? OnFinished;
     private bool Returning;
 
-    public EventPlayer(IMonitor monitor)
+    public EventPlayer(IModHelper helper, IMonitor monitor)
     {
+        Helper = helper;
         Monitor = monitor;
+        helper.Events.Content.AssetRequested += OnAssetRequested;
+    }
+
+    private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
+    {
+        if (Branches is not { } branches || !e.NameWithoutLocale.IsEquivalentTo(branches.Asset))
+            return;
+        e.Edit(asset =>
+        {
+            IDictionary<string, string> data = asset.AsDictionary<string, string>().Data;
+            foreach ((string key, string script) in branches.Entries)
+                data[key] = script;
+        }, AssetEditPriority.Late);
+    }
+
+    // Swaps the branches in the game's events, reloading the events they leave and the ones they go into.
+    private void SetBranches(EventScript? script)
+    {
+        string? old = Branches?.Asset;
+        Dictionary<string, string>? entries = script?.BranchScripts();
+        Branches = script != null && entries!.Count > 0 ? ($"Data/Events/{script.Location}", entries) : null;
+        foreach (string asset in new[] { old, Branches?.Asset }.OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase))
+            Helper.GameContent.InvalidateCache(a => a.NameWithoutLocale.IsEquivalentTo(asset));
     }
 
     public bool IsBusy => Pending != null || Active != null || Returning;
@@ -46,6 +75,7 @@ public sealed class EventPlayer
         Returning = false;
         Return ??= new ReturnPoint(Game1.currentLocation.NameOrUniqueName, Game1.player.TilePoint, Game1.player.FacingDirection);
         Pending = new PendingPlay(script.Location, script.ToGameScript(fromCommand));
+        SetBranches(script);
         WaitedTicks = 0;
 
         if (!Game1.currentLocation.Name.Equals(script.Location, StringComparison.OrdinalIgnoreCase))
@@ -73,6 +103,8 @@ public sealed class EventPlayer
 
     public void Reset()
     {
+        if (Branches != null)
+            SetBranches(null);
         Pending = null;
         Return = null;
         Active = null;
@@ -154,6 +186,8 @@ public sealed class EventPlayer
         Return = null;
         Active = null;
         ExitLocationSet = false;
+        if (Branches != null)
+            SetBranches(null);
         Returning = OnFinished != null;
         Monitor.Log(I18n.Get("log.test_finished"), LogLevel.Info);
     }

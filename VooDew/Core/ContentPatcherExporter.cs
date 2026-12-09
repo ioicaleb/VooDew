@@ -31,17 +31,27 @@ public static class ContentPatcherExporter
 
     // script: The event.
     // animations: Animations to define in the pack, by short name.
-    public static string ToJson(EventScript script, IReadOnlyDictionary<string, AnimationData>? animations = null)
+    // leaveOut: Branches to leave out, since they match the game's.
+    public static string ToJson(EventScript script, IReadOnlyDictionary<string, AnimationData>? animations = null, ICollection<string>? leaveOut = null)
     {
         // The slash stays even without triggers: the game never starts an event whose key has none.
         string key = $"{script.Id}/{script.Conditions}".TrimEnd();
+        // The event, then each branch as its own entry.
+        var entries = new Dictionary<string, string>();
+        foreach (EventScript.Section section in script.Sections())
+        {
+            if (section.Key != null && (section.Key.Length == 0 || leaveOut?.Contains(section.Key) == true))
+                continue;
+            IEnumerable<ScriptCommand> commands = script.Commands.Skip(section.Key == null ? 0 : section.Start).Take(section.End - (section.Key == null ? 0 : section.Start));
+            entries[section.Key ?? key] = string.Join("/", commands.Select(c => WithFullAnimationId(c, animations)));
+        }
         var changes = new List<object>
         {
             new
             {
                 Action = "EditData",
                 Target = $"Data/Events/{script.Location}",
-                Entries = new Dictionary<string, string> { [key] = string.Join("/", script.Commands.Select(c => WithFullAnimationId(c, animations))) }
+                Entries = entries
             }
         };
         if (animations?.Count > 0)

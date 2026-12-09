@@ -693,7 +693,8 @@ internal sealed class EditorMenu : IClickableMenu
         int y = area.Y, labelX = area.X;
         int fieldX = labelX + Math.Max(TextWidth(location), TextWidth(music)) + 16;
         int buttonsX = fieldX + 300 + 16;
-        int rightLabelX = buttonsX + Math.Max(ButtonWidth(here), ButtonWidth(choose)) + 32;
+        int locationButtons = ButtonWidth(here) + 8 + ButtonWidth(choose);
+        int rightLabelX = buttonsX + Math.Max(locationButtons, ButtonWidth(choose)) + 32;
         int rightFieldX = rightLabelX + Math.Max(TextWidth(eventId), TextWidth(camera)) + 16;
 
         // On small screens (or with a large UI scale) the second column goes below the first.
@@ -706,7 +707,8 @@ internal sealed class EditorMenu : IClickableMenu
         }
         Label(location, labelX, y + 10);
         PlaceBox(LocationBox, fieldX, y, 300);
-        AddButton(buttonsX, y, here, () => { LocationBox.Text = Game1.currentLocation.Name; ReadFields(); Layout(); });
+        int chooseX = AddButton(buttonsX, y, here, () => { LocationBox.Text = Game1.currentLocation.Name; ReadFields(); Layout(); }) + 8;
+        AddButton(chooseX, y, choose, () => PickChoice("location name", "", LocationBox.Text.Trim(), name => { LocationBox.Text = name; ReadFields(); }));
         int idY = stacked ? y + 112 : y;
         Label(eventId, rightLabelX, idY + 10);
         PlaceBox(IdBox, rightFieldX, idY, Math.Max(160, area.Right - rightFieldX));
@@ -899,6 +901,12 @@ internal sealed class EditorMenu : IClickableMenu
         Name = "playAnimation", Category = AnimationCategory, ArgNames = { "actor", "animation" }, Args = new() { "actor", "text" }, Rest = true
     };
 
+    // The line a branch starts with (see EventScript). Renaming one means changing the switchEvent or fork that goes there.
+    private static readonly CommandInfo Branch = new()
+    {
+        Name = EventScript.BranchCommand, Category = "", ArgNames = { "branch name" }, Args = new() { "text" }
+    };
+
     private static readonly CommandInfo StopAnimation = new()
     {
         Name = "stopAnimation", Category = AnimationCategory, ArgNames = { "actor" }, Args = new() { "actor" }
@@ -911,6 +919,7 @@ internal sealed class EditorMenu : IClickableMenu
             return command;
         return name.Equals(PlayAnimation.Name, StringComparison.OrdinalIgnoreCase) ? PlayAnimation
             : name.Equals(StopAnimation.Name, StringComparison.OrdinalIgnoreCase) ? StopAnimation
+            : name.Equals(Branch.Name, StringComparison.OrdinalIgnoreCase) ? Branch
             : null;
     }
 
@@ -1232,6 +1241,8 @@ internal sealed class EditorMenu : IClickableMenu
     // A command as shown in the list. A speak that asks a question is summed up, since its raw text is hard to read.
     private static string Readable(string line)
     {
+        if (line.StartsWith(EventScript.BranchCommand + " ", StringComparison.OrdinalIgnoreCase))
+            return I18n.Get("list.branch", new { key = line[(EventScript.BranchCommand.Length + 1)..].Trim() });
         if (!line.StartsWith("speak ", StringComparison.Ordinal))
             return line;
         IReadOnlyList<string> words = EventScript.Tokenize(line);

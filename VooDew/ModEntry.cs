@@ -82,7 +82,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         ExportFolder = Path.Combine(root, "exports");
         ModCommands = new ModCommands(helper);
         Validator = new EventValidator(Catalog, this);
-        Player = new EventPlayer(Monitor);
+        Player = new EventPlayer(helper, Monitor);
 
         var harmony = new Harmony(ModManifest.UniqueID);
         Sandbox = new Sandbox(helper, Monitor, harmony, Config.EditorKey);
@@ -192,6 +192,20 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     public bool IsNpc(string name) => Game1.characterData?.ContainsKey(name) == true;
 
     public bool IsLocation(string name) => !Context.IsWorldReady || (name.Length > 0 && Game1.getLocationFromName(name) != null);
+
+    public bool HasEvent(string location, string key)
+    {
+        if (!Context.IsWorldReady)
+            return true;
+        try
+        {
+            return LoadEvents(location).ContainsKey(key);
+        }
+        catch (VooDewException)
+        {
+            return false;
+        }
+    }
 
     public Func<int, int, TileState>? TilesFor(string location)
     {
@@ -397,8 +411,24 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         else
             Note(I18n.Get("warn.export_no_world"), LogLevel.Warn);
 
+        // Branches that still match the game's are left out, so the game's translations of them keep working.
+        var unchanged = new List<string>();
+        Dictionary<string, string>? events = null;
+        if (Context.IsWorldReady)
+        {
+            try { events = LoadEvents(script.Location); }
+            catch (VooDewException) { }
+        }
+        foreach ((string key, string text) in script.BranchScripts())
+        {
+            if (events != null && events.TryGetValue(key, out string? game) && string.Join("/", SplitScript(game)) == text)
+                unchanged.Add(key);
+        }
+        if (unchanged.Count > 0)
+            Note(I18n.Get("log.export_branches_unchanged", new { keys = string.Join(", ", unchanged) }), LogLevel.Info);
+
         string path = Path.Combine(folder, "content.json");
-        File.WriteAllText(path, ContentPatcherExporter.ToJson(script, copied));
+        File.WriteAllText(path, ContentPatcherExporter.ToJson(script, copied, unchanged));
         File.WriteAllText(manifestPath, ContentPatcherExporter.ToManifest(oldManifest, name, used.Count > 0, otherMods.Distinct(StringComparer.OrdinalIgnoreCase)));
         Monitor.Log(I18n.Get("log.exported", new { path }), LogLevel.Info);
         if (oldManifest == null)
@@ -492,15 +522,33 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         if (target.IndexOf('/') <= 0)
             throw new VooDewException(I18n.Get("error.import_format"));
         EventScript script = Resolve(target);
+        Dictionary<string, string> events = LoadEvents(script.Location);
+        // A branch is imported with the event that leads to it, since it can't play alone.
         if (script.IsFragment)
-            throw new VooDewException(I18n.Get("error.import_fragment"));
+        {
+            string branch = script.Id;
+            script = events.Where(p => p.Key != branch)
+                .Select(p => EventScript.FromCommands(script.Location, p.Key, SplitScript(p.Value)))
+                .FirstOrDefault(e => !e.IsFragment && BranchesOf(e, events).Contains(branch))
+                ?? throw new VooDewException(I18n.Get("error.import_fragment", new { key = branch }));
+            Monitor.Log(I18n.Get("log.import_parent", new { key = branch, @event = $"{script.Location}/{script.Id}" }), LogLevel.Info);
+        }
         string baseName = new string($"{script.Location}_{script.Id}".Select(c => char.IsLetterOrDigit(c) || c is '_' or '-' or '.' ? c : '_').ToArray());
         string name = baseName;
         for (int i = 2; File.Exists(DraftPath(name)); i++)
             name = $"{baseName}_{i}";
         Draft draft = Draft.FromScript(name, script);
+        // The entries its switchEvent and fork commands go to come along after it, so they can be edited too.
+        List<string> branches = BranchesOf(script, events);
+        foreach (string key in branches)
+        {
+            draft.Commands.Add($"{EventScript.BranchCommand} {key}");
+            draft.Commands.AddRange(SplitScript(events[key]));
+        }
         SaveDraft(draft);
         Monitor.Log(I18n.Get("log.imported", new { target, name }), LogLevel.Info);
+        if (branches.Count > 0)
+            Monitor.Log(I18n.Get("log.imported_branches", new { keys = string.Join(", ", branches) }), LogLevel.Info);
         return draft;
     }
 
@@ -555,11 +603,34 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             if (key == id || key.Split('/')[0] == id)
                 // Split only, as the game does, keeping quotes and escapes. Event.ParseCommands would also fill in
                 // gender switches (${a^b}$) and text tokens for this farmer, losing them from the draft.
-                return EventScript.FromCommands(location, key, ArgUtility.SplitQuoteAware(value, '/',
-                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries, keepQuotesAndEscapes: true));
+                return EventScript.FromCommands(location, key, SplitScript(value));
         }
         // Drafts aren't part of the game's events, so a draft's name needs no location.
         throw new VooDewException(I18n.Get(File.Exists(DraftPath(id)) ? "error.draft_not_event" : "error.no_event", new { id, location }));
+    }
+
+    // Splits an entry into commands as the game does, keeping quotes and escapes.
+    private static string[] SplitScript(string value) => ArgUtility.SplitQuoteAware(value, '/',
+        StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries, keepQuotesAndEscapes: true);
+
+    // The entries an event's switchEvent and fork commands go to, and the ones those go to, in the order they're
+    // first reached. Only entries that aren't events themselves (no "/" in the key).
+    private static List<string> BranchesOf(EventScript script, Dictionary<string, string> events)
+    {
+        var found = new List<string>();
+        var queue = new Queue<IEnumerable<ScriptCommand>>();
+        queue.Enqueue(script.Commands);
+        while (queue.Count > 0)
+        {
+            foreach (string key in queue.Dequeue().SelectMany(EventScript.Targets).ToList())
+            {
+                if (found.Contains(key) || key.Contains('/') || !events.TryGetValue(key, out string? value))
+                    continue;
+                found.Add(key);
+                queue.Enqueue(EventScript.FromCommands(script.Location, key, SplitScript(value)).Commands);
+            }
+        }
+        return found;
     }
 
     private EventScript ReadDraft(string name)
