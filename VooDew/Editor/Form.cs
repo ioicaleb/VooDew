@@ -40,6 +40,10 @@ internal sealed class Form
     // A speak whose dialogue asks a question ($q and $r, see DialogueQuestion.cs) gets a box per part.
     private bool DialogQ;
     private List<Field> SpeakFields = new();
+
+    // A command whose arguments repeat in groups, like move's actor, x, y, facing: the size of a group. Its optional
+    // values (move's continue) come once, after every group, so "more" sits between the first group and them. 0 if none.
+    private int RepeatGroup;
     private const string DqBefore = "dq before", DqIds = "dq ids", DqIfAnswered = "dq if answered", DqQuestion = "dq question",
         DqAnswer = "dq answer", DqAnswerId = "dq answer id", DqFriendship = "dq friendship", DqReply = "dq reply";
     private int Scroll;
@@ -72,13 +76,18 @@ internal sealed class Form
             return form;
         }
         int typed = (command.Args?.Count ?? 0) + command.Optional.Count;
+        form.RepeatGroup = command.Repeat && command.Args != null ? command.Args.Count : 0;
         for (int i = 0; i < command.ArgNames.Count; i++)
         {
+            if (form.RepeatGroup > 0 && i == form.RepeatGroup)
+                form.Fields.Add(new Field { Label = "more", Display = I18n.Get("form.more_repeat") });
             string? type = i < (command.Args?.Count ?? 0) ? command.Args![i] : i < typed ? command.Optional[i - (command.Args?.Count ?? 0)] : null;
             form.Fields.Add(new Field { Label = command.ArgNames[i], Display = I18n.Arg(command.ArgNames[i]), Quote = type == "text" && !command.Rest });
         }
-        if (command.Rest || command.Repeat || command.Args == null)
-            form.Fields.Add(new Field { Label = "more", Display = I18n.Get(command.Repeat ? "form.more_repeat" : "form.more_optional") });
+        if (form.RepeatGroup > 0 && form.Fields.All(f => f.Label != "more"))
+            form.Fields.Add(new Field { Label = "more", Display = I18n.Get("form.more_repeat") });
+        else if (form.RepeatGroup == 0 && (command.Rest || command.Repeat || command.Args == null))
+            form.Fields.Add(new Field { Label = "more", Display = I18n.Get("form.more_optional") });
         form.SpeakFields = form.Fields;
         form.Fill(existing);
         return form;
@@ -144,6 +153,11 @@ internal sealed class Form
         if (existing == null || Fields.Count == 0)
             return;
         List<string> tokens = EventScript.Tokenize(existing).Skip(1).ToList();
+        if (RepeatGroup > 0 && tokens.Count >= RepeatGroup)
+        {
+            FillRepeated(tokens);
+            return;
+        }
         for (int i = 0; i < tokens.Count; i++)
         {
             string token = tokens[i].Any(char.IsWhiteSpace) ? $"\"{tokens[i]}\"" : tokens[i];
@@ -152,6 +166,20 @@ internal sealed class Form
             else
                 Fields[^1].Box.Text = (Fields[^1].Box.Text + " " + token).Trim();
         }
+    }
+
+    // The first group, then the other groups in "more", then the values that come once at the end (as many as are
+    // left over after whole groups, the way the game reads them).
+    private void FillRepeated(List<string> tokens)
+    {
+        int more = Fields.FindIndex(f => f.Label == "more");
+        int trailing = Math.Min(tokens.Count % RepeatGroup, Fields.Count - more - 1);
+        string Word(string t) => t.Any(char.IsWhiteSpace) ? $"\"{t}\"" : t;
+        for (int i = 0; i < RepeatGroup; i++)
+            Fields[i].Box.Text = Fields[i].Quote ? tokens[i] : Word(tokens[i]);
+        Fields[more].Box.Text = string.Join(" ", tokens.Skip(RepeatGroup).Take(tokens.Count - RepeatGroup - trailing).Select(Word));
+        for (int i = 0; i < trailing; i++)
+            Fields[more + 1 + i].Box.Text = Word(tokens[tokens.Count - trailing + i]);
     }
 
     private string Build()
