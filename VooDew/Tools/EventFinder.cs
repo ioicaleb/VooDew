@@ -33,7 +33,9 @@ internal sealed class EventFinder
     private List<FoundEvent>? Found;
 
     // World states that events set, remove or check, like saloonSportsRoom: each ID and the first event that uses it.
-    private static readonly Regex WorldStateCommand = new(@"(?:^|/|\\)\s*(?:add|remove)WorldState\s+([^\s/\\]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    // An ID ends at a space, slash, backslash, or "(": a quickQuestion's answers run together with (break), like
+    // Forest 3091462's "addWorldState m_painting0(break)speak".
+    private static readonly Regex WorldStateCommand = new(@"(?:^|/|\\)\s*(?:add|remove)WorldState\s+([^\s/\\(]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex WorldStateTrigger = new(@"/\s*!?(?:\*|WorldState)\s+([^\s/]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private Dictionary<string, string> FoundWorldStates = new(StringComparer.OrdinalIgnoreCase);
 
