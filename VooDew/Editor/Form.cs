@@ -49,6 +49,9 @@ internal sealed class Form
     // 0 if none.
     private int RepeatGroup;
 
+    // Labels of a last box that holds the rest of the line, several words in one box.
+    private static readonly HashSet<string> RestLabels = new() { "frames" };
+
     private int Groups => Fields.Count == 0 ? 0 : Fields.Max(f => f.Group);
     private const string DqBefore = "dq before", DqIds = "dq ids", DqIfAnswered = "dq if answered", DqQuestion = "dq question",
         DqAnswer = "dq answer", DqAnswerId = "dq answer id", DqFriendship = "dq friendship", DqReply = "dq reply";
@@ -92,7 +95,9 @@ internal sealed class Form
                 Group = i < form.RepeatGroup ? 1 : 0
             });
         }
-        if (form.RepeatGroup == 0 && (command.Rest || command.Repeat || command.Args == null))
+        // A last box that takes the rest of the line (animate's frames) needs no "more" after it.
+        bool restBox = command.ArgNames.Count > 0 && RestLabels.Contains(command.ArgNames[^1]);
+        if (form.RepeatGroup == 0 && !restBox && (command.Rest || command.Repeat || command.Args == null))
             form.Fields.Add(new Field { Label = "more", Display = I18n.Get("form.more_optional") });
         form.SpeakFields = form.Fields;
         form.Fill(existing);

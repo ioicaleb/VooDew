@@ -172,6 +172,8 @@ COMMAND_LABELS = {
     # The x y form, which Pick camera and Off screen fill in. The other forms fit in "more".
     "viewport": ["x (or an actor, or move)", "y"],
     "move": ["actor name", "x tiles", "y tiles", "facing direction", "continue"],
+    # The frames are the rest of the line, all in one box.
+    "animate": ["actor name", "flip", "loop", "frame duration", "frames"],
     "advancedMove": ["actor name", "loop", "steps (x y pairs and pause times)"],
     "addFloorProp": ["prop index", "tile x", "tile y", "width", "height"],
     "end": ["where (blank, bed, newDay, warpOut, dialogue, position)"],

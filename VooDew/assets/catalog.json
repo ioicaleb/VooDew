@@ -241,7 +241,8 @@
         "actor name",
         "flip",
         "loop",
-        "frame duration"
+        "frame duration",
+        "frames"
       ]
     },
     {
