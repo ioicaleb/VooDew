@@ -368,8 +368,19 @@ internal sealed class Form
         }
 
         menu.Label(Name, x, y + 8, Color.DarkSlateBlue);
-        menu.Label(EditorMenu.Fit(Description, width), x, y + 44);
-        y += 96;
+        if (RawMode || Fields.Count == 0)
+        {
+            // Text-only forms have room, so their description wraps (other mods' commands explain themselves here).
+            string[] lines = Game1.parseText(Description, EditorFont.Small, width).Split('\n').Take(4).ToArray();
+            for (int l = 0; l < lines.Length; l++)
+                menu.Label(lines[l], x, y + 44 + l * 34);
+            y += 96 + (lines.Length - 1) * 34;
+        }
+        else
+        {
+            menu.Label(EditorMenu.Fit(Description, width), x, y + 44);
+            y += 96;
+        }
 
         if (RawMode || Fields.Count == 0)
         {
