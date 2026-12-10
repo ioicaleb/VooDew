@@ -35,6 +35,7 @@
   "log.watch_failed": "Auto-replay is off because the drafts folder can't be watched: {{error}}",
   "log.replaying": "Draft saved, replaying.",
   "log.replay_unsaved": "The draft file changed, but the editor has unsaved changes to it, so it didn't replay. Save or close the editor first.",
+  "log.replay_busy": "The draft file changed, but VooDew is busy with something else (a menu or picking a tile), so it didn't replay. Save the file again when you're ready.",
   "log.created": "Created {{path}}",
   "log.events_in": "{{count}} event(s) in {{location}}:",
   "log.drafts_in": "Drafts in {{folder}}:",

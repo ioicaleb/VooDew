@@ -151,9 +151,16 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
                     Monitor.Log(I18n.Get("log.replay_unsaved"), LogLevel.Warn);
                 }
             }
+            else if (!Context.IsPlayerFree || Pick.IsOn)
+            {
+                // Busy with something else (another menu, picking a tile): a replay saved for later would go off in
+                // the middle of whatever comes next, so skip it.
+                ReplayQueued = false;
+                Monitor.Log(I18n.Get("log.replay_busy"), LogLevel.Info);
+            }
         }
         // The last test's exit warp has to finish first, or the new test's warp gets lost.
-        if (ReplayQueued && !Player.IsBusy && Context.IsPlayerFree && !EventPlayer.IsChangingScreens)
+        if (ReplayQueued && !Player.IsBusy && Context.IsPlayerFree && !Pick.IsOn && !EventPlayer.IsChangingScreens)
         {
             ReplayQueued = false;
             Monitor.Log(I18n.Get("log.replaying"), LogLevel.Info);
