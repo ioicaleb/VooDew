@@ -34,6 +34,7 @@
   "log.catalog_missing": "assets/catalog.json is missing or empty. Reinstall VooDew.",
   "log.watch_failed": "Auto-replay is off because the drafts folder can't be watched: {{error}}",
   "log.replaying": "Draft saved, replaying.",
+  "log.replay_unsaved": "The draft file changed, but the editor has unsaved changes to it, so it didn't replay. Save or close the editor first.",
   "log.created": "Created {{path}}",
   "log.events_in": "{{count}} event(s) in {{location}}:",
   "log.drafts_in": "Drafts in {{folder}}:",
@@ -248,6 +249,7 @@
 
   "menu.unsaved": "(unsaved)",
   "menu.opened": "Opened {{name}}.",
+  "menu.reloaded": "{{name}} changed outside the editor, so the editor now shows the new version.",
   "menu.undone": "Undone. {{count}} more step(s) can be undone. Ctrl+Z works too.",
   "menu.saved": "Saved {{name}}.",
   "menu.no_problems": "No problems found.",

@@ -49,6 +49,8 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     private volatile bool DraftChanged;
     private DateTime DraftChangedAt;
     private bool ReplayQueued;
+    // What the last test does when it ends (the editor's return), so a replay brings the editor back too.
+    private Action? LastOnFinished;
 
     // Saves from the editor menu shouldn't trigger auto-replay; it has its own Play button.
     private DateTime IgnoreDraftChangesUntil;
@@ -130,7 +132,25 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
             DraftChanged = false;
             ReplayQueued = true;
             if (Player.IsBusy)
+            {
+                // The editor comes back after the replay, not now: while it's open the replay can't start.
+                Player.TakeOnFinished();
                 Player.Stop();
+            }
+            else if (Game1.activeClickableMenu is EditorMenu editor && editor.IsShowing(LastTarget))
+            {
+                // The editor open on this draft takes the new text, steps aside for the replay, and comes back after.
+                if (editor.ReloadFromDisk())
+                {
+                    editor.exitThisMenu();
+                    LastOnFinished = editor.ReturnAfterTest;
+                }
+                else
+                {
+                    ReplayQueued = false;
+                    Monitor.Log(I18n.Get("log.replay_unsaved"), LogLevel.Warn);
+                }
+            }
         }
         // The last test's exit warp has to finish first, or the new test's warp gets lost.
         if (ReplayQueued && !Player.IsBusy && Context.IsPlayerFree && !EventPlayer.IsChangingScreens)
@@ -340,6 +360,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
 
         LastTarget = target;
         LastFrom = from;
+        LastOnFinished = onFinished;
         if (from > EventScript.HeaderLength)
             Monitor.Log(I18n.Get("warn.skipped_commands"), LogLevel.Warn);
         Player.Play(script, from, onFinished);
@@ -352,7 +373,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         int slash = LastTarget.IndexOf('/');
         if (slash > 0 && Context.IsWorldReady)
             Helper.GameContent.InvalidateCache($"Data/Events/{LastTarget[..slash]}");
-        Play(LastTarget, LastFrom > 0 ? LastFrom.ToString() : null);
+        Play(LastTarget, LastFrom > 0 ? LastFrom.ToString() : null, LastOnFinished);
     }
 
     // Writes the pack and logs everything. Returns the folder and the messages worth showing in the editor too.

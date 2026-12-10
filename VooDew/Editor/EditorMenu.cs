@@ -306,11 +306,46 @@ internal sealed class EditorMenu : IClickableMenu
         int from = fromRow <= 0 ? 0 : fromRow + EventScript.HeaderLength;
         exitThisMenu();
         // Comes back on the same draft, tab, and row afterward.
-        Host.PlayDraft(name, from, () =>
+        Host.PlayDraft(name, from, ReturnAfterTest);
+    }
+
+    // Comes back after a test. The draft file may have been changed in a text editor meanwhile (auto-replay).
+    internal void ReturnAfterTest()
+    {
+        Game1.activeClickableMenu = this;
+        ReloadFromDisk();
+        Layout();
+    }
+
+    internal bool IsShowing(string? name) => Draft != null && name != null && Draft.Name.Equals(name, StringComparison.OrdinalIgnoreCase);
+
+    // Takes the draft's file as it is now, if it changed outside the editor, so the editor never saves an old copy
+    // over it. Keeps the tab and row. Returns false if the editor has unsaved changes of its own (nothing is lost).
+    internal bool ReloadFromDisk()
+    {
+        if (Draft == null)
+            return true;
+        if (Dirty)
+            return false;
+        Draft fresh;
+        try
         {
-            Game1.activeClickableMenu = this;
-            Layout();
-        });
+            fresh = Host.LoadDraft(Draft.Name);
+        }
+        catch (Exception)
+        {
+            return true;
+        }
+        if (fresh.ToText() == Draft.ToText())
+            return true;
+        Tab tab = CurrentTab;
+        int row = SelectedRow, scroll = CommandScroll;
+        Open(fresh);
+        CurrentTab = tab;
+        SelectedRow = Math.Min(row, fresh.Commands.Count - 1);
+        CommandScroll = scroll;
+        SetStatus(I18n.Get("menu.reloaded", new { name = fresh.Name }));
+        return true;
     }
 
     // Writes the Content Patcher pack and says where, since not everyone can see the SMAPI console.

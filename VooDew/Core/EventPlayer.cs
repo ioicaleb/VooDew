@@ -95,6 +95,14 @@ public sealed class EventPlayer
     }
 
     // Ends the test through the game's skip path, without applying the event's skip rewards.
+    // Takes back what the running test would do when it ends (like reopening the editor), so a replay can do it instead.
+    public Action? TakeOnFinished()
+    {
+        Action? done = OnFinished;
+        OnFinished = null;
+        return done;
+    }
+
     public void Stop()
     {
         Pending = null;
