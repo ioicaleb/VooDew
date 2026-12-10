@@ -1232,7 +1232,11 @@ internal sealed class EditorMenu : IClickableMenu
         if (max > 0)
         {
             int below = count - scroll - visible;
-            string more = I18n.Get(below > 0 && scroll > 0 ? "list.more_both" : below > 0 ? "list.more_below" : "list.more_above", new { above = scroll, below });
+            string key = below > 0 && scroll > 0 ? "list.more_both" : below > 0 ? "list.more_below" : "list.more_above";
+            string more = I18n.Get(key, new { above = scroll, below });
+            // Narrow lists get the short form instead of a cut-off sentence.
+            if (TextWidth(more) > area.Width - 8)
+                more = I18n.Get(key + "_short", new { above = scroll, below });
             Label(Fit(more, area.Width - 8), area.X + 8, area.Y + visible * rowHeight + 8, Color.DimGray);
         }
         Lists.Add(new ScrollList(area, max, getScroll, setScroll));
