@@ -8,7 +8,7 @@ using VooDew.Core;
 
 namespace VooDew.Editor;
 
-// Named animations for the editor. With Flipbook installed, Flipbook plays them and VooDew hands it the tool's unsaved
+// Named animations and emotes for the editor. With Flipbook installed, Flipbook plays them and VooDew hands it the tool's unsaved
 // animations. Without it, VooDew stands in: it registers playAnimation and loads Flipbook's asset itself, from the same
 // code (see tools/sync_flipbook.py), so creators only need VooDew. Players of the finished mod need Flipbook, which
 // 'voodew export' adds to the pack's manifest.
@@ -19,6 +19,10 @@ internal sealed class AnimationLibrary
     private readonly IModHelper Helper;
     private readonly IMonitor Monitor;
     private IFlipbookApi? Flipbook;
+    private IFlipbookEmotesApi? FlipbookEmotes;
+
+    // The first Flipbook with emotes.
+    public const string EmotesVersion = "0.2.0-alpha.1";
 
     // Unsaved animations from the tool, by short name.
     private Dictionary<string, AnimationData> Drafts = new();
@@ -31,7 +35,16 @@ internal sealed class AnimationLibrary
         Monitor = monitor;
         helper.Events.GameLoop.GameLaunched += OnGameLaunched;
         helper.Events.Content.AssetRequested += OnAssetRequested;
+
+        // Without Flipbook, or with one from before emotes, VooDew loads and plays them too.
+        if (!FlipbookHasEmotes)
+        {
+            EmoteSheet.Connect(helper);
+            EmotePlayer.Connect(helper);
+        }
     }
+
+    private bool FlipbookHasEmotes => Helper.ModRegistry.Get(FlipbookId)?.Manifest.Version.IsOlderThan(EmotesVersion) == false;
 
     // Where the tool saves animations. Outside the mod folder, so updating VooDew can't delete them.
     private static string DraftPath => Path.Combine(Constants.DataPath, "VooDew", "animations.json");
@@ -45,6 +58,11 @@ internal sealed class AnimationLibrary
             Flipbook.SetDrafts(JsonSerializer.Serialize(Drafts));
         else
             Event.RegisterCommand("playAnimation", (@event, args, context) => AnimationPlayer.Play(@event, args, context, Load()));
+
+        if (FlipbookHasEmotes)
+            FlipbookEmotes = Helper.ModRegistry.GetApi<IFlipbookEmotesApi>(FlipbookId);
+        else
+            Event.RegisterCommand("playEmote", (@event, args, context) => EmotePlayer.Play(@event, args, context, All()));
     }
 
     // Stands in for Flipbook's asset when Flipbook isn't installed.
@@ -78,6 +96,46 @@ internal sealed class AnimationLibrary
             return data != null;
         }
         return AnimationParser.TryFind(Load(), name, out id, out data, out error);
+    }
+
+    // Every animation, whether or not Flipbook has them.
+    private Dictionary<string, AnimationData> All()
+    {
+        if (Flipbook == null)
+            return Load();
+        var all = new Dictionary<string, AnimationData>();
+        foreach (string id in Ids())
+        {
+            if (TryGet(id, out _, out AnimationData? data, out _) && data != null)
+                all[id] = data;
+        }
+        return all;
+    }
+
+    // Every emote content packs add, by ID.
+    public IEnumerable<string> EmoteIds() => FlipbookHasEmotes ? FlipbookEmotes?.GetEmoteIds() ?? Array.Empty<string>()
+        : EmoteSheet.Load().Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
+
+    // Finds an emote the way playEmote does. bubble: its first frame in the game's emote sheet, or null if it has none.
+    public bool TryGetEmote(string name, out string id, out EmoteData? data, out int? bubble, out string error)
+    {
+        bubble = null;
+        data = null;
+        if (FlipbookHasEmotes)
+        {
+            id = name;
+            error = "";
+            if (FlipbookEmotes?.GetEmote(name, out string found, out bubble) is { } json)
+            {
+                id = found;
+                data = JsonSerializer.Deserialize<EmoteData>(json);
+                return data != null;
+            }
+            if (FlipbookEmotes != null)
+                FlipbookEmotes.GetEmote(name, out error, out _);
+            return false;
+        }
+        return EmoteSheet.TryFind(name, out id, out data, out error) && EmotePlayer.TryBuild(id, data!, All(), out bubble, out _, out error);
     }
 
     // Whether an animation ID is an unsaved one from the tool.

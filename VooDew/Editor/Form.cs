@@ -424,7 +424,8 @@ internal sealed class Form
                 bool song = Name == "playMusic" && field.Label == "music id";
                 bool face = Name == "speak" && field.Label == "text or translation key";
                 bool emote = Name == "emote" && field.Label == "emote id";
-                bool listed = !song && !emote && Choices.Has(field.Label, Name);
+                bool namedEmote = Name == "playEmote" && field.Label == "emote";
+                bool listed = !song && !emote && !namedEmote && Choices.Has(field.Label, Name);
                 // A yes/no is a button that flips it, unless the box holds something else (then it stays a box).
                 if (Flags.For(Name, field.Label) is { } flag && Flags.Read(field.Box.Text, flag) is bool on)
                 {
@@ -437,7 +438,7 @@ internal sealed class Form
                     return;
                 }
                 int boxWidth = row.Width - labelWidth - (tilePair ? EditorMenu.ButtonWidth(pick, small: true) + 12
-                    : song || emote || listed ? EditorMenu.ButtonWidth(choose, small: true) + 12
+                    : song || emote || namedEmote || listed ? EditorMenu.ButtonWidth(choose, small: true) + 12
                     : face ? EditorMenu.ButtonWidth(faceLabel, small: true) + 12 : 0);
                 menu.PlaceBox(field.Box, row.X + labelWidth, row.Y, boxWidth);
                 if (song)
@@ -454,6 +455,11 @@ internal sealed class Form
                 {
                     menu.AddButton(row.X + labelWidth + boxWidth + 12, row.Y, choose,
                         () => menu.PickEmote(field.Box.Text, id => field.Box.Text = id), small: true);
+                }
+                if (namedEmote)
+                {
+                    menu.AddButton(row.X + labelWidth + boxWidth + 12, row.Y, choose,
+                        () => menu.PickNamedEmote(field.Box.Text, id => field.Box.Text = id), small: true);
                 }
                 if (face)
                 {

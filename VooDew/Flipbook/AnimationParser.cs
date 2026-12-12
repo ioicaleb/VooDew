@@ -135,6 +135,22 @@ public static class AnimationParser
     // in tests, and step aside when a content pack has an animation with the same short name.
     public const string DraftPrefix = "FlipbookTool_";
 
+    // The IDs a name could mean: the full ID, or every ID with that short name after the last underscore.
+    public static List<string> Match<T>(IReadOnlyDictionary<string, T> entries, string name)
+    {
+        if (entries.ContainsKey(name))
+            return new List<string> { name };
+
+        List<string> matches = entries.Keys
+            .Where(key => key.Equals(name, StringComparison.OrdinalIgnoreCase)
+                || key.EndsWith("_" + name, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(key => key, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (matches.Count > 1 && matches.Count(m => !m.StartsWith(DraftPrefix, StringComparison.Ordinal)) == 1)
+            matches.RemoveAll(m => m.StartsWith(DraftPrefix, StringComparison.Ordinal));
+        return matches;
+    }
+
     // Finds an animation by full ID, or by its short name after the last underscore if that's unique.
     public static bool TryFind(IReadOnlyDictionary<string, AnimationData> animations, string name, out string id, out AnimationData? data, out string error)
     {
@@ -145,13 +161,7 @@ public static class AnimationParser
             return true;
         }
 
-        List<string> matches = animations.Keys
-            .Where(key => key.Equals(name, StringComparison.OrdinalIgnoreCase)
-                || key.EndsWith("_" + name, StringComparison.OrdinalIgnoreCase))
-            .OrderBy(key => key, StringComparer.OrdinalIgnoreCase)
-            .ToList();
-        if (matches.Count > 1 && matches.Count(m => !m.StartsWith(DraftPrefix, StringComparison.Ordinal)) == 1)
-            matches.RemoveAll(m => m.StartsWith(DraftPrefix, StringComparison.Ordinal));
+        List<string> matches = Match(animations, name);
         if (matches.Count == 1)
         {
             id = matches[0];

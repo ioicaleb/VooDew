@@ -407,14 +407,41 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         var copied = new Dictionary<string, Flipbook.AnimationData>(StringComparer.OrdinalIgnoreCase);
         var otherMods = new List<string>();
         List<string> used = ContentPatcherExporter.AnimationsUsed(script);
-        foreach (string animation in used)
+
+        // Emotes the creator added to the exported pack stay in it, along with the animations they play.
+        string path = Path.Combine(folder, "content.json");
+        var keptEmotes = ContentPatcherExporter.ReadEmotes(File.Exists(path) ? File.ReadAllText(path) : null, out Dictionary<string, Flipbook.AnimationData?> emoteAnimations);
+        List<string> usedEmotes = ContentPatcherExporter.EmotesUsed(script);
+        var ownEmotes = new List<string>();
+        foreach (string emote in usedEmotes)
         {
-            if (!Animations.TryGet(animation, out string id, out Flipbook.AnimationData? data, out _) || data == null)
+            if (!Animations.TryGetEmote(emote, out string id, out _, out _, out _))
                 continue;
             int underscore = id.LastIndexOf('_');
             string owner = underscore > 0 ? id[..underscore] : "";
-            if (AnimationLibrary.IsDraft(id) || owner.Equals(packId, StringComparison.OrdinalIgnoreCase))
-                copied[AnimationLibrary.ShortName(id)] = data;
+            if (owner.Equals(packId, StringComparison.OrdinalIgnoreCase))
+                ownEmotes.Add(AnimationLibrary.ShortName(id));
+            else if (owner.Length > 0 && Helper.ModRegistry.IsLoaded(owner))
+            {
+                otherMods.Add(owner);
+                Note(I18n.Get("warn.export_other_emote", new { name = emote, mod = owner }), LogLevel.Warn);
+            }
+            else
+                Note(I18n.Get("warn.export_unknown_emote", new { name = emote, id }), LogLevel.Warn);
+        }
+
+        foreach (string animation in used.Concat(emoteAnimations.Keys).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            bool found = Animations.TryGet(animation, out string id, out Flipbook.AnimationData? data, out _) && data != null;
+            int underscore = id.LastIndexOf('_');
+            string owner = underscore > 0 ? id[..underscore] : "";
+            if (found && (AnimationLibrary.IsDraft(id) || owner.Equals(packId, StringComparison.OrdinalIgnoreCase)))
+                copied[AnimationLibrary.ShortName(id)] = data!;
+            // An emote's animation that only the exported pack has, since the pack isn't installed.
+            else if (emoteAnimations.GetValueOrDefault(animation) is { } exported)
+                copied[animation] = exported;
+            else if (!found)
+                continue;
             else if (owner.Length > 0 && Helper.ModRegistry.IsLoaded(owner) && !owner.Equals(AnimationLibrary.FlipbookId, StringComparison.OrdinalIgnoreCase))
             {
                 otherMods.Add(owner);
@@ -453,15 +480,15 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         if (unchanged.Count > 0)
             Note(I18n.Get("log.export_branches_unchanged", new { keys = string.Join(", ", unchanged.Select(u => u.Key)) }), LogLevel.Info);
 
-        string path = Path.Combine(folder, "content.json");
-        File.WriteAllText(path, ContentPatcherExporter.ToJson(script, copied, unchanged));
-        File.WriteAllText(manifestPath, ContentPatcherExporter.ToManifest(oldManifest, name, used.Count > 0, otherMods.Distinct(StringComparer.OrdinalIgnoreCase)));
+        bool usesEmotes = usedEmotes.Count > 0 || keptEmotes.Count > 0;
+        File.WriteAllText(path, ContentPatcherExporter.ToJson(script, copied, unchanged, keptEmotes, ownEmotes));
+        File.WriteAllText(manifestPath, ContentPatcherExporter.ToManifest(oldManifest, name, used.Count > 0 || usesEmotes, usesEmotes, otherMods.Distinct(StringComparer.OrdinalIgnoreCase)));
         Monitor.Log(I18n.Get("log.exported", new { path }), LogLevel.Info);
         if (oldManifest == null)
             Note(I18n.Get("log.manifest_created", new { path = manifestPath }), LogLevel.Info);
         if (copied.Count > 0)
             Monitor.Log(I18n.Get("log.export_animations", new { count = copied.Count, names = string.Join(", ", copied.Keys) }), LogLevel.Info);
-        if (used.Count > 0)
+        if (used.Count > 0 || usesEmotes)
             Note(I18n.Get("log.export_needs_flipbook"), LogLevel.Info);
         if (string.IsNullOrWhiteSpace(script.Conditions))
             Note(I18n.Get("warn.export_no_triggers", new { location = script.Location }), LogLevel.Warn);
@@ -495,6 +522,8 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     private AnimationLibrary Animations = null!;
 
     public string? AnimationError(string name) => Animations.TryGet(name, out _, out _, out string error) ? null : error;
+
+    public string? EmoteError(string name) => Animations.TryGetEmote(name, out _, out _, out _, out string error) ? null : error;
 
     public IEnumerable<string> DraftNames() => Directory.Exists(DraftFolder)
         ? Directory.GetFiles(DraftFolder, "*.event").Select(p => Path.GetFileNameWithoutExtension(p)!)

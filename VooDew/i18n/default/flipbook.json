@@ -1,8 +1,16 @@
-// Animation errors from the code VooDew shares with Flipbook (copied by tools/sync_flipbook.py).
+// Animation and emote errors from the code VooDew shares with Flipbook (copied by tools/sync_flipbook.py).
 // Translate the text on the right. Keep the keys, words in {{double braces}}, and typed words like loop or flip.
 {
   "flipbook.convert.not_frame": "'{{value}}' isn't a frame number",
   "flipbook.convert.usage": "Usage: flipbook_convert [animate] <actor> <flip> <loop> <duration> <frames...>",
+  "flipbook.emotes.empty": "it needs a Texture, an Animation, or both",
+  "flipbook.emotes.invalid": "emote '{{id}}' is invalid: {{error}}",
+  "flipbook.emotes.many": "'{{name}}' matches more than one emote, so use its full ID: {{matches}}",
+  "flipbook.emotes.no_row": "'{{texture}}' has no row {{row}} of four 16x16 frames",
+  "flipbook.emotes.no_texture": "its texture '{{texture}}' couldn't be loaded",
+  "flipbook.emotes.none": "no emote named '{{name}}'",
+  "flipbook.emotes.not_loaded": "its bubble isn't loaded yet",
+  "flipbook.emotes.option": "unknown option '{{option}}'. Use nowait or leave it out",
   "flipbook.find.many": "'{{name}}' matches more than one animation, so use its full ID: {{matches}}",
   "flipbook.find.none": "no animation named '{{name}}'",
   "flipbook.frames.bad_part": "'{{part}}' in '{{token}}' isn't a duration above 0, 'flip', or 'noflip'",

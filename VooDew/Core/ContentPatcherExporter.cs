@@ -2,6 +2,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Flipbook;
+using StardewModdingAPI;
 
 namespace VooDew.Core;
 
@@ -15,6 +16,9 @@ public static class ContentPatcherExporter
     public const string ContentPatcherId = "Pathoschild.ContentPatcher";
     public const string FlipbookId = "ioicaleb.flipbook";
 
+    // The first Flipbook with playEmote.
+    private const string FlipbookWithEmotes = "0.2.0-alpha.1";
+
     private static readonly JsonSerializerOptions Options = new()
     {
         WriteIndented = true,
@@ -23,16 +27,65 @@ public static class ContentPatcherExporter
     };
 
     // The animation names an event plays, in order of first use.
-    public static List<string> AnimationsUsed(EventScript script) => script.Commands
-        .Where(c => c.Name.Equals("playAnimation", StringComparison.OrdinalIgnoreCase) && c.Tokens.Count > 2)
+    public static List<string> AnimationsUsed(EventScript script) => NamesUsed(script, "playAnimation");
+
+    // The emote names an event plays.
+    public static List<string> EmotesUsed(EventScript script) => NamesUsed(script, "playEmote");
+
+    private static List<string> NamesUsed(EventScript script, string command) => script.Commands
+        .Where(c => c.Name.Equals(command, StringComparison.OrdinalIgnoreCase) && c.Tokens.Count > 2)
         .Select(c => c.Tokens[2])
         .Distinct(StringComparer.OrdinalIgnoreCase)
         .ToList();
 
+    // Finds the emotes the creator added to an exported pack, and the images they use, so exporting again keeps them.
+    // animations: The animations those emotes play, by short name, with the pack's definition if it has one.
+    public static List<JsonNode> ReadEmotes(string? contentJson, out Dictionary<string, AnimationData?> animations)
+    {
+        animations = new Dictionary<string, AnimationData?>(StringComparer.OrdinalIgnoreCase);
+        var kept = new List<JsonNode>();
+        try
+        {
+            var options = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+            if (contentJson == null || JsonNode.Parse(contentJson, documentOptions: options)?["Changes"] is not JsonArray changes)
+                return kept;
+
+            static string Target(JsonNode? change) => change?["Target"]?.GetValue<string>() ?? "";
+            List<JsonNode> emotes = changes.OfType<JsonObject>().Where(c => Target(c).Equals(EmoteSheet.AssetName, StringComparison.OrdinalIgnoreCase)).ToList<JsonNode>();
+            var textures = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (JsonObject emote in emotes.SelectMany(c => c["Entries"] as JsonObject ?? new JsonObject()).Select(p => p.Value).OfType<JsonObject>())
+            {
+                if (emote["Texture"]?.GetValue<string>() is { } texture)
+                    textures.Add(texture);
+                if (emote["Animation"]?.GetValue<string>() is { Length: > 0 } animation)
+                    animations[WithoutModId(animation)] = null;
+            }
+            foreach ((string id, JsonNode? data) in changes.OfType<JsonObject>().Where(c => Target(c).Equals(AnimationPlayer.AssetName, StringComparison.OrdinalIgnoreCase))
+                .SelectMany(c => c["Entries"] as JsonObject ?? new JsonObject()))
+            {
+                if (animations.ContainsKey(WithoutModId(id)))
+                    animations[WithoutModId(id)] = data.Deserialize<AnimationData>(new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            }
+            kept.AddRange(changes.OfType<JsonObject>().Where(c => textures.Contains(Target(c))));
+            kept.AddRange(emotes);
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException)
+        {
+            kept.Clear();
+            animations.Clear();
+        }
+        return kept;
+    }
+
+    private static string WithoutModId(string id) => id.Replace("{{ModId}}_", "", StringComparison.OrdinalIgnoreCase);
+
     // script: The event.
     // animations: Animations to define in the pack, by short name.
     // leaveOut: Branches to leave out (location and key), since they match the game's.
-    public static string ToJson(EventScript script, IReadOnlyDictionary<string, AnimationData>? animations = null, ICollection<(string Location, string Key)>? leaveOut = null)
+    // emotes: The pack's own emotes, from ReadEmotes.
+    // ownEmotes: The short names of the pack's own emotes that the event plays.
+    public static string ToJson(EventScript script, IReadOnlyDictionary<string, AnimationData>? animations = null, ICollection<(string Location, string Key)>? leaveOut = null,
+        IReadOnlyList<JsonNode>? emotes = null, ICollection<string>? ownEmotes = null)
     {
         // The slash stays even without triggers: the game never starts an event whose key has none.
         string key = $"{script.Id}/{script.Conditions}".TrimEnd();
@@ -47,7 +100,7 @@ public static class ContentPatcherExporter
             IEnumerable<ScriptCommand> commands = script.Commands.Skip(start).Take(section.End - start);
             if (!byLocation.TryGetValue(location, out Dictionary<string, string>? entries))
                 byLocation[location] = entries = new();
-            entries[section.Key ?? key] = string.Join("/", commands.Select(c => WithFullAnimationId(c, animations)));
+            entries[section.Key ?? key] = string.Join("/", commands.Select(c => WithFullId(WithFullId(c.Raw, c, "playAnimation", animations?.Keys), c, "playEmote", ownEmotes)));
         }
         var changes = new List<object>();
         foreach ((string location, Dictionary<string, string> entries) in byLocation)
@@ -64,19 +117,22 @@ public static class ContentPatcherExporter
                 Entries = animations.ToDictionary(p => "{{ModId}}_" + p.Key, p => p.Value)
             });
         }
+        if (emotes != null)
+            changes.AddRange(emotes);
         return JsonSerializer.Serialize(new { Format, Changes = changes }, Options);
     }
 
-    // Uses the full ID for an animation this pack defines. Its short name could match another mod's animation too.
-    private static string WithFullAnimationId(ScriptCommand command, IReadOnlyDictionary<string, AnimationData>? animations)
+    // Uses the full ID for an animation or emote this pack defines. Its short name could match another mod's too.
+    // line: The command as it's written so far. names: The pack's own short names for that command.
+    private static string WithFullId(string line, ScriptCommand command, string commandName, IEnumerable<string>? names)
     {
-        if (animations == null || command.Tokens.Count < 3 || !command.Name.Equals("playAnimation", StringComparison.OrdinalIgnoreCase))
-            return command.Raw;
-        string? name = animations.Keys.FirstOrDefault(k => command.Tokens[2].Equals(k, StringComparison.OrdinalIgnoreCase)
+        if (names == null || command.Tokens.Count < 3 || !command.Name.Equals(commandName, StringComparison.OrdinalIgnoreCase))
+            return line;
+        string? name = names.FirstOrDefault(k => command.Tokens[2].Equals(k, StringComparison.OrdinalIgnoreCase)
             || (command.Tokens[2].StartsWith(AnimationParser.DraftPrefix, StringComparison.Ordinal)
                 && command.Tokens[2].Equals(AnimationParser.DraftPrefix + k, StringComparison.OrdinalIgnoreCase)));
         if (name == null)
-            return command.Raw;
+            return line;
         return string.Join(" ", command.Tokens.Select((t, i) => i == 2 ? "{{ModId}}_" + name : t.Any(char.IsWhiteSpace) ? $"\"{t}\"" : t));
     }
 
@@ -94,13 +150,14 @@ public static class ContentPatcherExporter
     }
 
     // Writes the manifest. An existing one keeps everything the creator filled in; only the dependencies VooDew manages
-    // change: Flipbook is added when the event plays animations and removed when it no longer does, and mods the
+    // change: Flipbook is added when the event plays animations or emotes and removed when it no longer does, and mods the
     // event needs are added.
     // existing: The current manifest.json, or null to start a new one.
     // name: The draft's name.
-    // usesFlipbook: Whether the event uses playAnimation.
+    // usesFlipbook: Whether the event uses playAnimation or playEmote.
+    // usesEmotes: Whether it needs a Flipbook with emotes.
     // otherMods: Other mods the event needs, for its villagers, locations, animations, and so on.
-    public static string ToManifest(string? existing, string name, bool usesFlipbook, IEnumerable<string> otherMods)
+    public static string ToManifest(string? existing, string name, bool usesFlipbook, bool usesEmotes, IEnumerable<string> otherMods)
     {
         JsonObject manifest;
         try
@@ -123,6 +180,12 @@ public static class ContentPatcherExporter
         }
         foreach (string id in (usesFlipbook ? otherMods.Prepend(FlipbookId) : otherMods).Where(id => !Has(id)))
             dependencies.Add(new JsonObject { ["UniqueID"] = id });
+        if (usesEmotes && dependencies.FirstOrDefault(d => string.Equals(d?["UniqueID"]?.GetValue<string>(), FlipbookId, StringComparison.OrdinalIgnoreCase)) is JsonObject flipbook)
+        {
+            // A newer version the creator asked for stays.
+            if (!SemanticVersion.TryParse(flipbook["MinimumVersion"]?.GetValue<string>() ?? "", out ISemanticVersion? minimum) || minimum.IsOlderThan(FlipbookWithEmotes))
+                flipbook["MinimumVersion"] = FlipbookWithEmotes;
+        }
         if (dependencies.Count == 0)
             manifest.Remove("Dependencies");
 

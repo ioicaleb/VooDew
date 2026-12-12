@@ -59,10 +59,13 @@ Players of the finished mod need Flipbook: exported packs list it as a requireme
 - **The editor's Animation category:** **+ New animation...** opens the tool on the selected command's villager (or
   the first villager in the lineup) and comes back afterwards. Also `stopAnimation`, and a `playAnimation` row for
   every loaded animation. `voodew animate <npc> [name]` opens the tool from the console.
-- **Check** flags a `playAnimation` whose animation can't be found.
+- **Emotes** (added 2026-12-12): the same category has a `playEmote` row for each emote content packs add, and the
+  form's **Choose** button shows them as pictures. Emotes need Flipbook 0.2; VooDew stands in when it's missing or
+  older. Exports that use them set Flipbook's `MinimumVersion`, so VooDew's release must not come before Flipbook 0.2.
+- **Check** flags a `playAnimation` or `playEmote` whose name can't be found or can't play.
 - **Export** writes `manifest.json` as well as `content.json`. When the event plays animations, it requires Flipbook,
   copies the tool's animations into the pack as `{{ModId}}_<name>`, and requires any other mod whose animations it
-  uses. Re-exporting keeps the creator's edits to the manifest.
+  uses. Re-exporting keeps the creator's edits to the manifest, and the emotes they added to `content.json`.
 
 **Why this order:** step 1 is small and helps right away with staging the Singles Valley heart events, the Town Legacies
 events, and the All Ages replacement events. Step 2 is the big piece of work, and step 3 depends on Flipbook.

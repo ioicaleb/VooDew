@@ -727,10 +727,22 @@ internal sealed class EditorMenu : IClickableMenu
         string here = I18n.Get("button.here"), choose = I18n.Get("button.choose"), pick = I18n.Get("button.pick");
         int y = area.Y, labelX = area.X;
         int fieldX = labelX + Math.Max(TextWidth(location), TextWidth(music)) + 16;
-        int buttonsX = fieldX + 300 + 16;
+        int boxWidth = 300;
+        int buttonsX = fieldX + boxWidth + 16;
         int locationButtons = ButtonWidth(here) + 8 + ButtonWidth(choose);
         int rightLabelX = buttonsX + Math.Max(locationButtons, ButtonWidth(choose)) + 32;
         int rightFieldX = rightLabelX + Math.Max(TextWidth(eventId), TextWidth(camera)) + 16;
+
+        // The first column's boxes shrink a little if the camera's buttons wouldn't fit otherwise.
+        string offScreen = I18n.Get("button.off_screen");
+        int over = rightFieldX + 100 + 16 + ButtonWidth(pick) + 8 + ButtonWidth(offScreen) - area.Right;
+        if (over is > 0 and <= 100)
+        {
+            boxWidth -= over;
+            buttonsX -= over;
+            rightLabelX -= over;
+            rightFieldX -= over;
+        }
 
         // On small screens (or with a large UI scale) the second column goes below the first.
         bool stacked = rightFieldX + 180 + 16 + ButtonWidth(pick) > area.Right;
@@ -738,10 +750,11 @@ internal sealed class EditorMenu : IClickableMenu
         {
             rightLabelX = labelX;
             fieldX = rightFieldX = labelX + new[] { location, music, eventId, camera }.Max(TextWidth) + 16;
-            buttonsX = fieldX + 300 + 16;
+            boxWidth = 300;
+            buttonsX = fieldX + boxWidth + 16;
         }
         Label(location, labelX, y + 10);
-        PlaceBox(LocationBox, fieldX, y, 300);
+        PlaceBox(LocationBox, fieldX, y, boxWidth);
         int chooseX = AddButton(buttonsX, y, here, () => { LocationBox.Text = Game1.currentLocation.Name; ReadFields(); Layout(); }) + 8;
         AddButton(chooseX, y, choose, () => PickChoice("location name", "", LocationBox.Text.Trim(), name => { LocationBox.Text = name; ReadFields(); }));
         int idY = stacked ? y + 112 : y;
@@ -749,12 +762,11 @@ internal sealed class EditorMenu : IClickableMenu
         PlaceBox(IdBox, rightFieldX, idY, Math.Max(160, area.Right - rightFieldX));
         y += 56;
         Label(music, labelX, y + 10);
-        PlaceBox(MusicBox, fieldX, y, 300);
+        PlaceBox(MusicBox, fieldX, y, boxWidth);
         AddButton(buttonsX, y, choose, () => PickSong(MusicBox.Text.Trim(), forCommand: false, song => { MusicBox.Text = song; ReadFields(); }));
         if (stacked)
             y += 112;
         Label(camera, rightLabelX, y + 10);
-        string offScreen = I18n.Get("button.off_screen");
         int cameraWidth = Math.Clamp(area.Right - rightFieldX - ButtonWidth(pick) - ButtonWidth(offScreen) - 24, 100, 180);
         PlaceBox(ViewportBox, rightFieldX, y, cameraWidth);
         int offX = AddButton(rightFieldX + cameraWidth + 16, y, pick, () => PickCamera(ViewportBox.Text, (x, ty) => ViewportBox.Text = $"{x} {ty}")) + 8;
@@ -936,7 +948,12 @@ internal sealed class EditorMenu : IClickableMenu
     // The animation commands, which aren't in VooDew's catalog of game commands.
     private static readonly CommandInfo PlayAnimation = new()
     {
-        Name = "playAnimation", Category = AnimationCategory, ArgNames = { "actor", "animation" }, Args = new() { "actor", "text" }, Rest = true
+        Name = "playAnimation", Category = AnimationCategory, ArgNames = { "actor name", "animation" }, Args = new() { "actor", "text" }, Rest = true
+    };
+
+    private static readonly CommandInfo PlayEmote = new()
+    {
+        Name = "playEmote", Category = AnimationCategory, ArgNames = { "actor name", "emote" }, Args = new() { "actor", "text" }, Rest = true
     };
 
     // The line a branch starts with (see EventScript). Renaming one means changing the switchEvent or fork that goes there.
@@ -947,7 +964,7 @@ internal sealed class EditorMenu : IClickableMenu
 
     private static readonly CommandInfo StopAnimation = new()
     {
-        Name = "stopAnimation", Category = AnimationCategory, ArgNames = { "actor" }, Args = new() { "actor" }
+        Name = "stopAnimation", Category = AnimationCategory, ArgNames = { "actor name" }, Args = new() { "actor" }
     };
 
     // A catalog command, or one of the animation commands.
@@ -957,6 +974,7 @@ internal sealed class EditorMenu : IClickableMenu
             return command;
         return name.Equals(PlayAnimation.Name, StringComparison.OrdinalIgnoreCase) ? PlayAnimation
             : name.Equals(StopAnimation.Name, StringComparison.OrdinalIgnoreCase) ? StopAnimation
+            : name.Equals(PlayEmote.Name, StringComparison.OrdinalIgnoreCase) ? PlayEmote
             : name.Equals(Branch.Name, StringComparison.OrdinalIgnoreCase) ? Branch
             : null;
     }
@@ -999,7 +1017,7 @@ internal sealed class EditorMenu : IClickableMenu
             .Select(c => new CatalogRow(c.Name, CustomCategory, () => OpenCommandForm(null, -1, c.Name + " "),
                 I18n.Get("commands.from_mod", new { mod = c.ModName })));
 
-    // The Animation category: make a new animation, stop one, or play any loaded animation.
+    // The Animation category: make a new animation, stop one, or play any loaded animation or emote.
     private IEnumerable<CatalogRow> AnimationRows()
     {
         // Opens on the likeliest actor. Change in the tool switches to any other actor or the farmer.
@@ -1012,6 +1030,12 @@ internal sealed class EditorMenu : IClickableMenu
             yield return new($"{PlayAnimation.Name} {name}", AnimationCategory,
                 () => OpenCommandForm(PlayAnimation, -1, $"playAnimation {SelectedActor() ?? "farmer"} {name}"),
                 AnimationLibrary.IsDraft(id) ? I18n.Get("anim.draft_hover") : id);
+        }
+        foreach (string id in Host.Animations.EmoteIds())
+        {
+            string name = AnimationLibrary.ShortName(id);
+            yield return new($"{PlayEmote.Name} {name}", AnimationCategory,
+                () => OpenCommandForm(PlayEmote, -1, $"playEmote {SelectedActor() ?? "farmer"} {name}"), id);
         }
     }
 
@@ -1145,6 +1169,15 @@ internal sealed class EditorMenu : IClickableMenu
         ReadFields();
         SetStatus("");
         Emotes = new EmotePicker(current, picked);
+        Layout();
+    }
+
+    // Shows the emotes content packs add, for playEmote.
+    internal void PickNamedEmote(string current, Action<string> picked)
+    {
+        ReadFields();
+        SetStatus("");
+        Emotes = new EmotePicker(Host.Animations, current, picked);
         Layout();
     }
 

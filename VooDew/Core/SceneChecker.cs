@@ -9,7 +9,7 @@ public static class SceneChecker
     private const int ViewX = 15, ViewY = 9;
 
     private static readonly HashSet<string> Acting = new(StringComparer.OrdinalIgnoreCase)
-        { "move", "advancedMove", "emote", "jump", "shake", "animate", "playAnimation" };
+        { "move", "advancedMove", "emote", "jump", "shake", "animate", "playAnimation", "playEmote" };
 
     public static void Check(EventScript script, Func<string, Func<int, int, TileState>?> tilesFor, List<ValidationIssue> issues)
     {

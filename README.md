@@ -134,7 +134,18 @@ VooDew plays them itself. Your players do need it, so `voodew export` handles th
   commands, villagers, locations, music, items, or animations you use are added too, when VooDew can tell which mod they're from.
 - If you edit the exported `manifest.json` (your name, the mod's ID), exporting again keeps your changes.
 
-List Flipbook as a requirement on your mod page too. Players who don't have it get a message from SMAPI telling them to download it.
+### Emotes
+
+Content packs can add their own emotes through Flipbook 0.2 or later. Flipbook's page explains how to make them. The ones you have installed
+show up in the **Animation** category as `playEmote` lines, and **Choose** beside the emote box shows them as pictures. For the farmer, an
+emote can play an animation too. The event waits for the emote to finish; add `nowait` in **more** to keep going while it shows.
+
+`voodew export` adds Flipbook, and the mod each emote comes from, to your pack's requirements. If you add your own emotes to the exported
+`content.json`, exporting again keeps them.
+
+### Requirements for your players
+
+List Flipbook as a requirement on your mod page too if your event uses animations or emotes. Players who don't have it get a message from SMAPI telling them to download it.
 
 ## Staging tools
 

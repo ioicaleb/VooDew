@@ -33,6 +33,9 @@ public interface IGameInfo
     // Why playAnimation can't find this animation, or null if it can.
     string? AnimationError(string name) => null;
 
+    // Why playEmote can't play this emote, or null if it can.
+    string? EmoteError(string name) => null;
+
     // Whether a location's events have this entry, for switchEvent and fork. True when that can't be known yet.
     bool HasEvent(string location, string key) => true;
 }
@@ -190,6 +193,12 @@ public sealed class EventValidator
             && Game.AnimationError(command.Tokens[2]) is { } animationError)
         {
             issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.animation", new { error = animationError })));
+        }
+
+        if (command.Name.Equals("playEmote", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 2
+            && Game.EmoteError(command.Tokens[2]) is { } emoteError)
+        {
+            issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.emote", new { error = emoteError })));
         }
 
         // Choice boxes don't replace @ with the player's name; their font draws it as an arrow. What each answer does comes

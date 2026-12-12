@@ -1,4 +1,4 @@
-"""Copies Flipbook's runtime files into VooDew, so VooDew can play animations without Flipbook installed. Also copies
+"""Copies Flipbook's runtime files into VooDew, so VooDew can play animations and emotes without Flipbook installed. Also copies
 the shared code's English text into VooDew's i18n/default/flipbook.json (keys prefixed "flipbook."), so translators
 of VooDew see it.
 
@@ -9,10 +9,11 @@ import filecmp, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.normpath(os.path.join(HERE, "..", "..", "Flipbook", "Flipbook"))
 TARGET = os.path.normpath(os.path.join(HERE, "..", "VooDew", "Flipbook"))
-FILES = ["AnimationData.cs", "AnimationParser.cs", "AnimationPlayer.cs", "FarmerFrames.cs", "Text.cs"]
+FILES = ["AnimationData.cs", "AnimationParser.cs", "AnimationPlayer.cs", "EmoteData.cs", "EmotePlayer.cs", "EmoteSheet.cs",
+         "FarmerFrames.cs", "Text.cs"]
 
 
-SHARED_KEYS = ("play.", "options.", "frames.", "find.", "convert.usage", "convert.not_frame")
+SHARED_KEYS = ("play.", "emotes.", "options.", "frames.", "find.", "convert.usage", "convert.not_frame")
 
 
 def write_translations():
@@ -22,7 +23,7 @@ def write_translations():
     shared = {"flipbook." + k: v for k, v in strings.items() if k.startswith(SHARED_KEYS)}
     path = os.path.join(HERE, "..", "VooDew", "i18n", "default", "flipbook.json")
     with open(path, "w", encoding="utf-8") as f:
-        f.write("// Animation errors from the code VooDew shares with Flipbook (copied by tools/sync_flipbook.py).\n")
+        f.write("// Animation and emote errors from the code VooDew shares with Flipbook (copied by tools/sync_flipbook.py).\n")
         f.write("// Translate the text on the right. Keep the keys, words in {{double braces}}, and typed words like loop or flip.\n")
         f.write(json.dumps(shared, indent=2, ensure_ascii=False) + "\n")
 
