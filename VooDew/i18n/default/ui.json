@@ -116,6 +116,8 @@
   "set.event_unseen": "Event '{{id}}' marked unseen.",
   "set.moddata_done": "Farmer's '{{key}}' set to '{{value}}'.",
   "set.moddata_removed": "Farmer's '{{key}}' removed.",
+  "log.triggers_set": "Set up for this event: {{list}}.",
+  "log.triggers_skipped": "Triggers the sandbox couldn't set up (the test plays anyway): {{list}}",
 
   // ---------- pick mode and step mode ----------
   "pick.on": "Pick mode is on. Left-click a tile to copy its coordinates.",

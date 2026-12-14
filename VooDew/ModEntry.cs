@@ -371,8 +371,19 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         LastOnFinished = onFinished;
         if (from > EventScript.HeaderLength)
             Monitor.Log(I18n.Get("warn.skipped_commands"), LogLevel.Warn);
+        if (Sandbox.IsActive && script.Conditions.Length > 0)
+        {
+            (List<string> done, List<string> skipped) = TriggerSetup.Apply(script.Location, script.Id, script.Conditions);
+            if (done.Count > 0)
+                Monitor.Log(I18n.Get("log.triggers_set", new { list = string.Join("; ", done) }), LogLevel.Info);
+            if (skipped.Count > 0)
+                Monitor.Log(I18n.Get("log.triggers_skipped", new { list = string.Join(" / ", skipped) }), LogLevel.Info);
+        }
         Player.Play(script, from, onFinished);
     }
+
+    // Other mods' access to VooDew; see IVooDewApi.
+    public override object GetApi() => new VooDewApi();
 
     private void Replay()
     {

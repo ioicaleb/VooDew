@@ -167,7 +167,7 @@ internal sealed class Sandbox
         return result;
     }
 
-    private static string Change(string what, string[] values)
+    internal static string Change(string what, string[] values)
     {
 
         switch (what.ToLowerInvariant())

@@ -101,6 +101,8 @@ voodew set event 1234         mark an event seen (add 'off' to unmark it)
 voodew set moddata <key> <value>  a saved value on the farmer, like another mod's setting ('off' removes it)
 ```
 
+**Triggers are set up for you.** When a test plays in the sandbox, VooDew first makes the event's triggers true where it can: hearts, time, weather, season, day of the month or week, year, days played, mail flags, seen events and world states, plus game state queries (`G`) that a mod has told VooDew how to set up. The console lists what it set, and any triggers it couldn't (the test plays anyway).
+
 Content packs see each change right away, as they would after a new day, so events and dialogue that a pack adds only under some condition show up. **Browse** rechecks too, so a change made with another mod's own command shows there as well.
 
 ## The editor
@@ -188,3 +190,23 @@ editing a translation, type `reload_i18n` in the SMAPI console to see the change
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## For mod authors: setting up your own game state query
+
+If your events use a game state query from your mod (a `G` trigger), you can tell VooDew how to make it true in the sandbox. Copy this interface into your mod and register on `GameLaunched`:
+
+```csharp
+public interface IVooDewApi
+{
+    void RegisterQuerySetup(string queryName, Func<string[], string?> setUp);
+}
+
+helper.ModRegistry.GetApi<IVooDewApi>("ioicaleb.voodew")?.RegisterQuerySetup("YourMod_QUERY", args =>
+{
+    // args are the query's arguments after its name. Change the sandbox so the query is true,
+    // then return a few words for the console, or null if you can't.
+    return "what it set";
+});
+```
+
+It only runs in the sandbox, which is never saved.
