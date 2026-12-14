@@ -22,7 +22,7 @@ internal sealed class AnimationLibrary
     private IFlipbookEmotesApi? FlipbookEmotes;
 
     // The first Flipbook with emotes.
-    public const string EmotesVersion = "0.2.0-alpha.1";
+    public const string EmotesVersion = "0.2.0-beta.1";
 
     // Unsaved animations from the tool, by short name.
     private Dictionary<string, AnimationData> Drafts = new();

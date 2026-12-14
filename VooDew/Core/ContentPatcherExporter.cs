@@ -17,7 +17,7 @@ public static class ContentPatcherExporter
     public const string FlipbookId = "ioicaleb.flipbook";
 
     // The first Flipbook with playEmote.
-    private const string FlipbookWithEmotes = "0.2.0-alpha.1";
+    private const string FlipbookWithEmotes = "0.2.0-beta.1";
 
     private static readonly JsonSerializerOptions Options = new()
     {
