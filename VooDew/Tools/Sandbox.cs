@@ -44,6 +44,12 @@ internal sealed class Sandbox
         // Beds don't ask to sleep: a new day would only fade out and in (nothing is saved), even over the editor.
         harmony.Patch(AccessTools.Method(typeof(GameLocation), nameof(GameLocation.performTouchAction), new[] { typeof(string[]), typeof(Vector2) }),
             prefix: new HarmonyMethod(typeof(Sandbox), nameof(BeforeTouchAction)));
+        // No achievements: what happens in the sandbox isn't real play, and Steam (or GOG) would keep them. Every
+        // platform achievement goes through getPlatformAchievement; getAchievement is the game's own list.
+        harmony.Patch(AccessTools.Method(typeof(Game1), nameof(Game1.getPlatformAchievement)),
+            prefix: new HarmonyMethod(typeof(Sandbox), nameof(BeforeAchievement)));
+        harmony.Patch(AccessTools.Method(typeof(Game1), nameof(Game1.getAchievement)),
+            prefix: new HarmonyMethod(typeof(Sandbox), nameof(BeforeAchievement)));
         helper.Events.Display.RenderedActiveMenu += OnRenderedActiveMenu;
         helper.Events.Input.ButtonPressed += OnButtonPressed;
         helper.Events.GameLoop.UpdateTicking += (_, _) =>
@@ -254,6 +260,8 @@ internal sealed class Sandbox
         __result = "-1";
         return false;
     }
+
+    private static bool BeforeAchievement() => !IsActive;
 
     private static bool BeforeTouchAction(string[] action) =>
         !IsActive || action.Length == 0 || !action[0].Equals("Sleep", StringComparison.OrdinalIgnoreCase);
