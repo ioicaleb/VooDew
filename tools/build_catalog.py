@@ -25,7 +25,7 @@ DESCRIPTIONS = {
     "advancedMove": "Moves an actor along a path of steps and pauses, optionally looping, while the event continues.",
     "animate": "Plays sprite frames on an actor, optionally looping.",
     "animateHeight": "Animates an actor's height above the ground.",
-    "attachCharacterToTempSprite": "Attaches an actor to the last temporary sprite so they move together.",
+    "attachCharacterToTempSprite": "Attaches an actor to the last temporary sprite so they move together. The game never moves past this line by itself: the event waits here until every temporary sprite in the location has ended, then logs an error and goes on. Give the sprite a short life.",
     "changeName": "Changes the name shown for an actor.",
     "changePortrait": "Switches an NPC to another portrait sheet.",
     "changeSprite": "Switches an actor to another sprite sheet.",
@@ -70,7 +70,7 @@ DESCRIPTIONS = {
     "temporarySprite": "Adds a simple temporary sprite from the game's cursors sheet.",
     "translateName": "Sets an actor's display name from a translation key.",
     "warp": "Moves an actor instantly to a tile.",
-    "warpFarmers": "Places every farmer at the end of the event, for multiplayer.",
+    "warpFarmers": "Places every farmer, for multiplayer: x y direction for each farmer in turn, then which way the rest line up (up, down, left or right), then x y direction for the first of the rest. Example: warpFarmers 10 12 2 right 11 12 2",
     # Item
     "addBigProp": "Places a big craftable (like a keg) as a prop.",
     "addFloorProp": "Places a floor prop the farmer can walk over.",
@@ -84,7 +84,7 @@ DESCRIPTIONS = {
     "removeObject": "Removes the object on a tile.",
     "itemAboveHead": "The farmer holds an item up over their head, with the message saying what they got.",
     "tossConcession": "Makes an actor toss a movie snack.",
-    "awardFestivalPrize": "Gives the festival prize.",
+    "awardFestivalPrize": "Gives an item: an item ID, or a prize name the game knows (pan, rod, sculpture, jukebox, sword...). With no item it gives the current festival's prize. When the item goes straight into the inventory, the game also skips the next line, so put a line there that can be missed, like pause 1, never end.",
     # World
     "action": "Runs a trigger action, like adding mail or items.",
     "ambientLight": "Sets the ambient light color.",
@@ -106,7 +106,7 @@ DESCRIPTIONS = {
     "message": "Shows a message box with no speaker.",
     "spriteText": "Shows text in the game's large title font.",
     "addConversationTopic": "Starts a conversation topic so villagers comment on it for some days.",
-    "animalNaming": "Opens the menu to name a new animal.",
+    "animalNaming": "Opens the menu to name a new animal. Only works in a barn or coop.",
     "catQuestion": "Asks whether the farmer wants to adopt the pet (the pet type they chose for the farm).",
     "cave": "Asks the Demetrius cave question (mushrooms or fruit bats).",
     "fork": "Jumps to another event script if an answer or flag was set.",
@@ -144,7 +144,7 @@ DESCRIPTIONS = {
     "ignoreEventTileOffset": "Ignores the location's event tile offset.",
     "ignoreMovementAnimation": "Moves actors without their walking animation.",
     "mineDeath": "Plays the mine scene after passing out.",
-    "null": "Does nothing.",
+    "null": "Does nothing, and the event never moves past it: it waits on this line until the player skips the event.",
     "playFramesAhead": "Runs the next commands for some frames at once.",
     "playMusic": "Plays a music track.",
     "playPetSound": "Plays the farmer's pet sound.",
@@ -158,7 +158,7 @@ DESCRIPTIONS = {
     "stopMusic": "Stops the music.",
     "stopSound": "Stops a looping sound.",
     "switchEvent": "Replaces the rest of the event with another event script.",
-    "tutorialMenu": "Opens the tutorial menu.",
+    "tutorialMenu": "Opens the old tutorial menu. Its pictures aren't in the game anymore, so in 1.6 it stops the event with a 'content file not found' error. Don't use it.",
     "unskippable": "Stops the player skipping the event.",
     "updateMinigame": "Sends data to the running minigame.",
     "viewport": "Moves the camera to a tile, or sets it to follow the farmer.",
@@ -185,6 +185,8 @@ COMMAND_LABELS = {
     "extendSourceRect": ["actor name", "extra width (or reset)", "extra height", "keep size when frames change"],
     "moveToSoup": [],
     "tutorialMenu": [],
+    # Triplets, then a direction, then a triplet: one box.
+    "warpFarmers": ["positions"],
 }
 PRECONDITION_LABELS = {
     "ChoseDialogueAnswers": ["answer ids"], "DayOfMonth": ["days"], "DayOfWeek": ["days"], "NotDayOfWeek": ["days"],

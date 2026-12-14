@@ -80,6 +80,11 @@ internal static class Choices
             case "npc name":
                 return Villagers();
             case "item id":
+                // These two add the type themselves ((BC) and (O)), so they take the bare ID: (BC)(BC)130 is an error item.
+                if (command.Equals("addBigProp", StringComparison.OrdinalIgnoreCase))
+                    return Items("(BC)");
+                if (command.Equals("farmerEat", StringComparison.OrdinalIgnoreCase))
+                    return Items("(O)");
                 return Items();
             case "location name":
                 return Locations();
@@ -166,18 +171,21 @@ internal static class Choices
         name == "???" ? I18n.Get("choices.shadow_brute")
         : Game1.characterData.TryGetValue(name, out var data) && data.DisplayName != null ? TokenParser.ParseText(data.DisplayName) : name;
 
-    // Every item in the game by its qualified ID, like (O)128, with its name to search by.
-    private static List<Choice> Items()
+    // Every item in the game by its qualified ID, like (O)128, with its name to search by. With onlyType, just that
+    // type's items, by their bare ID (128).
+    private static List<Choice> Items(string? onlyType = null)
     {
         var items = new List<Choice>();
         foreach (var type in ItemRegistry.ItemTypes)
         {
+            if (onlyType != null && type.Identifier != onlyType)
+                continue;
             foreach (string id in type.GetAllIds())
             {
                 string qualified = type.Identifier + id;
                 var data = ItemRegistry.GetData(qualified);
                 if (data != null)
-                    items.Add(new Choice(qualified, data.DisplayName));
+                    items.Add(new Choice(onlyType != null ? id : qualified, data.DisplayName));
             }
         }
         return items.OrderBy(c => c.Note, StringComparer.CurrentCultureIgnoreCase).ToList();

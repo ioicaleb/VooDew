@@ -37,6 +37,11 @@ public sealed class EventPlayer
     private Action? OnFinished;
     private bool Returning;
 
+    // Locations whose map tiles a test changes (changeMapTile, removeTile). The sandbox's day never ends, so the game
+    // never reloads them: each is reloaded when the test is over, or the change would show in every later test.
+    private static readonly string[] MapChangingCommands = { "changeMapTile", "removeTile" };
+    private readonly HashSet<string> ChangedMaps = new(StringComparer.OrdinalIgnoreCase);
+
     public EventPlayer(IModHelper helper, IMonitor monitor)
     {
         Helper = helper;
@@ -86,6 +91,8 @@ public sealed class EventPlayer
         Pending = new PendingPlay(script.Location, script.ToGameScript(fromCommand));
         SetBranches(script);
         WaitedTicks = 0;
+        foreach (ScriptCommand command in script.Commands.Where(c => MapChangingCommands.Any(m => m.Equals(c.Name, StringComparison.OrdinalIgnoreCase))))
+            ChangedMaps.Add(script.LocationAt(command.Index));
 
         if (!Game1.currentLocation.Name.Equals(script.Location, StringComparison.OrdinalIgnoreCase))
         {
@@ -108,6 +115,13 @@ public sealed class EventPlayer
         Pending = null;
         if (Active != null && Game1.CurrentEvent == Active)
         {
+            // A cutscene minigame (the board game, the plane ride...) holds the event until it ends, and most can't be
+            // quit, so close it first or the skip waits behind it.
+            if (Game1.currentMinigame != null)
+            {
+                Game1.currentMinigame.unload();
+                Game1.currentMinigame = null;
+            }
             Active.actionsOnSkip = null;
             Active.skipped = true;
             Active.skipEvent();
@@ -205,6 +219,12 @@ public sealed class EventPlayer
         ExitLocationSet = false;
         if (Branches.Count > 0)
             SetBranches(null);
+        foreach (string name in ChangedMaps)
+        {
+            if (Game1.getLocationFromName(name)?.mapPath.Value is { } map)
+                Helper.GameContent.InvalidateCache(map);
+        }
+        ChangedMaps.Clear();
         Returning = OnFinished != null;
         Monitor.Log(I18n.Get("log.test_finished"), LogLevel.Info);
     }

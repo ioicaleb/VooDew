@@ -97,6 +97,19 @@ public sealed class EventValidator
             }
             CheckCommand(command, actors, addsActors, issues);
         }
+        // switchEvent and fork restart the event at the branch's first command, and the game only moves on after a
+        // dialogue box closes when the event isn't on its first command. A branch that opens with one shows it forever.
+        // A fork with only a key is safe: it goes only after a fork question's first answer, which lets the box move on.
+        var restarted = new HashSet<string>(script.Commands.Skip(EventScript.HeaderLength)
+            .Where(c => !(c.Name.Equals("fork", StringComparison.OrdinalIgnoreCase) && c.Tokens.Count == 2))
+            .SelectMany(EventScript.Targets), StringComparer.OrdinalIgnoreCase);
+        foreach (EventScript.Section section in sections.Where(s => s.Key != null && s.Start < s.End && restarted.Contains(s.Key)))
+        {
+            ScriptCommand first = script.Commands[section.Start];
+            if (BoxCommands.Any(c => c.Equals(first.Name, StringComparison.OrdinalIgnoreCase)))
+                issues.Add(ValidationIssue.At(first, IssueSeverity.Error, I18n.Get("check.branch_starts_with_box", new { command = first.Name })));
+        }
+
         // Where switchEvent and fork go: a branch in the draft, or an entry the location already has. An export only
         // adds the draft's branches, so an event moved to a new location needs its branches with it.
         foreach (ScriptCommand command in script.Commands.Skip(EventScript.HeaderLength))
@@ -172,6 +185,9 @@ public sealed class EventValidator
         return actors;
     }
 
+    // Commands that wait for a dialogue box to close.
+    private static readonly string[] BoxCommands = { "speak", "message", "splitSpeak" };
+
     private void CheckCommand(ScriptCommand command, HashSet<string> actors, bool addsActors, List<ValidationIssue> issues)
     {
         if (command.Name.Length == 0)
@@ -213,6 +229,15 @@ public sealed class EventValidator
         if (command.Name.Equals("speak", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 2
             && command.Tokens[2].Split('#').Any(box => FaceCode.Matches(box).Count > 1))
             issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.two_faces")));
+
+        // advancedMove reads its steps two numbers at a time; a number left over is an error in the game.
+        if (command.Name.Equals("advancedMove", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 3 && (command.Tokens.Count - 3) % 2 != 0)
+            issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.advanced_move_pairs")));
+
+        // addBigProp and farmerEat add the item type themselves, so a qualified ID doubles it.
+        if ((command.Name.Equals("addBigProp", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 3 && command.Tokens[3].StartsWith('('))
+            || (command.Name.Equals("farmerEat", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 1 && command.Tokens[1].StartsWith('(')))
+            issues.Add(ValidationIssue.At(command, IssueSeverity.Error, I18n.Get("check.bare_item_id", new { command = command.Name })));
 
         // A location that doesn't exist breaks the event.
         if (command.Name.Equals("changeLocation", StringComparison.OrdinalIgnoreCase) && command.Tokens.Count > 1 && !Game.IsLocation(command.Tokens[1]))

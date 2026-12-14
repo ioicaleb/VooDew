@@ -1483,7 +1483,9 @@
     {
       "Name": "warpFarmers",
       "Category": "Actor",
-      "ArgNames": []
+      "ArgNames": [
+        "positions"
+      ]
     }
   ],
   "Preconditions": [
