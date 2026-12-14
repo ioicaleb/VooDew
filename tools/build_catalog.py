@@ -25,7 +25,7 @@ DESCRIPTIONS = {
     "advancedMove": "Moves an actor along a path of steps and pauses, optionally looping, while the event continues.",
     "animate": "Plays sprite frames on an actor, optionally looping.",
     "animateHeight": "Animates an actor's height above the ground.",
-    "attachCharacterToTempSprite": "Attaches an actor to the last temporary sprite so they move together. The game never moves past this line by itself: the event waits here until every temporary sprite in the location has ended, then logs an error and goes on. Give the sprite a short life.",
+    "attachCharacterToTempSprite": "Attaches an actor to the last temporary sprite so they move together. The event waits on this line (see the hint).",
     "changeName": "Changes the name shown for an actor.",
     "changePortrait": "Switches an NPC to another portrait sheet.",
     "changeSprite": "Switches an actor to another sprite sheet.",
@@ -84,7 +84,7 @@ DESCRIPTIONS = {
     "removeObject": "Removes the object on a tile.",
     "itemAboveHead": "The farmer holds an item up over their head, with the message saying what they got.",
     "tossConcession": "Makes an actor toss a movie snack.",
-    "awardFestivalPrize": "Gives an item: an item ID, or a prize name the game knows (pan, rod, sculpture, jukebox, sword...). With no item it gives the current festival's prize. When the item goes straight into the inventory, the game also skips the next line, so put a line there that can be missed, like pause 1, never end.",
+    "awardFestivalPrize": "Gives an item, or the festival's prize, and can skip the next line (see the hint).",
     # World
     "action": "Runs a trigger action, like adding mail or items.",
     "ambientLight": "Sets the ambient light color.",
