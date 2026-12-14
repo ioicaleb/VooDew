@@ -31,6 +31,7 @@ internal interface IEditorHost
 
     // Every event in the game, with the location and the mod that added it.
     List<FoundEvent> FindEvents();
+    List<FoundEvent> BrowseEvents();
 
     // World states events use, each with the first event that uses it.
     IReadOnlyDictionary<string, string> FindWorldStates();
@@ -604,7 +605,7 @@ internal sealed class EditorMenu : IClickableMenu
         ReadFields();
         try
         {
-            Browser = new EventBrowser(Host.FindEvents(), target => ImportTarget(target));
+            Browser = new EventBrowser(Host.BrowseEvents(), target => ImportTarget(target));
             SetStatus("");
         }
         catch (Exception ex)

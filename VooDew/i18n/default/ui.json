@@ -29,6 +29,7 @@
   "set.hearts": "Friendship with a villager",
   "set.mail": "Add or remove a mail flag",
   "set.event": "Mark an event seen or unseen",
+  "set.moddata": "Set or remove a saved value on the farmer, like a mod's setting",
 
   // ---------- console messages ----------
   "log.catalog_missing": "assets/catalog.json is missing or empty. Reinstall VooDew.",
@@ -113,6 +114,8 @@
   "set.mail_removed": "Mail flag '{{flag}}' removed.",
   "set.event_seen": "Event '{{id}}' marked seen.",
   "set.event_unseen": "Event '{{id}}' marked unseen.",
+  "set.moddata_done": "Farmer's '{{key}}' set to '{{value}}'.",
+  "set.moddata_removed": "Farmer's '{{key}}' removed.",
 
   // ---------- pick mode and step mode ----------
   "pick.on": "Pick mode is on. Left-click a tile to copy its coordinates.",

@@ -98,7 +98,10 @@ voodew set weather rain       sun, rain, storm, snow, or wind
 voodew set hearts Lewis 8     friendship with a villager
 voodew set mail ccDoorUnlock  add a mail flag (add 'off' to remove it)
 voodew set event 1234         mark an event seen (add 'off' to unmark it)
+voodew set moddata <key> <value>  a saved value on the farmer, like another mod's setting ('off' removes it)
 ```
+
+Content packs see each change right away, as they would after a new day, so events and dialogue that a pack adds only under some condition show up. **Browse** rechecks too, so a change made with another mod's own command shows there as well.
 
 ## The editor
 

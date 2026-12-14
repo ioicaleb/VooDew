@@ -160,6 +160,15 @@ internal sealed class Sandbox
     {
         if (!IsActive || !Context.IsWorldReady)
             return I18n.Get("set.sandbox_only");
+        string result = Change(what, values);
+        // Content packs see the change right away, as they would after a new day.
+        if (result != SetUsage)
+            ContentRefresh.Run();
+        return result;
+    }
+
+    private static string Change(string what, string[] values)
+    {
 
         switch (what.ToLowerInvariant())
         {
@@ -194,6 +203,11 @@ internal sealed class Sandbox
                 if (add) Game1.player.mailReceived.Add(values[0]); else Game1.player.mailReceived.Remove(values[0]);
                 return I18n.Get(add ? "set.mail_added" : "set.mail_removed", new { flag = values[0] });
 
+            case "moddata" when values.Length == 2:
+                bool remove = values[1].Equals("off", StringComparison.OrdinalIgnoreCase);
+                if (remove) Game1.player.modData.Remove(values[0]); else Game1.player.modData[values[0]] = values[1];
+                return I18n.Get(remove ? "set.moddata_removed" : "set.moddata_done", new { key = values[0], value = values[1] });
+
             case "event" when values.Length is 1 or 2:
                 bool seen = values.Length == 1 || !values[1].Equals("off", StringComparison.OrdinalIgnoreCase);
                 if (seen) Game1.player.eventsSeen.Add(values[0]); else Game1.player.eventsSeen.Remove(values[0]);
@@ -212,7 +226,8 @@ internal sealed class Sandbox
         $"voodew set weather <type>        {I18n.Get("set.weather")}",
         $"voodew set hearts <npc> <0-14>   {I18n.Get("set.hearts")}",
         $"voodew set mail <flag> [off]     {I18n.Get("set.mail")}",
-        $"voodew set event <id> [off]      {I18n.Get("set.event")}");
+        $"voodew set event <id> [off]      {I18n.Get("set.event")}",
+        $"voodew set moddata <key> <value|off>  {I18n.Get("set.moddata")}");
 
     private static string SetWeather(string type)
     {

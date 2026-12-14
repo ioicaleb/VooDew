@@ -87,6 +87,7 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
         Player = new EventPlayer(helper, Monitor);
 
         var harmony = new Harmony(ModManifest.UniqueID);
+        ContentRefresh.Init(helper, Monitor);
         Sandbox = new Sandbox(helper, Monitor, harmony, Config.EditorKey);
         Pick = new PickMode(helper, Monitor);
         _ = new StepMode(helper, harmony, Config.StepKey);
@@ -634,6 +635,19 @@ internal class ModEntry : Mod, IGameInfo, IEditorHost
     public List<FoundEvent> FindEvents()
     {
         RequireWorld();
+        return Events.All();
+    }
+
+    // For the event browser: in the sandbox, content packs recheck their conditions first and the list is rebuilt,
+    // so events a pack adds only under some condition (an age, a season, hearts) show once that's set.
+    public List<FoundEvent> BrowseEvents()
+    {
+        RequireWorld();
+        if (Sandbox.IsActive)
+        {
+            ContentRefresh.Run();
+            Events.Forget();
+        }
         return Events.All();
     }
 
